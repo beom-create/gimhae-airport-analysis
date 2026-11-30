@@ -4,13 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>김해공항 지연·혼잡 분석</title>
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="css/style.css?v=5">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 </head>
 <body>
   <header class="top">
     <div class="wrap">
-      <h1>김해공항 지연·혼잡 분석</h1>
+      <p class="kicker">Gimhae International Airport · PUS</p>
+      <h1>김해공항 <em>지연·혼잡</em> 분석</h1>
       <p class="sub" id="dataNote">데이터 불러오는 중…</p>
       <nav class="tabs" role="tablist">
         <button role="tab" class="tab active" data-tab="calc" aria-selected="true">공항 도착시간 계산기</button>
@@ -37,12 +42,16 @@
         </form>
 
         <div class="card result" id="calcResult" aria-live="polite">
-          <p class="eyebrow">권장 공항 도착 시각</p>
-          <p class="hero" id="rTime">--:--</p>
-          <p class="hero-sub" id="rSub"></p>
-          <ol class="steps" id="rSteps"></ol>
-          <div class="delay-box" id="rDelay"></div>
-          <p class="basis" id="rBasis"></p>
+          <div class="pass-head">
+            <p class="eyebrow">권장 공항 도착 시각</p>
+            <p class="hero" id="rTime">--:--</p>
+            <p class="hero-sub" id="rSub"></p>
+          </div>
+          <div class="pass-body">
+            <ol class="steps" id="rSteps"></ol>
+            <div class="delay-box" id="rDelay"></div>
+            <p class="basis" id="rBasis"></p>
+          </div>
         </div>
       </div>
       <details class="card note">
@@ -140,6 +149,6 @@
   </footer>
 
   <div class="tip" id="tip" role="tooltip" hidden></div>
-  <script src="js/app.js"></script>
+  <script src="js/app.js?v=5"></script>
 </body>
 </html>

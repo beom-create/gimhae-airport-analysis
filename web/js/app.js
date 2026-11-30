@@ -96,9 +96,12 @@ function chartDefaults() {
   Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
   Chart.defaults.color = css("--ink-2");
   Chart.defaults.borderColor = css("--grid");
-  Chart.defaults.plugins.tooltip.backgroundColor = css("--ink");
-  Chart.defaults.plugins.tooltip.titleColor = css("--page");
-  Chart.defaults.plugins.tooltip.bodyColor = css("--page");
+  Chart.defaults.font.size = 12;
+  Chart.defaults.plugins.tooltip.backgroundColor = css("--navy");
+  Chart.defaults.plugins.tooltip.titleColor = css("--on-navy");
+  Chart.defaults.plugins.tooltip.bodyColor = css("--on-navy");
+  Chart.defaults.plugins.tooltip.padding = 10;
+  Chart.defaults.plugins.tooltip.cornerRadius = 8;
   Chart.defaults.maintainAspectRatio = false;
 }
 const barOpts = (axisLabel, horizontal = true, extra = {}) => ({
