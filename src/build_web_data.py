@@ -1,0 +1,235 @@
+"""Phase 5: 웹사이트용 JSON 생성 → web/data/*.json (웹은 API를 직접 부르지 않고 이 파일만 읽음)
+
+입력: data/processed/departures.csv(preprocess.py), data/flights.csv, data/passengers.csv,
+     data/realtime/process_time.csv, outputs/model/*(model.py), data/external/airportal_gimhae_monthly.csv
+출력: web/data/summary.json, calculator.json, dashboard.json, business.json
+
+실행 순서: preprocess.py → model.py → build_web_data.py
+"""
+import json
+
+import numpy as np
+import pandas as pd
+
+import config as C
+from common import DATA, ROOT, now_kst
+
+WEB = ROOT / "web" / "data"
+OUTM = ROOT / "outputs" / "model"
+DOW = list("월화수목금토일")
+HOURS = list(range(6, 23))
+
+# ── 계산기 기준값 (모두 변수. 출처 확인 전 값은 "확인 필요"로 화면에 표시) ──────────
+CALC = {
+    "domestic": {
+        "boarding_close_min": 10,   # 출발 몇 분 전 탑승구 마감 — 항공사별 상이, 확인 필요
+        "buffer_min": 10,           # 주차·이동·화장실 등 여유 — 임의 설정값, 확인 필요
+        "percentile": 80,           # 소요시간을 보수적으로 잡을 분위수
+        "fallback_note": "해당 시각 표본이 3건 미만이면 전체 운영시간 값을 사용",
+    },
+    "international": {
+        "base_min": 120,            # 국제선 기본 권장 도착(출발 2시간 전) — 공항 안내 기준, 확인 필요
+        "add_min_by_level": {"보통": 0, "혼잡": 10, "매우 혼잡": 20},  # 예상 탑승객 등급별 가산 — 임의 설정값
+        "level_rule": "1년치 국제선 출발 예상 탑승객(요일×시각 평균)을 3등분: 하위 1/3 보통, 중간 혼잡, 상위 1/3 매우 혼잡",
+    },
+    "sources": [
+        "소요시간: 한국공항공사 공항 소요시간 정보 GW (김해 국내선, 1~3구간 합 = 체크인→신분확인→보안검색→탑승, 운영중 값만)",
+        "예상 탑승객 수: 한국공항공사 전국공항 시간대별 탑승승객 수 조회 GW (공사 사전 예상치, 실측 아님)",
+        "지연: 한국공항공사 실시간 항공기 운항정보 조회 GW (이륙 기준 추정, 국토부 구 기준 국내 30분·국제 60분 초과)",
+    ],
+}
+
+
+def r(x, n=1):
+    return None if x is None or (isinstance(x, float) and np.isnan(x)) else round(float(x), n)
+
+
+def load():
+    dep = pd.read_csv(DATA / "processed" / "departures.csv")
+    f = pd.read_csv(DATA / "flights.csv", dtype=str).fillna("")
+    f = f[((f.masterflightid == "") | (f.masterflightid == f.flightid))
+          & (f.searchday >= C.ANALYSIS_START) & (f.searchday <= dep["date"].max().replace("-", ""))]
+    pax = pd.read_csv(DATA / "passengers.csv", dtype={"SDT": str, "HH": str})
+    pax["PCT"] = pd.to_numeric(pax["PCT"], errors="coerce")
+    pt = pd.read_csv(DATA / "realtime" / "process_time.csv")
+    pt = pt[(pt.IATA_APCD == "PUS") & (pt.OPR_STS_CD == 1)].copy()
+    pt["min"] = (pt.STY_TCT_AVG_A + pt.STY_TCT_AVG_B + pt.STY_TCT_AVG_C) / 60
+    pt["hour"] = pt.PRC_HR.str[:2].astype(int)
+    return dep, f, pax, pt
+
+
+def summary(dep, f):
+    f = f.copy()
+    f["canc"] = f.rmkKor.str.contains("결항")
+    s = {
+        "generated_at": now_kst().strftime("%Y-%m-%d %H:%M"),
+        "period": [dep["date"].min(), dep["date"].max()], "days": int(dep["date"].nunique()),
+        "flights_total": int(len(f)), "departures": int(len(dep)),
+        "delayed": int(dep.delayed.sum()), "delay_rate": r(dep.delayed.mean() * 100),
+        "delay_rate_line": {k: r(v * 100) for k, v in dep.groupby("line").delayed.mean().items()},
+        "gate15_ref_rate": r(dep.delayed_gate15_ref.mean() * 100),
+        "median_delay_min_delayed": r(dep.loc[dep.delayed == 1, "delay_min"].median(), 0),
+        "cancel_rate": r(f.canc.mean() * 100, 2), "cancelled": int(f.canc.sum()),
+        "threshold": C.DELAY_THRESHOLD_MIN,
+    }
+    return s
+
+
+def heat(df, value, how="mean"):
+    g = df.groupby(["dow", "hour"])[value].agg([how, "size"])
+    return [[{"v": r(g.loc[(d, h), how] * (100 if value == "delayed" else 1)) if (d, h) in g.index else None,
+              "n": int(g.loc[(d, h), "size"]) if (d, h) in g.index else 0} for h in HOURS] for d in range(7)]
+
+
+def calculator(dep, pax, pt):
+    # 국내선 소요시간: 시각별 중앙값·분위수
+    q = CALC["domestic"]["percentile"] / 100
+    by_h = pt.groupby("hour")["min"].agg(n="size", median="median", pq=lambda s: s.quantile(q))
+    overall = {"n": int(len(pt)), "median": r(pt["min"].median()), "pq": r(pt["min"].quantile(q))}
+    proc = {int(h): {"n": int(v.n), "median": r(v["median"]), "pq": r(v.pq)} for h, v in by_h.iterrows()}
+
+    # 국제선 예상 탑승객 등급 (1년, 국제 출발, 요일×시각 평균)
+    p = pax[(pax.AOD == "D") & (pax.TOF == "I")].copy()
+    p["dow"] = pd.to_datetime(p.SDT, format="%Y%m%d").dt.dayofweek
+    p["hour"] = p.HH.astype(int)
+    avg = p.groupby(["dow", "hour"]).PCT.mean()
+    t1, t2 = avg.quantile([1 / 3, 2 / 3]).tolist()
+    level = lambda v: "보통" if v <= t1 else ("혼잡" if v <= t2 else "매우 혼잡")  # noqa: E731
+    intl = {f"{d}-{h}": {"pax": r(v, 0), "level": level(v)} for (d, h), v in avg.items()}
+
+    # 같은 조건의 과거 출발 지연 (국내/국제 × 시각)
+    dl = dep.groupby(["line", "sched_hour"]).agg(n=("delayed", "size"), rate=("delayed", "mean"),
+                                                 med=("delay_min", "median"))
+    delay = {f"{l}-{h}": {"n": int(v.n), "rate": r(v.rate * 100), "median_min": r(v.med, 0)} for (l, h), v in dl.iterrows()}
+    return {"constants": CALC, "proc_by_hour": proc, "proc_overall": overall,
+            "proc_period": [str(pt.date.min()), str(pt.date.max())] if len(pt) else None,
+            "intl_pax": intl, "intl_level_cut": [r(t1, 0), r(t2, 0)], "delay": delay}
+
+
+def dashboard(dep, pax, pt):
+    d = dep.assign(hour=dep.sched_hour)
+    p = pax[pax.AOD == "D"].groupby(["SDT", "HH"]).PCT.sum().reset_index()
+    p["dow"] = pd.to_datetime(p.SDT, format="%Y%m%d").dt.dayofweek
+    p["hour"] = p.HH.astype(int)
+    al = dep.groupby("airline").delayed.agg(["size", "sum", "mean"]).query("size >= 50").sort_values("mean", ascending=False)
+    rain = dep.groupby("rain_3h_state").delayed.agg(["size", "mean"])
+    ph = pt.groupby("hour")["min"].agg(["size", "median", lambda s: s.quantile(0.8)])
+    ph.columns = ["n", "median", "p80"]
+
+    # 인력 배치 제안: 시각별 예상 출발 탑승객(1년 평균) 상위 3개 시각 + 그 시각의 소요시간·지연
+    pax_h = p.groupby("hour").PCT.mean()
+    del_h = d.groupby("hour").delayed.agg(["size", "mean"])
+    staff = []
+    for h in pax_h.sort_values(ascending=False).index[:3]:
+        staff.append({"hour": int(h), "pax": r(pax_h[h], 0),
+                      "proc_p80": r(ph.loc[h, "p80"]) if h in ph.index and ph.loc[h, "n"] >= 3 else None,
+                      "proc_n": int(ph.loc[h, "n"]) if h in ph.index else 0,
+                      "delay_rate": r(del_h.loc[h, "mean"] * 100) if h in del_h.index else None,
+                      "delay_n": int(del_h.loc[h, "size"]) if h in del_h.index else 0})
+
+    metrics = pd.read_csv(OUTM / "metrics_comparison.csv")
+    imp = pd.read_csv(OUTM / "rf_importance_after.csv")
+    imp_b = pd.read_csv(OUTM / "rf_importance_before.csv")
+    coef = pd.read_csv(OUTM / "lr_coefficients_after.csv").head(10)
+    rates = pd.read_csv(OUTM / "feature_target_rates.csv")
+    ext = pd.read_csv(DATA / "external" / "airportal_gimhae_monthly.csv")
+    return {
+        "hours": HOURS, "dow": DOW,
+        "delay_heat": heat(d, "delayed"),
+        "pax_heat": heat(p, "PCT"), "pax_days": int(p.SDT.nunique()),
+        "airline": [{"name": n, "n": int(v["size"]), "delayed": int(v["sum"]), "rate": r(v["mean"] * 100)} for n, v in al.iterrows()],
+        "rain": [{"state": s, "n": int(v["size"]), "rate": r(v["mean"] * 100)} for s, v in rain.iterrows()],
+        "proc_by_hour": [{"hour": int(h), "n": int(v.n), "median": r(v["median"]), "p80": r(v.p80)} for h, v in ph.iterrows()],
+        "proc_n": int(len(pt)),
+        "staffing": staff,
+        "model": {
+            "metrics": metrics[["단계", "모델", "feature 수", "threshold", "precision", "recall", "f1", "pr_auc"]].to_dict("records"),
+            "importance_after": imp.head(10).to_dict("records"),
+            "importance_before": imp_b.head(10).to_dict("records"),
+            "coef_after": coef[["column", "feature_ko", "coef", "odds_ratio"]].to_dict("records"),
+            "top_rates": rates[rates.n >= 50].sort_values("lift_vs_overall", ascending=False).head(8)
+                         [["feature_ko", "value", "n", "delay_rate", "lift_vs_overall"]].to_dict("records"),
+            "run_info": json.loads((OUTM / "run_info.json").read_text(encoding="utf-8")),
+        },
+        "baseline": {
+            "source": "국토교통부 「2024년 항공교통서비스 보고서」 p.85·p.91 (게이트 기준 15분 초과, 출발+도착)",
+            "rows": [{"line": "국내선", "rate": 17.8, "long": 2.1, "cancel": 0.77},
+                     {"line": "국제선", "rate": 21.5, "long": 1.0, "cancel": 0.27}],
+        },
+        "monthly": ext.to_dict("records"),
+        "monthly_source": "국토교통부 항공정보포털 항공통계(국내선 출발, 국제선 출발+도착)",
+    }
+
+
+def business(s, dash, calc):
+    """서비스 기획 탭. 수치는 분석 결과·공식 통계에서만 가져옴. 근거 없는 수치는 넣지 않음."""
+    ext = pd.DataFrame(dash["monthly"])
+    def growth(line, col):  # noqa: E306
+        a = ext[(ext.line == line) & ext.ym.between("2025-01", "2025-10")][col].sum()
+        b = ext[(ext.line == line) & ext.ym.between("2026-01", "2026-10")][col].sum()
+        return r((b / a - 1) * 100)
+    st = dash["staffing"]
+    top_h = ", ".join(f"{x['hour']:02d}시" for x in st)
+    po = calc["proc_overall"]
+    gold = {
+        "why": "김해공항은 아침 시간대에 출발편과 탑승객이 몰리고 지연도 이 시간대에 잦다. 승객은 공항에 언제 도착해야 할지 모르고, 공사는 혼잡 시간대 인력 배치 근거가 부족하다.",
+        "how": "공공 API 6개를 GitHub Actions로 자동 수집하고 날씨와 결합해, 운항 전에 알 수 있는 정보만으로 출발 지연을 예측하고 시간대별 혼잡·소요시간을 분석한다.",
+        "what": "① 승객용 공항 도착시간 계산기 (국내선 = 실제 소요시간, 국제선 = 예상 탑승객 수) ② 공사용 혼잡·지연 대시보드와 인력 배치 제안",
+    }
+    c3 = {
+        "Company": f"운항·탑승객·소요시간 데이터를 직접 가진 한국공항공사. {s['days']}일간 출발 {s['departures']:,}편을 자동 수집·분석",
+        "Customer": "언제 집을 나서야 할지 모르는 출장객·여행객·가족·첫 이용객. 아침 출발편 이용객이 가장 많음 "
+                    f"(1년 평균 출발 예상 탑승객 상위 시각: {top_h})",
+        "Competitor": "항공사 앱·포털 항공편 조회는 '내 편 상태'만 알려줌. 공항 혼잡·소요시간 기반 '도착 권장 시각'과 지연 가능성은 제공하지 않음",
+    }
+    p7 = {
+        "Product": "실제 소요시간 기반 도착시간 계산기(국제선은 예상 탑승객 수로 보완) + 혼잡·지연 대시보드",
+        "Price": "승객에게 무료(공공서비스). 공사가 얻는 가치는 혼잡 시간대 민원 감소와 인력 운영 효율화",
+        "Place": "웹(모바일 우선), 공항 키오스크, 항공권 예약 문자의 링크",
+        "Promotion": "공항 내 안내 QR, 항공사 예약 확인 문자 연계",
+        "People": "공사 운영기획 담당(대시보드 활용), 현장 보안검색·안내 인력(배치 대상), 데이터 관리자(수집 파이프라인)",
+        "Process": "API 자동 수집(하루 2회 + 15분 실시간) → 전처리 → 지연 예측·혼잡 분석 → 계산기·대시보드 갱신 → 인력 배치 결정",
+        "Physical Evidence": f"화면마다 '최근 {s['days']}일 출발 {s['departures']:,}편 기준' 같은 데이터 출처와 기간 표시, 공항 안내 QR",
+    }
+    swot = {
+        "S": ["공사가 직접 가진 운항·탑승객·소요시간 데이터", "자동 수집 파이프라인(공개 API 6개)",
+              f"지연 예측 모델: 테스트 지연율 대비 정밀도 약 {r(max(m['precision'] for m in dash['model']['metrics']) * 100, 0)}%"],
+        "W": [f"수집 기간이 짧음({s['days']}일) → 성수기·계절 패턴 없음",
+              f"소요시간 실측은 국내선만, 운영중 표본 {po['n']}건뿐", "지연 시각이 이륙 기준으로 추정되어 국토부 게이트 기준과 직접 비교 어려움",
+              "예상 탑승객 수는 공사 사전 예상치(실측 아님)"],
+        "O": [f"김해 국제선 여객 증가: 2026년 1~10월 전년 동기 대비 {growth('I', 'pax')}% (항공정보포털)",
+              "가덕도신공항 개항 전 기존 공항 운영 효율화 필요 (출처 확인 필요)", "공공데이터 개방 확대"],
+        "T": [f"국내선 여객 감소: 같은 기간 {growth('D', 'pax')}% (항공정보포털)", "항공사 앱·포털 등 기존 대안",
+              "예측이 빗나가면 신뢰 하락", "API 형식·정책 변경 (실제로 소요시간 API가 11/19~24 기본값만 제공한 사례)"],
+        "SO": "국제선 여객 증가 시간대에 예상 탑승객 기반 계산기를 우선 제공해 혼잡 분산",
+        "ST": "지연 가능성이 높은 조건(항공사·노선·시간대)을 공사가 먼저 공지해 항공사 앱과 차별화",
+        "WO": "수집을 계속해 성수기 데이터를 쌓고, 국제선 소요시간 데이터 개방을 공사 내부에 제안",
+        "WT": "예측값 옆에 표본 수·기간·측정 기준을 항상 표시해 과신을 막고 신뢰를 유지",
+    }
+    bmc = {
+        "핵심 파트너": "한국공항공사(데이터 제공), 기상청, 항공사(예약 문자 연계)",
+        "핵심 활동": "API 자동 수집·전처리, 지연 예측 모델 갱신, 대시보드 운영",
+        "핵심 자원": "공공 API 데이터, 수집 파이프라인(GitHub Actions), 분석 모델",
+        "가치 제안": "승객: '몇 시에 도착하면 되는지' / 공사: '언제 어디에 인력이 필요한지'",
+        "고객 관계": "셀프서비스 웹, 출처·기준 공개로 신뢰 형성",
+        "채널": "모바일 웹, 공항 키오스크, 예약 문자 링크",
+        "고객 세그먼트": "김해공항 출발 승객(국내·국제), 공사 운영기획·현장 부서",
+        "비용 구조": "개발·운영 인력, 서버(정적 웹이라 낮음), API 트래픽(개발계정 무료)",
+        "수익원": "직접 수익 없음 → 민원 감소·인력 운영비 절감·승객 만족도로 대체",
+    }
+    return {"golden": gold, "c3": c3, "p7": p7, "swot": swot, "bmc": bmc}
+
+
+def main():
+    WEB.mkdir(parents=True, exist_ok=True)
+    dep, f, pax, pt = load()
+    s, calc, dash = summary(dep, f), calculator(dep, pax, pt), dashboard(dep, pax, pt)
+    biz = business(s, dash, calc)
+    for name, obj in (("summary", s), ("calculator", calc), ("dashboard", dash), ("business", biz)):
+        (WEB / f"{name}.json").write_text(json.dumps(obj, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+    print(f"web/data/: 출발 {s['departures']}편, 지연 {s['delay_rate']}%, 소요시간 표본 {calc['proc_overall']['n']}건, "
+          f"국제선 혼잡 등급 기준 {calc['intl_level_cut']}")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>김해공항 지연·혼잡 분석</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <h1>김해공항 지연·혼잡 분석</h1>
+      <p class="sub" id="dataNote">데이터 불러오는 중…</p>
+      <nav class="tabs" role="tablist">
+        <button role="tab" class="tab active" data-tab="calc" aria-selected="true">공항 도착시간 계산기</button>
+        <button role="tab" class="tab" data-tab="dash" aria-selected="false">공사용 대시보드</button>
+        <button role="tab" class="tab" data-tab="plan" aria-selected="false">서비스 기획</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- ── 탭 1: 승객용 계산기 ───────────────────────── -->
+    <section id="calc" class="panel active" role="tabpanel">
+      <div class="calc-grid">
+        <form class="card" id="calcForm" onsubmit="return false">
+          <h2>내 비행기 정보</h2>
+          <label>출발 날짜 <input type="date" id="cDate" required></label>
+          <label>출발 시각 <input type="time" id="cTime" value="08:30" step="300" required></label>
+          <fieldset class="seg">
+            <legend>노선</legend>
+            <label><input type="radio" name="cLine" value="국내" checked> 국내선</label>
+            <label><input type="radio" name="cLine" value="국제"> 국제선</label>
+          </fieldset>
+          <p class="hint">김해공항 출발편 기준입니다.</p>
+        </form>
+
+        <div class="card result" id="calcResult" aria-live="polite">
+          <p class="eyebrow">권장 공항 도착 시각</p>
+          <p class="hero" id="rTime">--:--</p>
+          <p class="hero-sub" id="rSub"></p>
+          <ol class="steps" id="rSteps"></ol>
+          <div class="delay-box" id="rDelay"></div>
+          <p class="basis" id="rBasis"></p>
+        </div>
+      </div>
+      <details class="card note">
+        <summary>계산 방법과 기준값</summary>
+        <div id="calcMethod"></div>
+      </details>
+    </section>
+
+    <!-- ── 탭 2: 공사용 대시보드 ─────────────────────── -->
+    <section id="dash" class="panel" role="tabpanel" hidden>
+      <div class="tiles" id="kpis"></div>
+
+      <div class="card">
+        <h2>인력 배치 제안 <span class="tag">출발 예상 탑승객 상위 3개 시각</span></h2>
+        <div class="staff" id="staff"></div>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <h2>요일 × 시각 출발 지연율 <span class="tag">구 기준, %</span></h2>
+          <div class="heat" id="heatDelay"></div>
+          <p class="cap" id="heatDelayCap"></p>
+        </div>
+        <div class="card">
+          <h2>요일 × 시각 출발 예상 탑승객 <span class="tag">1년 평균, 명</span></h2>
+          <div class="heat" id="heatPax"></div>
+          <p class="cap" id="heatPaxCap"></p>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <h2>시각별 공항 내 소요시간 <span class="tag">국내선, 분</span></h2>
+          <div class="chart"><canvas id="chProc" aria-label="시각별 소요시간"></canvas></div>
+          <p class="cap" id="procCap"></p>
+        </div>
+        <div class="card">
+          <h2>항공사별 출발 지연율 <span class="tag">50편 이상, %</span></h2>
+          <div class="chart tall"><canvas id="chAirline" aria-label="항공사별 지연율"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>지연 예측 모델 <span class="tag">운항 전에 알 수 있는 정보만 사용</span></h2>
+        <p class="cap" id="modelCap"></p>
+        <div class="table-wrap"><table id="tMetrics"></table></div>
+        <div class="grid2 inner">
+          <div>
+            <h3>랜덤포레스트 feature 중요도 (조정 후, %)</h3>
+            <div class="chart tall"><canvas id="chImp" aria-label="feature 중요도"></canvas></div>
+          </div>
+          <div>
+            <h3>로지스틱 회귀 가중치 상위 10 (조정 후)</h3>
+            <div class="chart tall"><canvas id="chCoef" aria-label="회귀 계수"></canvas></div>
+            <p class="cap">오른쪽(빨강) = 지연 가능성↑, 왼쪽(파랑) = 지연 가능성↓. 표본이 적은 항공사·노선은 계수가 크게 나올 수 있음.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <h2>비 영향 <span class="tag">직전 3시간 강수, 출발 지연율 %</span></h2>
+          <div class="chart short"><canvas id="chRain" aria-label="강수 상태별 지연율"></canvas></div>
+        </div>
+        <div class="card">
+          <h2>기준선 비교 <span class="tag">국토부 2024</span></h2>
+          <div class="table-wrap"><table id="tBase"></table></div>
+          <p class="cap" id="baseCap"></p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>김해공항 월별 여객 <span class="tag">항공정보포털, 명</span></h2>
+        <div class="chart"><canvas id="chMonthly" aria-label="월별 여객"></canvas></div>
+        <p class="cap" id="monthlyCap"></p>
+      </div>
+    </section>
+
+    <!-- ── 탭 3: 서비스 기획 ─────────────────────────── -->
+    <section id="plan" class="panel" role="tabpanel" hidden>
+      <div class="card"><h2>골든서클</h2><div class="golden" id="golden"></div></div>
+      <div class="card"><h2>3C 분석</h2><div class="cols3" id="c3"></div></div>
+      <div class="card"><h2>7P 서비스 마케팅 믹스</h2><dl class="p7" id="p7"></dl></div>
+      <div class="card">
+        <h2>SWOT 분석과 교차전략</h2>
+        <div class="swot" id="swot"></div>
+        <div class="cross" id="cross"></div>
+      </div>
+      <div class="card"><h2>비즈니스 모델 캔버스</h2><div class="bmc" id="bmc"></div></div>
+    </section>
+  </main>
+
+  <footer class="wrap foot">
+    <p>데이터: 공공데이터포털(한국공항공사 운항정보·탑승승객 수·운항 스케줄·공항 소요시간·혼잡도, 기상청 ASOS), 국토교통부 항공정보포털·항공교통서비스 보고서. 데이터분석 기말 대체과제.</p>
+  </footer>
+
+  <div class="tip" id="tip" role="tooltip" hidden></div>
+  <script src="js/app.js"></script>
+</body>
+</html>
