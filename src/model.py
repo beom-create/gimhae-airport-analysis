@@ -176,45 +176,50 @@ def target_rates(df):
 
 
 # ── feature 조정 (학습 데이터로만 결정) ─────────────────────────
-def adjust_features(train, imp_before):
-    log, num, cat = [], [], []
-    # 1) 비선형 시각 → 구간화, 요일 숫자 → 범주 (로지스틱 회귀가 직선 관계를 가정하므로)
-    log.append("예정 출발 시각(sched_hour) → 시간대 구간(time_band) 범주로 변환")
-    log.append("요일 숫자(dow) → 요일 범주(dow_name)로 변환")
-    cand_num = [c for c in BEFORE_NUM if c not in ("sched_hour", "dow")]
-    cand_cat = BEFORE_CAT + ["time_band", "dow_name"]
-    # 2) 강수: 결측 지표 + 양 대신 3분류 상태 범주
-    cand_num = [c for c in cand_num if c not in ("rain_3h_mm", "rain_3h_missing")]
-    cand_cat.append("rain_3h_state")
-    log.append("직전 3시간 강수량·결측 지표 → 강수 상태 3분류(비/없음/기록결측)로 통합")
-    # 3) 상수 컬럼 제거
+def adjust_features(train, imp_before, kind):
+    """모델별 feature 조정 (학습 데이터로만 결정).
+    - 공통(선택): 상수 제거 → 상관 0.8 초과 쌍 중 중요도 낮은 쪽 제외 → 조정 전 RF 중요도 2% 미만 제외
+    - 로지스틱 회귀만(변환): 시각·요일을 범주로, 강수를 3분류 상태로, 드문 항공사·목적지를 '기타'로
+      → 직선 관계를 가정하는 회귀에 맞춤
+    - 랜덤포레스트: 원래 값 유지 (트리는 비선형·세분된 범주를 스스로 나눔. 21일치 실험에서 변환 시 F1 0.42→0.31 하락)"""
+    log = []
+    cand_num, cand_cat = list(BEFORE_NUM), list(BEFORE_CAT)
+    if kind == "lr":
+        cand_num = [c for c in cand_num if c not in ("sched_hour", "dow", "rain_3h_mm", "rain_3h_missing")]
+        cand_cat += ["time_band", "dow_name", "rain_3h_state"]
+        log.append("예정 출발 시각(sched_hour) → 시간대 구간(time_band) 범주로 변환 (시각과 지연이 직선 관계가 아님)")
+        log.append("요일 숫자(dow) → 요일 범주(dow_name)로 변환 (월=0~일=6 숫자 크기에 의미 없음)")
+        log.append("직전 3시간 강수량·결측 지표 → 강수 상태 3분류(비/없음/기록결측)로 통합")
+    else:
+        log.append("시각·요일·강수는 원래 값 유지 (트리가 구간을 스스로 나눔)")
+    # 상수 컬럼 제거
     for c in list(cand_num):
         if train[c].nunique(dropna=True) <= 1:
             cand_num.remove(c)
             log.append(f"{c}: 학습 데이터에서 값이 하나뿐(상수) → 제외")
-    # 4) 다중공선성: |r| > 0.8 인 쌍은 RF 중요도가 낮은 쪽 제외
+    # 다중공선성: |r| > 0.8 인 쌍은 조정 전 RF 중요도가 낮은 쪽 제외
     share = dict(zip(imp_before["feature"], imp_before["importance_share_pct"]))
     corr = train[cand_num].corr().abs()
-    for i, a in enumerate(cand_num):
-        for b in cand_num[i + 1:]:
+    for i, a in enumerate(list(cand_num)):
+        for b in list(cand_num)[i + 1:]:
             if a in cand_num and b in cand_num and corr.loc[a, b] > 0.8:
                 drop = a if share.get(a, 0) < share.get(b, 0) else b
                 cand_num.remove(drop)
                 log.append(f"{a} ↔ {b} 상관 {corr.loc[a, b]:.2f} > 0.8 → 중요도 낮은 {drop} 제외")
-    # 5) 조정 전 RF 중요도 2% 미만 수치 feature 제외
+    # 조정 전 RF 중요도 2% 미만 수치 feature 제외
     for c in list(cand_num):
         if share.get(c, 0) < 2.0:
             cand_num.remove(c)
             log.append(f"{c}: 조정 전 RF 중요도 {share.get(c, 0):.1f}% < 2% → 제외")
-    num, cat = cand_num, cand_cat
-    # 6) 드문 범주 묶기 (항공사·목적지)
+    # 드문 범주 묶기 (로지스틱 회귀만: 표본 적은 범주의 계수가 과하게 커지는 것 방지)
     rare = {}
-    for c in ("airline", "dest"):
-        vc = train[c].value_counts()
-        rare[c] = set(vc[vc < C.RARE_MIN_COUNT].index)
-        if rare[c]:
-            log.append(f"{c}: 학습 데이터 {C.RARE_MIN_COUNT}편 미만 {len(rare[c])}개 범주 → '기타'로 묶음")
-    return num, cat, rare, log
+    if kind == "lr":
+        for c in ("airline", "dest"):
+            vc = train[c].value_counts()
+            rare[c] = set(vc[vc < C.RARE_MIN_COUNT].index)
+            if rare[c]:
+                log.append(f"{c}: 학습 데이터 {C.RARE_MIN_COUNT}편 미만 {len(rare[c])}개 범주 → '기타'로 묶음")
+    return cand_num, cand_cat, rare, log
 
 
 def apply_rare(df, rare):
@@ -274,14 +279,15 @@ def main():
         results.append({"단계": "조정 전", "모델": name, "feature 수": len(BEFORE_NUM) + len(BEFORE_CAT), **r})
     imp_before = importance_table(pipes[("before", "rf")], BEFORE_NUM, BEFORE_CAT)
 
-    # 조정
-    num, cat, rare, logs = adjust_features(train, imp_before)
-    train_a, test_a = apply_rare(train, rare), apply_rare(test, rare)
+    # 조정 (모델별로 다른 규칙)
+    adj, logs = {}, {}
     for kind, name in (("lr", "로지스틱 회귀"), ("rf", "랜덤포레스트")):
-        pipe, r = evaluate(kind, train_a, test_a, num, cat)
+        num, cat, rare, log = adjust_features(train, imp_before, kind)
+        adj[kind], logs[kind] = (num, cat, rare), log
+        pipe, r = evaluate(kind, apply_rare(train, rare), apply_rare(test, rare), num, cat)
         pipes[("after", kind)] = pipe
         results.append({"단계": "조정 후", "모델": name, "feature 수": len(num) + len(cat), **r})
-    imp_after = importance_table(pipes[("after", "rf")], num, cat)
+    imp_after = importance_table(pipes[("after", "rf")], *adj["rf"][:2])
 
     # 저장
     res = pd.DataFrame(results)
@@ -292,11 +298,13 @@ def main():
     imp_before.to_csv(OUT / "rf_importance_before.csv", index=False, encoding="utf-8-sig")
     imp_after.to_csv(OUT / "rf_importance_after.csv", index=False, encoding="utf-8-sig")
     coef_b = coef_table(pipes[("before", "lr")], BEFORE_NUM, BEFORE_CAT)
-    coef_a = coef_table(pipes[("after", "lr")], num, cat)
+    coef_a = coef_table(pipes[("after", "lr")], *adj["lr"][:2])
     coef_b.to_csv(OUT / "lr_coefficients_before.csv", index=False, encoding="utf-8-sig")
     coef_a.to_csv(OUT / "lr_coefficients_after.csv", index=False, encoding="utf-8-sig")
-    (OUT / "feature_adjustment_log.txt").write_text("\n".join(logs), encoding="utf-8")
-    (OUT / "run_info.json").write_text(json.dumps({**info, "features_after": {"num": num, "cat": cat}},
+    (OUT / "feature_adjustment_log.txt").write_text(
+        "\n".join(f"[{n}]\n" + "\n".join("- " + l for l in logs[k]) + "\n"
+                  for k, n in (("lr", "로지스틱 회귀"), ("rf", "랜덤포레스트"))), encoding="utf-8")
+    (OUT / "run_info.json").write_text(json.dumps({**info, "features_after": {k: {"num": v[0], "cat": v[1]} for k, v in adj.items()}},
                                                   ensure_ascii=False, indent=1), encoding="utf-8")
 
     # 차트
@@ -328,9 +336,10 @@ def main():
     to_orange_tab(test, ORANGE / "departures_test.tab", o_num, o_cat)
     to_orange_tab(df, ORANGE / "departures_all.tab", o_num, o_cat)
 
-    write_report(info, res, rates, base, imp_before, imp_after, coef_a, logs, num, cat)
+    write_report(info, res, rates, base, imp_before, imp_after, coef_a, logs)
     print(res.to_string(index=False))
-    print("\n조정 로그:\n- " + "\n- ".join(logs))
+    for k, n in (("lr", "로지스틱 회귀"), ("rf", "랜덤포레스트")):
+        print(f"\n조정 로그 [{n}]:\n- " + "\n- ".join(logs[k]))
     print(f"\n출력: {OUT.relative_to(ROOT)}/, {ORANGE.relative_to(ROOT)}/")
 
 
@@ -341,7 +350,7 @@ def md_table(df):
     return "\n".join(lines)
 
 
-def write_report(info, res, rates, base, imp_b, imp_a, coef_a, logs, num, cat):
+def write_report(info, res, rates, base, imp_b, imp_a, coef_a, logs):
     top_rates = rates[(rates["n"] >= 30)].sort_values("lift_vs_overall", ascending=False).head(8)
     r = res[["단계", "모델", "feature 수", "threshold", "precision", "recall", "f1", "pr_auc", "f1_at_0.5", "cv_f1_train"]]
     text = f"""# 김해공항 출발 지연 예측 — 분석 보고서 (자동 생성 초안)
@@ -390,7 +399,11 @@ def write_report(info, res, rates, base, imp_b, imp_a, coef_a, logs, num, cat):
 ### 3-3. Feature 조정·가중치
 조정 내용 (학습 데이터로만 결정):
 
-- {chr(10).join('- ' + l for l in logs)[2:]}
+**로지스틱 회귀** (직선 관계를 가정하므로 변환 + 선택):
+{chr(10).join('- ' + l for l in logs['lr'])}
+
+**랜덤포레스트** (트리가 구간을 스스로 나누므로 원래 값 유지 + 선택만):
+{chr(10).join('- ' + l for l in logs['rf'])}
 
 로지스틱 회귀 가중치 (조정 후, |계수| 상위 10, 계수>0이면 지연 가능성↑):
 

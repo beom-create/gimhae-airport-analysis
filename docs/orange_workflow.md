@@ -19,9 +19,9 @@ Python(`src/model.py`)과 **같은 데이터·같은 train/test 분할**로 Oran
 ```
 File(all) ──► Feature Statistics / Distributions      ← feature별 지연 분포 확인
 File(all) ──► Rank                                    ← feature별 타겟 영향 (Information Gain, Gini, χ²)
-File(train) ─► Select Columns ─┬─► Logistic Regression ─► Nomogram    ← 가중치(계수) 설명
-                               ├─► Random Forest
-                               └─► Test and Score ◄── File(test)       ← "Test on test data"
+File(train) ─► Select Columns(LR용) ─► Logistic Regression ─► Nomogram  ← 가중치(계수) 설명
+File(train) ─► Select Columns(RF용) ─► Random Forest
+                         두 모델 ─► Test and Score ◄── File(test)       ← "Test on test data"
                                          └─► Confusion Matrix
 ```
 
@@ -32,10 +32,9 @@ File(train) ─► Select Columns ─┬─► Logistic Regression ─► Nomogr
 
 ### 2. Feature 조정 전·후 — Select Columns
 - **조정 전**: 모든 feature 사용. 단, 같은 정보를 두 형태로 넣지 않도록 `time_band`, `dow_name`, `rain_3h_state`는 **Ignored**
-- **조정 후** (`outputs/model/feature_adjustment_log.txt`와 같게):
-  - Ignored로 옮김: `sched_hour`, `dow`, `rain_3h_mm`, `rain_3h_missing`, 그리고 로그에서 "제외"된 feature (현재: `is_holiday`, `sched_dep_same_hour`, `is_weekend`)
-  - Features에 둠: `time_band`, `dow_name`, `rain_3h_state` 포함 나머지
-  - 드문 항공사·목적지 "기타" 묶기는 Orange에서 생략 가능 (보고서에 "Python에서만 적용" 표기). 하려면 **Edit Domain** 위젯에서 값 병합
+- **조정 후는 모델별로 다름** (`outputs/model/feature_adjustment_log.txt`와 같게, Select Columns를 두 개 둠):
+  - **로지스틱 회귀용**: Ignored로 옮김 → `sched_hour`, `dow`, `rain_3h_mm`, `rain_3h_missing` + 로그에서 "제외"된 feature (현재 `is_holiday`, `sched_dep_same_hour`, `is_weekend`). Features에 `time_band`, `dow_name`, `rain_3h_state` 포함. 드문 항공사·목적지 "기타" 묶기는 **Edit Domain** 위젯으로 값 병합(생략 시 보고서에 "Python에서만 적용" 표기)
+  - **랜덤포레스트용**: 원래 값 유지. `time_band`, `dow_name`, `rain_3h_state`는 Ignored, 로그에서 "제외"된 feature만 Ignored (현재 `is_holiday`, `sched_dep_same_hour`, `is_weekend`, `rain_3h_mm`, `rain_3h_missing`)
 - 12월 최종 실행 후 로그의 제외 목록이 바뀔 수 있으니 로그 파일 기준으로 맞출 것
 
 ### 3. 모델 — 불균형 처리
