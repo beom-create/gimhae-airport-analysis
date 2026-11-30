@@ -34,3 +34,11 @@
 2026-11-30T19:42:23+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 19:40 {'CGDR_A_LVL': 1.0, 'CGDR_B_LVL': 2.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 1.0}
 2026-11-30T19:57:22+09:00 [realtime] process_time: 5건, 신규 5, 갱신 0 | PUS 19:55 {'OPR_STS_CD': '1', 'STY_TCT_AVG_A': 6.0, 'STY_TCT_AVG_B': 166.0, 'STY_TCT_AVG_C': 120.0, 'STY_TCT_AVG_D': 797.0, 'STY_TCT_AVG_ALL': 292.0}
 2026-11-30T19:57:23+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 19:55 {'CGDR_A_LVL': 1.0, 'CGDR_B_LVL': 1.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 1.0}
+2026-11-30T20:12:23+09:00 [realtime] process_time: 5건, 신규 5, 갱신 0 | PUS 20:10 {'OPR_STS_CD': '1', 'STY_TCT_AVG_A': 164.0, 'STY_TCT_AVG_B': 148.0, 'STY_TCT_AVG_C': 120.0, 'STY_TCT_AVG_D': 797.0, 'STY_TCT_AVG_ALL': 432.0}
+2026-11-30T20:12:24+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 20:10 {'CGDR_A_LVL': 1.0, 'CGDR_B_LVL': 1.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 1.0}
+2026-11-30T20:27:22+09:00 [realtime] process_time: 5건, 신규 5, 갱신 0 | PUS 20:25 {'OPR_STS_CD': '1', 'STY_TCT_AVG_A': 765.0, 'STY_TCT_AVG_B': 220.0, 'STY_TCT_AVG_C': 120.0, 'STY_TCT_AVG_D': 797.0, 'STY_TCT_AVG_ALL': 1105.0}
+2026-11-30T20:27:23+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 20:25 {'CGDR_A_LVL': 1.0, 'CGDR_B_LVL': 2.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 1.0}
+2026-11-30T20:42:22+09:00 [realtime] process_time: 5건, 신규 5, 갱신 0 | PUS 20:40 {'OPR_STS_CD': '1', 'STY_TCT_AVG_A': 371.0, 'STY_TCT_AVG_B': 220.0, 'STY_TCT_AVG_C': 120.0, 'STY_TCT_AVG_D': 797.0, 'STY_TCT_AVG_ALL': 711.0}
+2026-11-30T20:42:23+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 20:40 {'CGDR_A_LVL': 1.0, 'CGDR_B_LVL': 2.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 1.0}
+2026-11-30T20:57:22+09:00 [realtime] process_time: 5건, 신규 5, 갱신 0 | PUS 20:55 {'OPR_STS_CD': '2', 'STY_TCT_AVG_A': 0.0, 'STY_TCT_AVG_B': 0.0, 'STY_TCT_AVG_C': 120.0, 'STY_TCT_AVG_D': 1011.0, 'STY_TCT_AVG_ALL': 120.0}
+2026-11-30T20:57:23+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 20:55 {'CGDR_A_LVL': 1.0, 'CGDR_B_LVL': 1.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 1.0}
