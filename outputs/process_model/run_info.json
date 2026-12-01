@@ -1,0 +1,64 @@
+{
+  "generated_at": "2026-12-02T01:58:02+09:00",
+  "rows": 121,
+  "period": [
+    "2026-11-24",
+    "2026-12-01"
+  ],
+  "days": 8,
+  "train": "50건 (2026-11-24 ~ 2026-11-29)",
+  "test": "71건 (2026-11-30 ~ 2026-12-01)",
+  "target": {
+    "mean": 18.0,
+    "median": 16.2,
+    "p80": 25.2,
+    "max": 60.3
+  },
+  "features_before": [
+    "hour",
+    "minute_of_day",
+    "dow",
+    "is_weekend",
+    "is_holiday",
+    "dom_dep_next30",
+    "dom_dep_next60",
+    "dom_dep_prev30",
+    "all_dep_next60",
+    "exp_pax_dom_hour",
+    "exp_pax_dom_next_hour",
+    "exp_pax_total_hour"
+  ],
+  "features_after": {
+    "lr": [
+      "dom_dep_next30",
+      "dom_dep_next60",
+      "dom_dep_prev30",
+      "all_dep_next60",
+      "exp_pax_dom_hour",
+      "exp_pax_dom_next_hour",
+      "exp_pax_total_hour",
+      "time_band",
+      "dow_name"
+    ],
+    "rf": [
+      "dow",
+      "dom_dep_next30",
+      "dom_dep_next60",
+      "dom_dep_prev30",
+      "all_dep_next60",
+      "exp_pax_dom_hour",
+      "exp_pax_dom_next_hour",
+      "exp_pax_total_hour"
+    ]
+  },
+  "rows_per_day": {
+    "2026-11-24": 3,
+    "2026-11-25": 11,
+    "2026-11-26": 12,
+    "2026-11-27": 8,
+    "2026-11-28": 8,
+    "2026-11-29": 8,
+    "2026-11-30": 16,
+    "2026-12-01": 55
+  }
+}

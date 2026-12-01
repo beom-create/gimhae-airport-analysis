@@ -54,3 +54,16 @@ File(train) ─► Select Columns(RF용) ─► Random Forest
 
 ## 주의
 - Orange의 One-hot·정규화 방식이 scikit-learn과 조금 달라 숫자가 완전히 같지는 않다. 보고서에는 "같은 흐름, 수치는 Python 기준"으로 적는다.
+
+## 소요시간 예측 모델 (두 번째 모델, 회귀)
+
+파일(`src/process_model.py` 실행 시 자동 생성): `process_train_lr.tab` / `process_test_lr.tab`(선형 회귀용), `process_train_rf.tab` / `process_test_rf.tab`(랜덤포레스트용), `process_all.tab`(전체, 조정 전 feature).
+타겟은 `proc_min`(분, 숫자)이라 분류가 아닌 **회귀** 위젯을 쓴다.
+
+1. File(`process_train_rf.tab`) → **Rank**: 점수 방식 Univariate Regression·RReliefF로 feature별 타겟 영향 확인
+2. File(`process_train_lr.tab`) → **Linear Regression**(Ridge, α=1) → **Data Table**로 계수 확인(Coefficients 출력)
+3. File(`process_train_rf.tab`) → **Random Forest**(나무 500, 잎 최소 3)
+4. **Test and Score**: Data = train 파일, Test Data = 같은 모델용 test 파일, "Test on test data" 선택 → MAE, RMSE, R² 확인
+5. **Predictions** → **Scatter Plot**: 실제(proc_min) vs 예측
+
+Python 결과(`outputs/process_model/metrics_comparison.csv`)와 MAE가 비슷하게 나오는지 본다.
