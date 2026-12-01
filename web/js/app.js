@@ -263,7 +263,7 @@ function drawPlan() {
 // ── 시작 ───────────────────────────────────────────
 (async function init() {
   try {
-    const get = (n) => fetch(`data/${n}.json`).then((r) => { if (!r.ok) throw new Error(n); return r.json(); });
+    const get = (n) => fetch(`data/${n}.json`, { cache: "no-store" }).then((r) => { if (!r.ok) throw new Error(n); return r.json(); });
     [D.sum, D.calc, D.dash, D.biz] = await Promise.all(["summary", "calculator", "dashboard", "business"].map(get));
   } catch (e) {
     $("#dataNote").textContent = "데이터를 불러오지 못했습니다. web 폴더에서 로컬 서버로 열어 주세요 (python3 -m http.server).";

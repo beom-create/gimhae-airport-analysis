@@ -1,19 +1,19 @@
 ﻿feature,feature_ko,importance_share_pct
-airline,항공사,14.19
-dest,목적지,13.14
-exp_pax_line_hour,예상 탑승객 수(같은 시각대·국내/국제),9.04
-ta,기온(1시간 전),7.82
-exp_pax_total_hour,예상 탑승객 수(같은 시각대 전체),7.15
-vs,시정(1시간 전),6.37
-hm,습도(1시간 전),5.97
-ws,풍속(1시간 전),5.95
-sched_arr_same_hour,같은 시각대 예정 도착편 수,5.93
-sched_hour,예정 출발 시각(시),5.54
-sched_dep_same_hour,같은 시각대 예정 출발편 수,4.67
-line,국내/국제,4.62
-dow,요일(숫자),4.21
-n_codeshare,코드쉐어 판매 편명 수,2.36
-rain_3h_missing,강수 기록 결측,1.17
-rain_3h_mm,직전 3시간 강수량,1.07
-is_weekend,주말 여부,0.82
+airline,항공사,14.37
+dest,목적지,12.92
+exp_pax_line_hour,예상 탑승객 수(같은 시각대·국내/국제),9.18
+exp_pax_total_hour,예상 탑승객 수(같은 시각대 전체),7.52
+ta,기온(1시간 전),7.51
+vs,시정(1시간 전),6.82
+ws,풍속(1시간 전),6.03
+sched_arr_same_hour,같은 시각대 예정 도착편 수,5.95
+hm,습도(1시간 전),5.81
+sched_hour,예정 출발 시각(시),5.4
+sched_dep_same_hour,같은 시각대 예정 출발편 수,4.71
+line,국내/국제,4.49
+dow,요일(숫자),4.01
+n_codeshare,코드쉐어 판매 편명 수,2.21
+rain_3h_missing,강수 기록 결측,1.13
+rain_3h_mm,직전 3시간 강수량,1.1
+is_weekend,주말 여부,0.86
 is_holiday,공휴일 여부,0.0
