@@ -50,3 +50,11 @@
 2026-12-05T05:46:59+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 05:45 {'CGDR_A_LVL': 2.0, 'CGDR_B_LVL': 0.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 1.0}
 2026-12-05T06:01:59+09:00 [realtime] process_time: 5건, 신규 5, 갱신 0 | PUS 06:00 {'OPR_STS_CD': '0', 'STY_TCT_AVG_A': 681.0, 'STY_TCT_AVG_B': 0.0, 'STY_TCT_AVG_C': 120.0, 'STY_TCT_AVG_D': 0.0, 'STY_TCT_AVG_ALL': 801.0}
 2026-12-05T06:02:00+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 06:00 {'CGDR_A_LVL': 2.0, 'CGDR_B_LVL': 0.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 1.0}
+2026-12-05T06:16:59+09:00 [realtime] process_time: 5건, 신규 5, 갱신 0 | PUS 06:15 {'OPR_STS_CD': '0', 'STY_TCT_AVG_A': 1109.0, 'STY_TCT_AVG_B': 222.0, 'STY_TCT_AVG_C': 120.0, 'STY_TCT_AVG_D': 0.0, 'STY_TCT_AVG_ALL': 1451.0}
+2026-12-05T06:16:59+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 06:15 {'CGDR_A_LVL': 3.0, 'CGDR_B_LVL': 2.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 2.0}
+2026-12-05T06:31:59+09:00 [realtime] process_time: 5건, 신규 5, 갱신 0 | PUS 06:30 {'OPR_STS_CD': '0', 'STY_TCT_AVG_A': 688.0, 'STY_TCT_AVG_B': 354.0, 'STY_TCT_AVG_C': 120.0, 'STY_TCT_AVG_D': 0.0, 'STY_TCT_AVG_ALL': 1162.0}
+2026-12-05T06:32:00+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 06:30 {'CGDR_A_LVL': 4.0, 'CGDR_B_LVL': 3.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 3.0}
+2026-12-05T06:46:59+09:00 [realtime] process_time: 5건, 신규 5, 갱신 0 | PUS 06:45 {'OPR_STS_CD': '0', 'STY_TCT_AVG_A': 598.0, 'STY_TCT_AVG_B': 292.0, 'STY_TCT_AVG_C': 120.0, 'STY_TCT_AVG_D': 1195.0, 'STY_TCT_AVG_ALL': 1010.0}
+2026-12-05T06:47:00+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 06:45 {'CGDR_A_LVL': 3.0, 'CGDR_B_LVL': 2.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 2.0}
+2026-12-05T07:01:59+09:00 [realtime] process_time: 5건, 신규 5, 갱신 0 | PUS 07:00 {'OPR_STS_CD': '1', 'STY_TCT_AVG_A': 669.0, 'STY_TCT_AVG_B': 202.0, 'STY_TCT_AVG_C': 120.0, 'STY_TCT_AVG_D': 1472.0, 'STY_TCT_AVG_ALL': 991.0}
+2026-12-05T07:02:00+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 07:00 {'CGDR_A_LVL': 3.0, 'CGDR_B_LVL': 2.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 3.0}
