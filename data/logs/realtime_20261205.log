@@ -154,3 +154,7 @@
 2026-12-05T18:17:22+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 18:15 {'CGDR_A_LVL': 1.0, 'CGDR_B_LVL': 1.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 1.0}
 2026-12-05T18:32:21+09:00 [realtime] process_time: 5건, 신규 5, 갱신 0 | PUS 18:30 {'OPR_STS_CD': '1', 'STY_TCT_AVG_A': 44.0, 'STY_TCT_AVG_B': 104.0, 'STY_TCT_AVG_C': 120.0, 'STY_TCT_AVG_D': 2284.0, 'STY_TCT_AVG_ALL': 268.0}
 2026-12-05T18:32:22+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 18:30 {'CGDR_A_LVL': 2.0, 'CGDR_B_LVL': 1.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 1.0}
+2026-12-05T18:47:21+09:00 [realtime] process_time: 5건, 신규 5, 갱신 0 | PUS 18:45 {'OPR_STS_CD': '1', 'STY_TCT_AVG_A': 392.0, 'STY_TCT_AVG_B': 285.0, 'STY_TCT_AVG_C': 120.0, 'STY_TCT_AVG_D': 2284.0, 'STY_TCT_AVG_ALL': 797.0}
+2026-12-05T18:47:22+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 18:45 {'CGDR_A_LVL': 1.0, 'CGDR_B_LVL': 2.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 1.0}
+2026-12-05T19:02:22+09:00 [realtime] process_time: 5건, 신규 5, 갱신 0 | PUS 19:00 {'OPR_STS_CD': '1', 'STY_TCT_AVG_A': 1476.0, 'STY_TCT_AVG_B': 344.0, 'STY_TCT_AVG_C': 120.0, 'STY_TCT_AVG_D': 929.0, 'STY_TCT_AVG_ALL': 1940.0}
+2026-12-05T19:02:23+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 19:00 {'CGDR_A_LVL': 3.0, 'CGDR_B_LVL': 3.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 2.0}
