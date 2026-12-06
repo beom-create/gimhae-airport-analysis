@@ -178,3 +178,11 @@
 2026-12-06T21:03:30+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 21:00 {'CGDR_A_LVL': 1.0, 'CGDR_B_LVL': 2.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 1.0}
 2026-12-06T21:18:29+09:00 [realtime] process_time: 5건, 신규 5, 갱신 0 | PUS 21:15 {'OPR_STS_CD': '1', 'STY_TCT_AVG_A': 533.0, 'STY_TCT_AVG_B': 227.0, 'STY_TCT_AVG_C': 120.0, 'STY_TCT_AVG_D': 1106.0, 'STY_TCT_AVG_ALL': 880.0}
 2026-12-06T21:18:30+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 21:15 {'CGDR_A_LVL': 1.0, 'CGDR_B_LVL': 2.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 1.0}
+2026-12-06T21:18:41+09:00 [realtime] process_time: 5건, 신규 0, 갱신 0 | PUS 21:15 {'OPR_STS_CD': '1', 'STY_TCT_AVG_A': 533.0, 'STY_TCT_AVG_B': 227.0, 'STY_TCT_AVG_C': 120.0, 'STY_TCT_AVG_D': 1106.0, 'STY_TCT_AVG_ALL': 880.0}
+2026-12-06T21:18:42+09:00 [realtime] congestion: 5건, 신규 0, 갱신 0 | PUS 21:15 {'CGDR_A_LVL': 1.0, 'CGDR_B_LVL': 2.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 1.0}
+2026-12-06T21:33:39+09:00 [realtime] process_time: 5건, 신규 5, 갱신 0 | PUS 21:30 {'OPR_STS_CD': '0', 'STY_TCT_AVG_A': 0.0, 'STY_TCT_AVG_B': 0.0, 'STY_TCT_AVG_C': 120.0, 'STY_TCT_AVG_D': 0.0, 'STY_TCT_AVG_ALL': 120.0}
+2026-12-06T21:33:40+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 21:30 {'CGDR_A_LVL': 0.0, 'CGDR_B_LVL': 0.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 1.0}
+2026-12-06T21:48:41+09:00 [realtime] process_time: 5건, 신규 5, 갱신 0 | PUS 21:45 {'OPR_STS_CD': '0', 'STY_TCT_AVG_A': 0.0, 'STY_TCT_AVG_B': 0.0, 'STY_TCT_AVG_C': 120.0, 'STY_TCT_AVG_D': 1061.0, 'STY_TCT_AVG_ALL': 120.0}
+2026-12-06T21:48:42+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 21:45 {'CGDR_A_LVL': 0.0, 'CGDR_B_LVL': 0.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 0.0}
+2026-12-06T22:03:40+09:00 [realtime] process_time: 5건, 신규 5, 갱신 0 | PUS 22:00 {'OPR_STS_CD': '0', 'STY_TCT_AVG_A': 0.0, 'STY_TCT_AVG_B': 0.0, 'STY_TCT_AVG_C': 120.0, 'STY_TCT_AVG_D': 0.0, 'STY_TCT_AVG_ALL': 120.0}
+2026-12-06T22:03:41+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 22:00 {'CGDR_A_LVL': 0.0, 'CGDR_B_LVL': 0.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 0.0}
