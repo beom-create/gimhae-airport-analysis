@@ -73,6 +73,16 @@ def split_by_date(df):
     return df[~df["date"].isin(test_dates)].copy(), df[df["date"].isin(test_dates)].copy(), dates, sorted(test_dates)
 
 
+def outlier_days(ref, df=None):
+    """이상일 = 하루 지연율이 기준 기간(ref) 일별 지연율의 Q3 + 3×IQR 을 넘는 날 (Tukey의 '멀리 벗어난 값' 기준).
+    기상 등으로 공항 전체가 마비된 날을 평소와 구분하기 위함. 삭제하지 않고 따로 표시·비교만 한다."""
+    daily = ref.groupby("date")[TARGET].mean()
+    q1, q3 = daily.quantile([0.25, 0.75])
+    cut = q3 + 3 * (q3 - q1)
+    d = (df if df is not None else ref).groupby("date")[TARGET].mean()
+    return sorted(d[d > cut].index), float(cut)
+
+
 def make_pipe(kind, num, cat):
     num_steps = [("imp", SimpleImputer(strategy="median"))]
     if kind == "lr":
@@ -288,6 +298,21 @@ def main():
         pipes[("after", kind)] = pipe
         results.append({"단계": "조정 후", "모델": name, "feature 수": len(num) + len(cat), **r})
     imp_after = importance_table(pipes[("after", "rf")], *adj["rf"][:2])
+
+    # 민감도: 테스트 구간의 이상일(학습 기간 기준)을 빼고 같은 모델·같은 기준값으로 다시 채점
+    out_days, cut = outlier_days(train, test)
+    info["outlier_days_test"], info["outlier_cut_rate"] = out_days, round(cut, 4)
+    sens = []
+    if out_days:
+        for row in results:
+            stage, kind = ("before" if row["단계"] == "조정 전" else "after"), ("lr" if "로지스틱" in row["모델"] else "rf")
+            num, cat, rare = (BEFORE_NUM, BEFORE_CAT, {}) if stage == "before" else adj[kind]
+            sub = apply_rare(test[~test["date"].isin(out_days)], rare)
+            proba = pipes[(stage, kind)].predict_proba(sub[num + cat])[:, 1]
+            sc = scores(sub[TARGET].values, (proba >= row["threshold"]).astype(int), proba)
+            sens.append({"단계": row["단계"], "모델": row["모델"], "테스트 편수": len(sub), "지연 편수": int(sub[TARGET].sum()),
+                         **{k: round(v, 3) for k, v in sc.items() if k != "tn_fp_fn_tp"}})
+    pd.DataFrame(sens).to_csv(OUT / "metrics_excl_outlier_days.csv", index=False, encoding="utf-8-sig")
 
     # 저장
     res = pd.DataFrame(results)

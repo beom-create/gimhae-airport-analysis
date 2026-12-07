@@ -2,11 +2,11 @@
 - 측정 시각(hour, minute_of_day) → 시간대 구간(time_band) 범주로 변환 (시각과 소요시간이 직선 관계가 아님)
 - 요일 숫자(dow) → 요일 범주(dow_name)로 변환
 - is_holiday: 학습 데이터에서 값이 하나뿐(상수) → 제외
-- is_weekend: 조정 전 RF 중요도 0.4% < 2% → 제외
+- is_weekend: 조정 전 RF 중요도 0.0% < 2% → 제외
 
 [랜덤포레스트]
 - 시각·요일은 원래 값 유지 (트리가 구간을 스스로 나눔)
 - is_holiday: 학습 데이터에서 값이 하나뿐(상수) → 제외
 - hour ↔ minute_of_day 상관 1.00 > 0.8 → 중요도 낮은 hour 제외
-- minute_of_day ↔ exp_pax_total_hour 상관 0.81 > 0.8 → 중요도 낮은 minute_of_day 제외
-- is_weekend: 조정 전 RF 중요도 0.4% < 2% → 제외
+- minute_of_day ↔ exp_pax_total_hour 상관 0.81 > 0.8 → 중요도 낮은 exp_pax_total_hour 제외
+- is_weekend: 조정 전 RF 중요도 0.0% < 2% → 제외

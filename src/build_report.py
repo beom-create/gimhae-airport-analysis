@@ -1,0 +1,351 @@
+"""Phase 6: 최종 보고서와 핵심 수치 요약을 결과 파일에서 자동으로 만든다.
+
+입력: data/processed/departures.csv, outputs/model/*, outputs/process_model/*, web/data/{summary,business}.json
+출력: docs/final_report.md (제출 형식: 가상 직군 / 모델링 목적 / 분석 보고서 / 데이터 출처)
+     docs/key_numbers.md  (핵심 수치 요약, README에서 링크)
+
+숫자는 전부 결과 파일에서 읽는다. 결론 문장도 숫자에 따라 갈리는 부분은 조건으로 나눠 두었지만,
+데이터를 다시 돌린 뒤에는 "3-6 분석 질문" 문장이 여전히 맞는지 사람이 한 번 읽고 확인할 것.
+
+실행 순서: preprocess.py → model.py → process_model.py → build_web_data.py → build_report.py  (한 번에: run_all.py)
+"""
+import json
+
+import pandas as pd
+
+import config as C
+from common import DATA, ROOT, now_kst
+from model import TARGET, md_table, outlier_days, split_by_date
+
+OM, OP, DOCS = ROOT / "outputs" / "model", ROOT / "outputs" / "process_model", ROOT / "docs"
+MIN_N = 80           # 표에 싣는 최소 편수 (이보다 적으면 비율이 크게 흔들림)
+PAX_FLAT_PP = 3.0    # 탑승객 4분위 간 지연율 차이가 이보다 작으면 "관계가 뚜렷하지 않다"고 씀 (임의 기준)
+PROC_GAIN_MIN = 1.0  # 소요시간 모델이 기준선보다 MAE를 이만큼(분) 이상 줄여야 "모델이 낫다"고 씀 (임의 기준)
+
+
+def pct(x, d=1):
+    return f"{x * 100:.{d}f}%"
+
+
+def rate_table(dep, normal, col, label, min_n=MIN_N, order=None, sort=True):
+    g = dep.groupby(col, observed=True)[TARGET].agg(n="size", d="sum", r="mean")
+    g2 = normal.groupby(col, observed=True)[TARGET].mean().rename("r2")
+    g = g.join(g2)[lambda t: t.n >= min_n]
+    if order:
+        g = g.reindex([o for o in order if o in g.index])
+    elif sort:
+        g = g.sort_values("r", ascending=False)
+    return pd.DataFrame({label: g.index.astype(str), "편수": g.n.values, "지연 편수": g.d.astype(int).values,
+                         "지연율": [pct(v) for v in g.r], "이상일 제외 지연율": [pct(v) for v in g.r2]}), g
+
+
+def main():
+    dep = pd.read_csv(DATA / "processed" / "departures.csv")
+    odays, cut = outlier_days(dep)
+    normal = dep[~dep.date.isin(odays)]
+    base, base_n = dep[TARGET].mean(), normal[TARGET].mean()
+    train, test, dates, test_dates = split_by_date(dep)
+    s = json.loads((ROOT / "web" / "data" / "summary.json").read_text(encoding="utf-8"))
+    biz = json.loads((ROOT / "web" / "data" / "business.json").read_text(encoding="utf-8"))
+    info = json.loads((OM / "run_info.json").read_text(encoding="utf-8"))
+    met = pd.read_csv(OM / "metrics_comparison.csv")
+    sens = pd.read_csv(OM / "metrics_excl_outlier_days.csv") if (OM / "metrics_excl_outlier_days.csv").stat().st_size > 5 else pd.DataFrame()
+    imp = pd.read_csv(OM / "rf_importance_after.csv")
+    coef = pd.read_csv(OM / "lr_coefficients_after.csv")
+    logs = (OM / "feature_adjustment_log.txt").read_text(encoding="utf-8").strip()
+    pinfo = json.loads((OP / "run_info.json").read_text(encoding="utf-8"))
+    pmet = pd.read_csv(OP / "metrics_comparison.csv")
+    pimp = pd.read_csv(OP / "rf_importance_after.csv")
+    pcoef = pd.read_csv(OP / "lr_coefficients_after.csv")
+    plogs = (OP / "feature_adjustment_log.txt").read_text(encoding="utf-8").strip()
+    pgrp = pd.read_csv(OP / "feature_target_groups.csv")
+
+    # ── 이상일 설명 ──
+    oday_rows = []
+    for d in odays:
+        x = dep[dep.date == d]
+        am = x[x.sched_hour <= 11]
+        oday_rows.append({"날짜": d, "출발 편수": len(x), "지연 편수": int(x[TARGET].sum()), "지연율": pct(x[TARGET].mean()),
+                          "지연 시간 중앙값(분)": int(x.delay_min.median()), "오전 최저 시정(km)": round(am.vs.min() / 100, 2),
+                          "오전 평균 습도(%)": int(am.hm.mean())})
+    oshare = dep[dep.date.isin(odays)][TARGET].sum() / max(1, dep[TARGET].sum())
+
+    # ── feature별 타겟 영향 ──
+    bands = ["06-08 아침", "09-11 오전", "12-14 점심", "15-17 오후", "18-20 저녁", "21-23 밤"]
+    t_band, g_band = rate_table(dep, normal, "time_band", "시간대", order=bands)
+    t_dow, g_dow = rate_table(dep, normal, "dow_name", "요일", order=list("월화수목금토일"))
+    t_line, g_line = rate_table(dep, normal, "line", "구분")
+    t_air, g_air = rate_table(dep, normal, "airline", "항공사")
+    t_rain, g_rain = rate_table(dep, normal, "rain_3h_state", "직전 3시간 강수", order=["없음", "비", "기록결측"])
+    vs_lab = ["1km 이하", "1~5km", "5~10km", "10km 초과"]
+    dv = dep.assign(vsb=pd.cut(dep.vs, [-1, 100, 500, 1000, 1e9], labels=vs_lab))
+    t_vs, g_vs = rate_table(dv, dv[~dv.date.isin(odays)], "vsb", "시정(1시간 전)", min_n=30, order=vs_lab)
+    q_lab = ["하위 25%", "25~50%", "50~75%", "상위 25%"]
+    dq = dep.assign(pq=pd.qcut(dep.exp_pax_total_hour, 4, labels=q_lab))
+    t_pax, g_pax = rate_table(dq, dq[~dq.date.isin(odays)], "pq", "같은 시각대 예상 탑승객", order=q_lab)
+    pax_spread = (g_pax.r2.max() - g_pax.r2.min()) * 100
+    h6 = dep[dep.sched_hour == 6][TARGET].agg(["size", "mean"])
+
+    # ── 모델 성능 ──
+    best = met.loc[met.f1.idxmax()]
+    test_rate = test[TARGET].mean()
+    mshow = met[["단계", "모델", "feature 수", "threshold", "precision", "recall", "f1", "pr_auc"]]
+    if len(sens):
+        sbest = sens.loc[sens.f1.idxmax()]
+        sens_rate = sbest["지연 편수"] / sbest["테스트 편수"]
+    pbase, pbest = pmet.iloc[0], pmet.iloc[1:].loc[pmet.iloc[1:].mae.idxmin()]
+    pgain = pbase.mae - pbest.mae
+    proc_better = pgain >= PROC_GAIN_MIN and pbest.r2 > 0
+    pshow = pmet.rename(columns={"mae": "MAE(분)", "rmse": "RMSE(분)", "r2": "R²", "within_5min_pct": "5분 이내(%)"}).round(2)
+    pband = pgrp[pgrp.feature == "time_band"].drop(columns="feature").rename(
+        columns={"value": "시간대", "n": "측정 건수", "mean_min": "평균(분)", "median_min": "중앙값(분)", "p80_min": "80% 분위수(분)"})
+    pb_max = pband.loc[pband["80% 분위수(분)"].idxmax()]
+
+    top_air = g_air.iloc[0]
+    worst_band, best_band = g_band.r2.idxmax(), g_band.r2.idxmin()
+    rain_x = g_rain.loc["비", "r2"] / g_rain.loc["없음", "r2"] if {"비", "없음"} <= set(g_rain.index) else None
+    low_vs = g_vs.loc["1km 이하"] if "1km 이하" in g_vs.index else None
+
+    pax_sentence = (f"예상 탑승객이 많은 시각대라고 지연이 더 잦지는 않다. 4분위별 지연율 차이가 {pax_spread:.1f}%p로 작다(이상일 제외)."
+                    if pax_spread < PAX_FLAT_PP else
+                    f"예상 탑승객 4분위별 지연율 차이가 {pax_spread:.1f}%p다(이상일 제외). 가장 높은 구간은 {g_pax.r2.idxmax()}({pct(g_pax.r2.max())})이다.")
+    proc_sentence = (f"모델이 기준선보다 MAE를 {pgain:.1f}분 줄였다. 계산기의 국내선 소요시간을 모델 예측값으로 바꿀 수 있다."
+                     if proc_better else
+                     f"가장 나은 모델({pbest['단계']} {pbest['모델']})도 기준선과 MAE 차이가 {pgain:+.1f}분이고 R²가 {pbest.r2:.2f}이다. "
+                     "며칠 전에 알 수 있는 정보만으로는 15분 단위 소요시간을 맞히지 못한다. 계산기는 시각별 80% 분위수를 그대로 쓴다.")
+
+    gen = now_kst().strftime("%Y-%m-%d %H:%M")
+    thr = C.DELAY_THRESHOLD_MIN
+    report = f"""# 김해공항 운항 지연·혼잡 분석 — 최종 보고서
+
+> 자동 생성 {gen} KST · 데이터 {s['period'][0]} ~ {s['period'][1]} ({s['days']}일) · `src/build_report.py`
+> 학번·이름: (직접 기입)
+
+## 1. 가상 직군
+한국공항공사 김해공항 운영기획부 데이터분석 담당자
+
+## 2. 모델링 목적
+- **왜**: 김해공항 승객은 공항에 언제 도착해야 할지 모르고, 공사는 어느 시간대에 인력이 필요한지 판단할 근거가 부족하다.
+- **모델 1 — 출발 지연 예측(분류)**: 운항 전에 알 수 있는 정보만으로 출발편의 지연 여부를 예측하고, 어떤 조건이 지연 가능성을 높이는지 가중치로 설명한다.
+- **모델 2 — 공항 내 소요시간 예측(회귀)**: 국내선 승객이 체크인부터 탑승까지 걸리는 시간을 며칠 전에 알 수 있는 정보로 예측해 도착시간 계산기에 쓴다.
+- **타겟 정의**: 출발 지연 = 실제 출발 − 예정 출발이 국내 {thr['국내']}분, 국제 {thr['국제']}분을 넘는 편. 운항정보 API의 실제 시각이 이륙 기준이어서(블록타임 비교와 Flightradar24 대조로 확인) 같은 활주로 기준인 국토부 구 기준을 썼다.
+
+## 3. 분석 보고서
+
+### 3-1. 데이터 개요
+- 출발 실제 운항편 {s['departures']:,}편(결항 제외), 지연 {int(dep[TARGET].sum()):,}편, **지연율 {pct(base)}** (국내 {s['delay_rate_line']['국내']}%, 국제 {s['delay_rate_line']['국제']}%). 국내와 국제는 지연 기준 분이 달라 지연율을 그대로 비교할 수 없다.
+- 출발+도착 전체 {s['flights_total']:,}편, 결항률 {s['cancel_rate']}%.
+- 참고: 15분 초과 출발 비율은 {s['gate15_ref_rate']}%이지만 이륙 기준이라 국토부 현행 기준(게이트 15분)보다 높게 잡힌다.
+
+**이상일**: 하루 지연율이 평소 범위(일별 지연율의 Q3 + 3×IQR = {pct(cut)})를 넘은 날. 삭제하지 않고 표마다 "이상일 제외" 값을 함께 적었다.
+
+{md_table(pd.DataFrame(oday_rows)) if oday_rows else "해당 기간에 이상일 없음."}
+
+{f"이상일 {len(odays)}일이 전체 지연편의 {pct(oshare)}를 차지한다. 이상일을 빼면 지연율은 {pct(base_n)}이다. 오전 시정이 1km 아래로 떨어지고 습도가 높았던 날이어서 안개로 추정한다(기상 현상 코드는 수집하지 않아 확인 필요)." if odays else ""}
+
+### 3-2. Feature 추출
+운항·측정 전에 알 수 있는 값만 썼다. 실제·변경 시각, 운항 상태, 지연 분은 결과가 나온 뒤에 정해지는 값(누수)이라 뺐다.
+
+| 묶음 | feature | 출처 |
+|---|---|---|
+| 일정 | 예정 출발 시각·시간대 구간, 요일, 주말, 공휴일 | 운항정보 |
+| 운항 계획 | 국내/국제, 항공사, 목적지, 코드쉐어 판매 편명 수 | 운항정보 |
+| 혼잡 예상 | 같은 시각대 예정 출발·도착편 수, 예상 탑승객 수(공사 사전 예상치) | 운항정보, 탑승승객 수 |
+| 날씨 | 기온·풍속·시정·습도(출발 1시간 전), 직전 3시간 강수 | 기상청 ASOS 김해시(253) |
+
+소요시간 모델은 측정 시각, 요일, 30·60분 안에 출발 예정인 국내선 편수, 예상 탑승객 수를 썼다. 같은 시점에 측정되는 혼잡도 레벨은 누수라 뺐다.
+
+### 3-3. Feature별 타겟 영향 비율
+전체 지연율 {pct(base)}(이상일 제외 {pct(base_n)})와 비교해 읽는다. {MIN_N}편 미만인 값은 뺐다.
+
+**시간대**
+
+{md_table(t_band)}
+
+**요일**
+
+{md_table(t_dow)}
+
+**국내/국제**
+
+{md_table(t_line)}
+
+**항공사**
+
+{md_table(t_air)}
+
+**직전 3시간 강수**
+
+{md_table(t_rain)}
+
+**시정(출발 1시간 전)**
+
+{md_table(t_vs)}
+
+**같은 시각대 예상 탑승객 수(4분위)**
+
+{md_table(t_pax)}
+
+![시간대별 지연율](../outputs/model/delay_rate_by_time_band.png)
+
+전체 표: `outputs/model/feature_target_rates.csv`
+
+### 3-4. Feature 조정·가중치
+조정은 학습 데이터만 보고 정했고, 모델별로 다르게 했다.
+
+```
+{logs}
+```
+
+**조정 전·후 성능** (테스트 {info['test']}, 지연 클래스 기준)
+
+{md_table(mshow)}
+
+- 불균형 처리: 지연편에 가중치를 더 주고(`class_weight=balanced`), 판정 기준값을 학습 데이터 교차검증으로 정했다.
+- 테스트 구간 지연율은 {pct(test_rate)}다. F1이 가장 높은 것은 {best['단계']} {best['모델']}(F1 {best['f1']:.3f}, 정밀도 {best['precision']:.3f})로, 모델이 "지연"이라고 한 편은 무작위로 고를 때보다 {best['precision'] / test_rate:.1f}배 자주 실제로 지연됐다.
+{f"- 테스트 구간에 이상일({', '.join(info['outlier_days_test'])})이 들어 있다. 이 날을 빼고 같은 모델로 채점하면 다음과 같다." if len(sens) else ""}
+
+{md_table(sens) if len(sens) else ""}
+
+{f"- 이상일을 빼면 가장 나은 모델은 {sbest['단계']} {sbest['모델']}(F1 {sbest['f1']:.3f}, 재현율 {sbest['recall']:.3f})이고, 정밀도는 그 구간 지연율({pct(sens_rate)})의 {sbest['precision'] / sens_rate:.1f}배다." if len(sens) else ""}
+
+**로지스틱 회귀 가중치** (조정 후, 크기 상위 10. 계수가 양수면 지연 가능성이 커진다)
+
+{md_table(coef.head(10)[['column', 'coef', 'odds_ratio', 'note']])}
+
+**랜덤포레스트 중요도** (조정 후, 합계 100%)
+
+{md_table(imp[['feature_ko', 'importance_share_pct']])}
+
+![회귀 계수](../outputs/model/lr_coefficients_after.png)
+![중요도](../outputs/model/rf_importance_after.png)
+
+### 3-5. 두 번째 모델: 공항 내 소요시간 예측
+- 데이터: 김해 국내선 운영 중 측정값 {pinfo['rows']}건({pinfo['period'][0]} ~ {pinfo['period'][1]}, {pinfo['days']}일). 타겟은 1~3구간 합(분). 중앙값 {pinfo['target']['median']}분, 80% 분위수 {pinfo['target']['p80']}분, 최대 {pinfo['target']['max']}분.
+- 학습 {pinfo['train']} / 테스트 {pinfo['test']}.
+
+**시간대별 소요시간** (학습 데이터)
+
+{md_table(pband)}
+
+**Feature 조정**
+
+```
+{plogs}
+```
+
+**성능** (기준선 = 학습 데이터의 시각별 중앙값)
+
+{md_table(pshow)}
+
+- {proc_sentence}
+
+**선형 회귀 가중치 상위 8** (분 단위)
+
+{md_table(pcoef.head(8))}
+
+**랜덤포레스트 중요도**
+
+{md_table(pimp[['feature_ko', 'importance_share_pct']])}
+
+![실제 vs 예측](../outputs/process_model/pred_vs_actual.png)
+
+### 3-6. 분석 질문과 "공사는 무엇을 해야 하나"
+
+**Q1. 언제 지연이 많은가?**
+- 이상일을 빼고 보면 {worst_band}이 {pct(g_band.r2.max())}로 가장 높고 {best_band}이 {pct(g_band.r2.min())}로 가장 낮다. 06시대 출발편은 {int(h6['size'])}편 중 {pct(h6['mean'])}가 지연됐다(이상일 포함).
+- 요일별 차이는 이상일이 낀 요일 때문에 부풀려진다. "이상일 제외" 열로 읽어야 한다.
+- → 공사: 첫 출발 시간대의 지상 조업·탑승 준비 상황을 전날 점검 항목에 넣는다.
+
+**Q2. 탑승객이 많은 시간대에 지연도 많은가?**
+- {pax_sentence}
+- → 공사: 혼잡 시간대의 문제는 이륙 지연보다 터미널 안 대기다. 인력 배치는 지연율이 아니라 예상 탑승객 수와 소요시간을 기준으로 정한다.
+
+**Q3. 날씨는 얼마나 영향을 주는가?**
+- {f"직전 3시간에 비가 온 편의 지연율은 비가 없던 편의 {rain_x:.1f}배다(이상일 제외)." if rain_x else "강수 비교 표본이 부족하다."}
+- {f"시정 1km 이하에서 출발한 {int(low_vs.n)}편은 {pct(low_vs.r)}가 지연됐다." if low_vs is not None else "시정 1km 이하 표본이 30편 미만이다."} {f"이상일 {len(odays)}일이 한 달 지연의 {pct(oshare)}를 만들었다." if odays else ""}
+- → 공사: 저시정 예보가 나오면 전날 저녁에 승객 안내 문자와 계산기 경고를 띄우고, 대기 공간과 안내 인력을 미리 늘린다. 평소의 시간대별 배치와 별도로 "기상 이상일 대응 절차"를 둔다.
+
+**Q4. 어느 항공사·노선이 자주 늦는가?**
+- {MIN_N}편 이상 운항한 항공사 중 {g_air.index[0]}이 {pct(top_air.r)}로 가장 높다({int(top_air.n)}편 중 {int(top_air.d)}편). 가장 낮은 곳은 {g_air.index[-1]}({pct(g_air.iloc[-1].r)})이다.
+- 로지스틱 회귀에서도 항공사·목적지 범주의 가중치가 가장 크다.
+- → 공사: 지연율이 높은 항공사와 주기장·슬롯 배정을 협의하고, 해당 편 탑승구 주변 안내를 강화한다.
+
+**Q5. 공항 안에서는 언제 오래 걸리는가?**
+- 소요시간이 가장 긴 시간대는 {pb_max['시간대']}(80% 분위수 {pb_max['80% 분위수(분)']}분)이다.
+- {proc_sentence}
+- → 공사: 체크인·신분확인 창구는 예상 탑승객 상위 시각 30분 전부터 증원한다. 승객에게는 시각별 80% 분위수에 여유 시간을 더한 도착 시각을 안내한다.
+
+### 3-7. 결론
+1. 김해공항 출발편의 지연율은 {pct(base)}이고, 기상 이상일을 빼면 {pct(base_n)}이다. 지연은 **시간대·항공사·날씨**에 따라 갈리고, 탑승객 수와는 {"관계가 뚜렷하지 않다" if pax_spread < PAX_FLAT_PP else "관계가 있다"}.
+2. 지연 예측 모델은 개별 편을 정확히 맞히는 수준이 아니다(최고 F1 {best['f1']:.2f}). 다만 지연 가능성이 높은 편을 무작위보다 {best['precision'] / test_rate:.1f}배 잘 골라내므로 "주의가 필요한 편 목록"을 뽑는 용도로는 쓸 수 있다.
+3. 기상 이상일은 사전 정보로 예측하지 못했다. 모델이 아니라 기상 예보에 연동한 대응 절차로 다뤄야 한다.
+4. 소요시간은 {"모델 예측값" if proc_better else "시각별 80% 분위수"}를 계산기에 쓴다.
+5. 공사가 할 일: ① 아침 첫 출발 시간대 사전 점검 ② 예상 탑승객 기준 창구 증원 ③ 저시정 예보 시 사전 안내 ④ 지연율 높은 항공사와 협의.
+
+### 3-8. 한계
+- 수집 기간이 {s['days']}일로 짧아 성수기·계절 패턴이 없다. 공휴일이 없어 공휴일 효과는 볼 수 없었다.
+- 실제 시각이 이륙 기준이라 국토부 공식 지연율(게이트 기준 15분, 2024년 김해 국내 17.8%·국제 21.5%)과 직접 비교할 수 없다.
+- 예상 탑승객 수는 공사의 사전 예상치이며 실측이 아니다.
+- 소요시간은 국내선만 제공되고, 공사 시스템이 기본값만 내보낸 구간(11/19~24, 12/3 오후~12/4 저녁)은 쓸 수 없었다.
+- 확인 필요: 계산기 기준값(탑승구 마감 10분, 여유 10분, 국제선 기본 120분), 소요시간 3구간 고정값(120초), 이상일의 기상 현상, 가덕도신공항 관련 서술의 출처.
+
+## 4. 서비스 기획 요약
+**골든서클** — Why: {biz['golden']['why']} / How: {biz['golden']['how']} / What: {biz['golden']['what']}
+
+**3C**
+
+{md_table(pd.DataFrame(biz['c3'].items(), columns=['구분', '내용']))}
+
+**7P**
+
+{md_table(pd.DataFrame(biz['p7'].items(), columns=['구분', '내용']))}
+
+**SWOT**
+
+{md_table(pd.DataFrame([(k, ' / '.join(biz['swot'][k])) for k in 'SWOT'], columns=['구분', '내용']))}
+
+교차전략 — SO: {biz['swot']['SO']} / ST: {biz['swot']['ST']} / WO: {biz['swot']['WO']} / WT: {biz['swot']['WT']}
+
+**비즈니스 모델 캔버스**
+
+{md_table(pd.DataFrame(biz['bmc'].items(), columns=['블록', '내용']))}
+
+## 5. 데이터 출처
+| 데이터 | 출처 | 쓰임 |
+|---|---|---|
+| 실시간 항공기 운항정보 조회 GW | 한국공항공사 (공공데이터포털) | 예정·실제 시각, 지연 타겟 |
+| 전국공항 시간대별 탑승승객 수 조회 GW | 한국공항공사 (공공데이터포털) | 예상 탑승객 수(사전 예상치) |
+| 항공기 운항 스케줄 정보 GW | 한국공항공사 (공공데이터포털) | 정기편 보조 확인 |
+| 공항 소요시간 정보 GW, 공항 혼잡도 정보 GW | 한국공항공사 (공공데이터포털) | 국내선 소요시간(15분 간격 수집) |
+| 지상(종관, ASOS) 시간자료 조회서비스 | 기상청 (공공데이터포털) | 기온·풍속·시정·습도·강수 |
+| 항공통계, 「2024년 항공교통서비스 보고서」 | 국토교통부 항공정보포털 | 월별 여객, 지연율 기준선 |
+| Flightradar24 운항 이력 | flightradar24.com | 실제 시각 측정 기준 검산(14건) |
+
+수집: GitHub Actions (하루 2회 + 15분 간격 실시간), 코드 `src/`, 결정 기록 `docs/decisions.md`.
+"""
+    (DOCS / "final_report.md").write_text(report, encoding="utf-8")
+
+    key = f"""# 핵심 수치 요약
+
+> 자동 생성 {gen} KST · `src/build_report.py`
+
+| 항목 | 값 |
+|---|---|
+| 분석 기간 | {s['period'][0]} ~ {s['period'][1]} ({s['days']}일) |
+| 출발 실제 운항편 | {s['departures']:,}편 |
+| 출발 지연율 (국내 {thr['국내']}분·국제 {thr['국제']}분 초과) | {pct(base)} (이상일 제외 {pct(base_n)}) |
+| 이상일 | {', '.join(odays) if odays else '없음'} |
+| 지연율이 가장 높은 시간대 (이상일 제외) | {worst_band} {pct(g_band.r2.max())} |
+| 지연율이 가장 높은 항공사 ({MIN_N}편 이상) | {g_air.index[0]} {pct(top_air.r)} |
+| 비 온 편 / 안 온 편 지연율 (이상일 제외) | {pct(g_rain.loc['비', 'r2']) if '비' in g_rain.index else '-'} / {pct(g_rain.loc['없음', 'r2']) if '없음' in g_rain.index else '-'} |
+| 지연 모델 최고 F1 (테스트) | {best['f1']:.3f} ({best['단계']} {best['모델']}) |
+| 소요시간 측정 | {pinfo['rows']}건, 중앙값 {pinfo['target']['median']}분, 80% 분위수 {pinfo['target']['p80']}분 |
+| 소요시간 모델 MAE / 기준선 MAE | {pbest.mae:.1f}분 / {pbase.mae:.1f}분 |
+"""
+    (DOCS / "key_numbers.md").write_text(key, encoding="utf-8")
+    print(f"docs/final_report.md, docs/key_numbers.md 생성 ({s['days']}일, 이상일 {odays or '없음'})")
+
+
+if __name__ == "__main__":
+    main()

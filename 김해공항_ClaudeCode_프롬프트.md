@@ -180,9 +180,12 @@
 ### ✅ 마무리 (12/8 ~ 12/14)
 - [ ] 수집 종료 시점 확정 (총 편수 기록)
 - [x] **Phase 4-B** 소요시간 예측 모델 파이프라인 작성 (`src/process_model.py`, 12/2 첫 실행 121건)
-- [ ] **Phase 4-B** 12월 최종 데이터로 `process_model.py` 재실행, 기준선보다 나으면 계산기에 반영
-- [ ] **Phase 4** 12월 최종 데이터로 `preprocess.py` → `model.py` 재실행, 보고서 결론 작성, Orange3 캡처
-- [ ] **Phase 4-2** 3C·7P·SWOT·BMC를 분석 수치로 채우기
+- [x] **Phase 4-B** 12/7 재실행(331건): 기준선과 차이 없음 → 계산기는 시각별 80% 분위수 유지
+- [x] **Phase 4** 12/7 재실행(28일, 4,345편), 결론 작성 (`docs/final_report.md`, `src/run_all.py`로 한 번에 재실행)
+- [ ] 12/15쯤 데이터 마감: `run_all.py` 한 번 더 → 결론 문장 재확인 → 이후 숫자 고정
+- [ ] Orange3 캡처 (데이터 마감 후, `docs/orange_workflow.md`)
+- [x] **Phase 4-2** 3C·7P·SWOT·BMC를 분석 수치로 채우기 (웹 3번째 탭, 보고서 4장)
 - [ ] 웹에 최종 데이터 반영, 모바일 확인
-- [ ] **Phase 6** README + 핵심 수치 요약
+- [x] **Phase 6** README + 핵심 수치 요약 (`docs/key_numbers.md`)
+- [ ] 웹사이트 공개(GitHub Pages) 여부 결정, 학번·이름 기입
 - [ ] 제출 형식·마감 재확인

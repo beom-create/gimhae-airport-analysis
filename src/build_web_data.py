@@ -4,7 +4,7 @@
      data/realtime/process_time.csv, outputs/model/*(model.py), data/external/airportal_gimhae_monthly.csv
 출력: web/data/summary.json, calculator.json, dashboard.json, business.json
 
-실행 순서: preprocess.py → model.py → build_web_data.py
+실행 순서: preprocess.py → model.py → process_model.py → build_web_data.py → build_report.py (한 번에: run_all.py)
 """
 import json
 
@@ -13,6 +13,7 @@ import pandas as pd
 
 import config as C
 from common import DATA, ROOT, now_kst
+from model import outlier_days
 
 WEB = ROOT / "web" / "data"
 OUTM = ROOT / "outputs" / "model"
@@ -72,6 +73,11 @@ def summary(dep, f):
         "cancel_rate": r(f.canc.mean() * 100, 2), "cancelled": int(f.canc.sum()),
         "threshold": C.DELAY_THRESHOLD_MIN,
     }
+    # 이상일(하루 지연율이 평소 범위를 크게 벗어난 날): 빼지 않고 따로 표시
+    days, cut = outlier_days(dep)
+    s["outlier_days"] = days
+    s["delay_rate_excl_outlier"] = r(dep[~dep["date"].isin(days)].delayed.mean() * 100)
+    s["outlier_delay_share"] = r(dep[dep["date"].isin(days)].delayed.sum() / max(1, dep.delayed.sum()) * 100)
     return s
 
 
@@ -193,16 +199,18 @@ def business(s, dash, calc):
     }
     swot = {
         "S": ["공사가 직접 가진 운항·탑승객·소요시간 데이터", "자동 수집 파이프라인(공개 API 6개)",
-              f"지연 예측 모델: 테스트 지연율 대비 정밀도 약 {r(max(m['precision'] for m in dash['model']['metrics']) * 100, 0)}%"],
+              f"지연 예측 모델 정밀도 약 {r(max(m['precision'] for m in dash['model']['metrics']) * 100, 0)}% (모델이 지연이라고 한 편 중 실제로 지연된 비율)"],
         "W": [f"수집 기간이 짧음({s['days']}일) → 성수기·계절 패턴 없음",
               f"소요시간 실측은 국내선만, 운영중 표본 {po['n']}건뿐", "지연 시각이 이륙 기준으로 추정되어 국토부 게이트 기준과 직접 비교 어려움",
               "예상 탑승객 수는 공사 사전 예상치(실측 아님)"],
         "O": [f"김해 국제선 여객 증가: 2026년 1~10월 전년 동기 대비 {growth('I', 'pax')}% (항공정보포털)",
               "가덕도신공항 개항 전 기존 공항 운영 효율화 필요 (출처 확인 필요)", "공공데이터 개방 확대"],
         "T": [f"국내선 여객 감소: 같은 기간 {growth('D', 'pax')}% (항공정보포털)", "항공사 앱·포털 등 기존 대안",
-              "예측이 빗나가면 신뢰 하락", "API 형식·정책 변경 (실제로 소요시간 API가 11/19~24 기본값만 제공한 사례)"],
+              "예측이 빗나가면 신뢰 하락"]
+             + ([f"기상 이상일: {len(s['outlier_days'])}일이 전체 지연의 {s['outlier_delay_share']}%를 만들었고 사전 정보로 예측하지 못함"] if s.get("outlier_days") else [])
+             + ["API 형식·정책 변경 (실제로 소요시간 API가 11/19~24 기본값만 제공한 사례)"],
         "SO": "국제선 여객 증가 시간대에 예상 탑승객 기반 계산기를 우선 제공해 혼잡 분산",
-        "ST": "지연 가능성이 높은 조건(항공사·노선·시간대)을 공사가 먼저 공지해 항공사 앱과 차별화",
+        "ST": "지연 가능성이 높은 조건(항공사·노선·시간대)을 공사가 먼저 공지하고, 저시정 예보 때는 전날 사전 안내를 보내 항공사 앱과 차별화",
         "WO": "수집을 계속해 성수기 데이터를 쌓고, 국제선 소요시간 데이터 개방을 공사 내부에 제안",
         "WT": "예측값 옆에 표본 수·기간·측정 기준을 항상 표시해 과신을 막고 신뢰를 유지",
     }

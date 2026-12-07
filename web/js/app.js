@@ -153,7 +153,7 @@ function drawDashboard() {
   const kpi = [
     ["수집 기간", `${s.days}일`, `${s.period[0]} ~ ${s.period[1]}`],
     ["출발 실제 운항편", fmt(s.departures), `결항 제외 · 출+도착 전체 ${fmt(s.flights_total)}편`],
-    ["출발 지연율", `${fmt(s.delay_rate, 1)}%`, `국내 ${fmt(s.delay_rate_line["국내"], 1)}% · 국제 ${fmt(s.delay_rate_line["국제"], 1)}% (구 기준)`],
+    ["출발 지연율", `${fmt(s.delay_rate, 1)}%`, `국내 ${fmt(s.delay_rate_line["국내"], 1)}% · 국제 ${fmt(s.delay_rate_line["국제"], 1)}% (구 기준)` + ((s.outlier_days || []).length ? ` · 이상일 제외 ${fmt(s.delay_rate_excl_outlier, 1)}%` : "")],
     ["15분 초과 출발", `${fmt(s.gate15_ref_rate, 1)}%`, "참고용 · 이륙 기준이라 게이트 기준보다 높게 잡힘"],
     ["결항률", `${fmt(s.cancel_rate, 2)}%`, `출+도착 ${fmt(s.cancelled)}편 · 부정기 포함 가능`],
   ];
@@ -170,7 +170,8 @@ function drawDashboard() {
     </div>`).join("");
 
   drawHeat($("#heatDelay"), d.delay_heat, RAMP_BLUE, "%", 10, "지연율");
-  $("#heatDelayCap").textContent = `최근 ${s.days}일, 칸마다 같은 요일·시각 출발편. 요일당 약 ${Math.round(s.days / 7)}일치라 칸별 값은 흔들림이 큼.`;
+  $("#heatDelayCap").textContent = `최근 ${s.days}일, 칸마다 같은 요일·시각 출발편. 요일당 약 ${Math.round(s.days / 7)}일치라 칸별 값은 흔들림이 큼.` +
+    ((s.outlier_days || []).length ? ` 이상일(${s.outlier_days.join(", ")}, 저시정으로 지연 급증) 포함: 이 하루가 전체 지연의 ${fmt(s.outlier_delay_share, 0)}%.` : "");
   drawHeat($("#heatPax"), d.pax_heat, RAMP_ORANGE, "명", 1, "예상 탑승객");
   $("#heatPaxCap").textContent = `${fmt(d.pax_days)}일 평균, 국내+국제 출발. 공사 사전 예상치(실측 아님).`;
 
