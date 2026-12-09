@@ -16,6 +16,7 @@
   --on-navy: #f4efe4;
   --on-navy-2: rgba(244, 239, 228, 0.66);
   --gold: #a9854a;
+  --gold-ink: #85652e;
   --gold-soft: #d9c39a;
   --accent: #a9854a;
   --seg-on: #0d1a2d;
@@ -46,6 +47,7 @@
     --navy: #0b1524;
     --navy-2: #13233f;
     --gold: #cdae78;
+    --gold-ink: #cdae78;
     --gold-soft: #8f7648;
     --accent: #cdae78;
   --seg-on: #cdae78;
@@ -214,7 +216,7 @@ tr.best td:first-child { box-shadow: inset 2px 0 0 var(--gold); }
 .golden .g b { font-family: var(--serif); font-style: italic; font-weight: 500; color: var(--gold); font-size: 1.5rem; }
 .cols3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .cols3 .c, .swot .q, .bmc .b { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 18px; font-size: 0.88rem; color: var(--ink-2); }
-.cols3 h3, .swot h3, .bmc h3 { margin: 0 0 10px; color: var(--gold); }
+.cols3 h3, .swot h3, .bmc h3 { margin: 0 0 10px; color: var(--gold-ink); }
 .p7 { display: grid; grid-template-columns: 170px 1fr; gap: 0; margin: 0; font-size: 0.9rem; }
 .p7 dt { font-weight: 650; padding: 13px 0; border-top: 1px solid var(--grid); }
 .p7 dd { margin: 0; color: var(--ink-2); padding: 13px 0; border-top: 1px solid var(--grid); }
@@ -231,7 +233,7 @@ tr.best td:first-child { box-shadow: inset 2px 0 0 var(--gold); }
 .bmc .ka { grid-column: 2; grid-row: 1; }
 .bmc .kr { grid-column: 2; grid-row: 2; }
 .bmc .vp { grid-column: 3; grid-row: 1 / 3; background: var(--navy); color: var(--on-navy-2); border-color: transparent; }
-.bmc .vp h3 { color: var(--gold-soft); }
+.bmc .vp h3 { color: #d9c39a; }
 .bmc .cr { grid-column: 4; grid-row: 1; }
 .bmc .ch { grid-column: 4; grid-row: 2; }
 .bmc .cs { grid-column: 5; grid-row: 1 / 3; }
@@ -259,7 +261,7 @@ tr.best td:first-child { box-shadow: inset 2px 0 0 var(--gold); }
   .staff { grid-template-columns: 1fr; }
   .bmc { grid-template-columns: 1fr 1fr; }
   .bmc .b { grid-column: auto !important; grid-row: auto !important; }
-  .bmc .vp { grid-column: 1 / -1 !important; }
+  .bmc .vp, .bmc .kp, .bmc .cs { grid-column: 1 / -1 !important; }
   .p7 { grid-template-columns: 1fr; }
   .p7 dt { padding-bottom: 0; }
   .p7 dd { border-top: 0; padding-top: 4px; }
