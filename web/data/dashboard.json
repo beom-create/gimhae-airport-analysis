@@ -1065,18 +1065,18 @@
  "rain": [
   {
    "state": "기록결측",
-   "n": 364,
-   "rate": 6.9
+   "n": 306,
+   "rate": 4.6
   },
   {
    "state": "비",
-   "n": 1075,
-   "rate": 8.6
+   "n": 1020,
+   "rate": 5.9
   },
   {
    "state": "없음",
-   "n": 3675,
-   "rate": 7.0
+   "n": 3636,
+   "rate": 6.1
   }
  ],
  "proc_by_hour": [
@@ -1172,7 +1172,7 @@
   }
  ],
  "proc_n": 666,
- "staffing": [
+ "pax_top": [
   {
    "hour": 8,
    "pax": 2641.0,
@@ -1198,6 +1198,145 @@
    "delay_n": 485
   }
  ],
+ "rain_excl_outlier": true,
+ "staffing": {
+  "target_p80": 25.7,
+  "min_n": 20,
+  "default_counters": 10,
+  "tol_pct": 5.0,
+  "period": [
+   "2026-11-24",
+   "2026-12-12"
+  ],
+  "hours": [
+   {
+    "hour": 7,
+    "n": 53,
+    "median": 18.8,
+    "p80": 23.6,
+    "ratio": 0.918,
+    "increase_pct": 0.0,
+    "pax": 2589.0
+   },
+   {
+    "hour": 8,
+    "n": 51,
+    "median": 18.7,
+    "p80": 28.6,
+    "ratio": 1.116,
+    "increase_pct": 11.6,
+    "pax": 2641.0
+   },
+   {
+    "hour": 9,
+    "n": 46,
+    "median": 16.5,
+    "p80": 33.7,
+    "ratio": 1.313,
+    "increase_pct": 31.3,
+    "pax": 2079.0
+   },
+   {
+    "hour": 10,
+    "n": 46,
+    "median": 16.3,
+    "p80": 25.9,
+    "ratio": 1.008,
+    "increase_pct": 0.0,
+    "pax": 1625.0
+   },
+   {
+    "hour": 11,
+    "n": 46,
+    "median": 13.0,
+    "p80": 21.4,
+    "ratio": 0.834,
+    "increase_pct": 0.0,
+    "pax": 1521.0
+   },
+   {
+    "hour": 12,
+    "n": 52,
+    "median": 18.1,
+    "p80": 24.7,
+    "ratio": 0.962,
+    "increase_pct": 0.0,
+    "pax": 1384.0
+   },
+   {
+    "hour": 13,
+    "n": 48,
+    "median": 17.0,
+    "p80": 28.6,
+    "ratio": 1.114,
+    "increase_pct": 11.4,
+    "pax": 1144.0
+   },
+   {
+    "hour": 14,
+    "n": 49,
+    "median": 13.7,
+    "p80": 25.0,
+    "ratio": 0.972,
+    "increase_pct": 0.0,
+    "pax": 1908.0
+   },
+   {
+    "hour": 15,
+    "n": 44,
+    "median": 16.8,
+    "p80": 23.0,
+    "ratio": 0.897,
+    "increase_pct": 0.0,
+    "pax": 964.0
+   },
+   {
+    "hour": 16,
+    "n": 42,
+    "median": 19.0,
+    "p80": 25.5,
+    "ratio": 0.993,
+    "increase_pct": 0.0,
+    "pax": 1449.0
+   },
+   {
+    "hour": 17,
+    "n": 43,
+    "median": 11.8,
+    "p80": 17.7,
+    "ratio": 0.689,
+    "increase_pct": 0.0,
+    "pax": 1258.0
+   },
+   {
+    "hour": 18,
+    "n": 45,
+    "median": 15.1,
+    "p80": 31.1,
+    "ratio": 1.214,
+    "increase_pct": 21.4,
+    "pax": 1083.0
+   },
+   {
+    "hour": 19,
+    "n": 50,
+    "median": 11.4,
+    "p80": 25.9,
+    "ratio": 1.01,
+    "increase_pct": 0.0,
+    "pax": 1080.0
+   },
+   {
+    "hour": 20,
+    "n": 46,
+    "median": 11.6,
+    "p80": 27.6,
+    "ratio": 1.077,
+    "increase_pct": 7.7,
+    "pax": 920.0
+   }
+  ]
+ },
  "model": {
   "metrics": [
    {

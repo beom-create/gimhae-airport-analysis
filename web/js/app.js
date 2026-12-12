@@ -160,14 +160,29 @@ function drawDashboard() {
   $("#kpis").innerHTML = kpi.map(([k, v, dd]) => `<div class="tile"><p class="k">${k}</p><p class="v">${v}</p><p class="d">${dd}</p></div>`).join("");
 
   // 인력 배치 제안
-  $("#staff").innerHTML = d.staffing.map((x) => `
+  const sf = d.staffing;
+  const over = sf.hours.filter((x) => x.increase_pct > 0).sort((a, b) => b.increase_pct - a.increase_pct);
+  const within = sf.hours.filter((x) => x.increase_pct <= 0);
+  $("#staffRule").textContent = `목표: 모든 시각대의 소요시간 80% 분위수를 전체 수준(${fmt(sf.target_p80, 1)}분) 이하로. ` +
+    `필요 증원율 = 시각대 80% 분위수 ÷ 목표 − 1.`;
+  const nIn = $("#staffN");
+  nIn.value = sf.default_counters;
+  const drawStaff = () => {
+    const n = Math.max(1, Math.min(99, Math.round(Number(nIn.value) || sf.default_counters)));
+    $("#staff").innerHTML = over.length ? over.map((x) => `
     <div class="s">
       <p class="h">${pad(x.hour)}시대</p>
-      <p>출발 예상 탑승객 <b>${fmt(x.pax)}명</b>/시간 (1년 평균)</p>
-      <p>국내선 소요시간 80% 분위수 ${x.proc_p80 != null ? `<b>${fmt(x.proc_p80, 1)}분</b> (실측 ${x.proc_n}건)` : `표본 부족 (${x.proc_n}건)`}</p>
-      <p>출발 지연율 <b>${fmt(x.delay_rate, 1)}%</b> (${fmt(x.delay_n)}편)</p>
-      <p class="act">→ 체크인·신분확인 창구를 이 시각대 30분 전부터 우선 증원</p>
-    </div>`).join("");
+      <p>소요시간 80% 분위수 <b>${fmt(x.p80, 1)}분</b> (목표 ${fmt(sf.target_p80, 1)}분, 실측 ${x.n}건)</p>
+      <p>필요 증원율 <b>+${fmt(x.increase_pct, 0)}%</b></p>
+      <p class="act">→ 창구 ${n}개 기준 <b>+${Math.ceil(n * x.increase_pct / 100)}명</b> 추가</p>
+    </div>`).join("") : `<p>목표를 넘는 시각대가 없습니다.</p>`;
+  };
+  nIn.addEventListener("input", drawStaff);
+  drawStaff();
+  $("#staffOk").textContent = within.length ? `목표 이내(증원 불필요): ${within.map((x) => `${pad(x.hour)}시`).join(", ")}` : "";
+  $("#staffNote").textContent = `가정: 소요시간이 운영 창구 수에 반비례한다고 단순화했습니다(실제 대기는 더 가파르게 변할 수 있음). ` +
+    `현재 창구 수는 공개 자료가 없어 직접 입력하는 가정값입니다. 표본 ${sf.min_n}건 미만 시각대와 목표를 ${fmt(sf.tol_pct, 0)}% 미만으로 넘는 시각대는 뺐습니다` +
+    (sf.period ? ` (${sf.period[0]} ~ ${sf.period[1]} 실측).` : ".");
 
   drawHeat($("#heatDelay"), d.delay_heat, RAMP_BLUE, "%", 10, "지연율");
   $("#heatDelayCap").textContent = `최근 ${s.days}일, 칸마다 같은 요일·시각 출발편. 요일당 약 ${Math.round(s.days / 7)}일치라 칸별 값은 흔들림이 큼.` +

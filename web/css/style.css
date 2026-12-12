@@ -180,6 +180,10 @@ details.note li { margin: 8px 0; }
 .tile .d { color: var(--muted); font-size: 0.74rem; margin: 0; line-height: 1.45; }
 
 /* 인력 배치 */
+.staff-ctl { display: inline-flex; align-items: center; gap: 10px; margin: 4px 0 16px; font-size: 0.88rem; color: var(--ink-2); }
+.staff-ctl input { width: 76px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); color: var(--ink); font: inherit; font-variant-numeric: tabular-nums; }
+.staff-ctl input:focus-visible { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 22%, transparent); }
+.staff .act b { color: inherit; }
 .staff { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .staff .s { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
 .staff .h { font-family: var(--serif); font-size: 1.7rem; font-weight: 500; margin: 0 0 10px; padding-bottom: 10px; border-bottom: 1px solid var(--grid); }

@@ -69,6 +69,13 @@ def main():
     raw_total += n_sched
     raw_rows.append({"데이터": "**합계**", "행 수": f"**{raw_total:,}**", "기간": "", "비고": ""})
     biz = json.loads((ROOT / "web" / "data" / "business.json").read_text(encoding="utf-8"))
+    sf = json.loads((ROOT / "web" / "data" / "dashboard.json").read_text(encoding="utf-8"))["staffing"]
+    sf_n = sf["default_counters"]
+    sf_over = sorted([x for x in sf["hours"] if x["increase_pct"] > 0], key=lambda x: -x["increase_pct"])
+    sf_tab = pd.DataFrame([{"시각대": f"{x['hour']:02d}시", "80% 분위수(분)": x["p80"], "실측 건수": x["n"],
+                            "필요 증원율": f"+{x['increase_pct']:.0f}%",
+                            f"추가 인원(창구 {sf_n}개 가정)": f"+{-(-sf_n * x['increase_pct'] // 100):.0f}명"} for x in sf_over])
+    sf_ok = ", ".join(f"{x['hour']:02d}시" for x in sf["hours"] if x["increase_pct"] <= 0)
     info = json.loads((OM / "run_info.json").read_text(encoding="utf-8"))
     met = pd.read_csv(OM / "metrics_comparison.csv")
     sens = pd.read_csv(OM / "metrics_excl_outlier_days.csv") if (OM / "metrics_excl_outlier_days.csv").stat().st_size > 5 else pd.DataFrame()
@@ -378,12 +385,22 @@ def main():
 - 예상 탑승객 수와 소요시간의 관계는 이 데이터에서 확인되지 않았다(상관계수 {pax_proc_corr:.2f}). 소요시간 측정은 07시~21시대만 있어 06시대는 알 수 없다.
 - → 공사: 창구 증원 시각은 예상 탑승객 수가 아니라 시각별 소요시간 80% 분위수가 긴 시간대를 기준으로 잡는다. 승객에게는 시각별 80% 분위수에 여유 시간을 더한 도착 시각을 안내한다.
 
+**인력 배치 기준** (Q5의 권고를 숫자로 옮긴 것)
+- 목표: 모든 시각대의 소요시간 80% 분위수를 전체 80% 분위수({sf['target_p80']}분) 이하로 맞춘다. 목표값을 데이터에서 가져와 임의 숫자를 피했다.
+- 환산: 소요시간이 운영 창구 수에 반비례한다고 가정한다. 필요 증원율 = 시각대 80% 분위수 ÷ 목표 − 1, 추가 인원 = 올림(현재 창구 수 × 증원율).
+- 현재 창구 수는 공개 자료가 없다. 아래 표는 {sf_n}개로 가정한 예시이고(확인 필요), 웹 대시보드에서는 실제 값을 넣어 다시 계산할 수 있다. 실측 {sf['min_n']}건 미만 시각대는 뺐고, 목표를 {sf['tol_pct']:.0f}% 미만으로 넘는 시각대는 표본 흔들림으로 보고 증원 대상에서 뺐다(임의 기준).
+
+{md_table(sf_tab) if len(sf_tab) else "목표를 넘는 시각대가 없다."}
+
+- 목표 이내(증원 불필요): {sf_ok or "없음"}
+- 한계: 반비례 가정은 단순화다. 실제 대기는 창구가 부족할수록 더 가파르게 늘 수 있고, 창구 수와 소요시간의 관계를 이 데이터로 검증하지는 못했다. 증원율은 "어느 시각대에 먼저 배치할지"의 우선순위로 읽는 것이 안전하다.
+
 ### 3-7. 결론
 1. 김해공항 출발편의 지연율은 {pct(base)}이고, 기상 이상일을 빼면 {pct(base_n)}이다. {c1_factor}. 저시정이었던 하루(안개 추정)가 전체 지연의 {pct(oshare)}를 만들었다. {'비와는 관계가 보이지 않았고, ' if rain_x and 0.9 <= rain_x <= 1.1 else ''}탑승객 수와는 {"관계가 뚜렷하지 않다" if pax_spread < PAX_FLAT_PP else "관계가 있다"}.
 2. 지연 예측 모델은 개별 편을 정확히 맞히는 수준이 아니다(최고 F1 {best['f1']:.2f}). "지연"이라고 한 {bfp + btp}편 중 {btp}편이 맞아 무작위보다 {best['precision'] / test_rate:.1f}배 잘 골라내지만, 표본이 작아 이 배수는 크게 흔들린다. {"항공사별 과거 지연율만 쓰는 단순 기준선(F1 " + f"{b_f1:.2f}" + ")과 비슷한 수준이어서, 지금은 모델보다 '지연이 잦은 항공사·편 목록'이 더 간단하고 설명하기 쉽다." if b_f1 >= best['f1'] - 0.03 else "항공사별 과거 지연율만 쓰는 단순 기준선(F1 " + f"{b_f1:.2f}" + ")보다 나아 '주의가 필요한 편 목록'을 뽑는 용도로 쓸 수 있다."}
 3. 기상 이상일은 이 모델로 다루지 못한다. 관측 기간에 그런 날이 하루뿐이어서 학습도 검증도 할 수 없었다(12/3이 테스트 구간에 있던 12/7 실행에서는 최고 F1이 0.24였고 그날을 빼면 0.31이었다 — `docs/decisions.md`). 모델이 아니라 기상 예보에 연동한 대응 절차로 다뤄야 한다.
 4. 소요시간은 {"모델 예측값" if proc_better else "시각별 80% 분위수"}를 계산기에 쓴다.
-5. 공사가 할 일: {c5_first} ② 소요시간이 긴 시간대 기준 창구 증원 ③ 저시정 예보 시 사전 안내 ④ 계산기에는 시각별 80% 분위수 유지.
+5. 공사가 할 일: {c5_first} ② 소요시간 80% 분위수가 목표를 넘는 시각대({', '.join(f"{x['hour']:02d}시" for x in sf_over[:3])} 순)에 창구 우선 증원 ③ 저시정 예보 시 사전 안내 ④ 계산기에는 시각별 80% 분위수 유지.
 
 ### 3-8. 한계
 - 수집 기간이 {s['days']}일로 짧아 성수기·계절 패턴이 없다. 공휴일이 없어 공휴일 효과는 볼 수 없었다.

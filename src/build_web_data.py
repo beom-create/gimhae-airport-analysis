@@ -112,13 +112,35 @@ def calculator(dep, pax, pt):
             "intl_pax": intl, "intl_level_cut": [r(t1, 0), r(t2, 0)], "delay": delay}
 
 
+STAFF_MIN_N = 20          # 시각대별 소요시간 표본이 이보다 적으면 제안에서 뺀다 (임의 기준)
+STAFF_TOL = 0.05          # 목표를 5% 미만으로 넘는 시각대는 표본 흔들림으로 보고 증원 대상에서 뺀다 (임의 기준)
+STAFF_DEFAULT_COUNTERS = 10  # 현재 운영 창구 수 입력칸의 기본값 (가정값, 실제 인원 자료 없음 → 확인 필요)
+
+
+def staffing(pt, ph, pax_h):
+    """인력 배치 제안. 목표: 모든 시각대의 소요시간 80% 분위수를 전체 80% 분위수 이하로.
+    환산: 소요시간이 처리 능력(운영 창구 수)에 반비례한다고 가정 → 필요 배율 = 시각대 80% 분위수 / 목표.
+    추가 인원 = 올림(현재 창구 수 × (배율 − 1)). 반비례 가정은 단순화이며 실제 대기는 더 가파르게 변할 수 있다."""
+    target = float(pt["min"].quantile(0.8))
+    rows = []
+    for h, v in ph.iterrows():
+        if v.n < STAFF_MIN_N:
+            continue
+        ratio = float(v.p80) / target
+        rows.append({"hour": int(h), "n": int(v.n), "median": r(v["median"]), "p80": r(v.p80), "ratio": r(ratio, 3),
+                     "increase_pct": r((ratio - 1) * 100) if ratio - 1 >= STAFF_TOL else 0.0, "pax": r(pax_h[h], 0) if h in pax_h.index else None})
+    return {"target_p80": r(target), "min_n": STAFF_MIN_N, "default_counters": STAFF_DEFAULT_COUNTERS, "tol_pct": STAFF_TOL * 100,
+            "period": [str(pt.date.min()), str(pt.date.max())] if len(pt) else None, "hours": rows}
+
+
 def dashboard(dep, pax, pt):
     d = dep.assign(hour=dep.sched_hour)
     p = pax[pax.AOD == "D"].groupby(["SDT", "HH"]).PCT.sum().reset_index()
     p["dow"] = pd.to_datetime(p.SDT, format="%Y%m%d").dt.dayofweek
     p["hour"] = p.HH.astype(int)
     al = dep.groupby("airline").delayed.agg(["size", "sum", "mean"]).query("size >= 80").sort_values("mean", ascending=False)
-    rain = dep.groupby("rain_3h_state").delayed.agg(["size", "mean"])
+    od, _ = outlier_days(dep)
+    rain = dep[~dep["date"].isin(od)].groupby("rain_3h_state").delayed.agg(["size", "mean"])  # 이상일 제외 (보고서와 같은 기준)
     ph = pt.groupby("hour")["min"].agg(["size", "median", lambda s: s.quantile(0.8)])
     ph.columns = ["n", "median", "p80"]
 
@@ -147,7 +169,9 @@ def dashboard(dep, pax, pt):
         "rain": [{"state": s, "n": int(v["size"]), "rate": r(v["mean"] * 100)} for s, v in rain.iterrows()],
         "proc_by_hour": [{"hour": int(h), "n": int(v.n), "median": r(v["median"]), "p80": r(v.p80)} for h, v in ph.iterrows()],
         "proc_n": int(len(pt)),
-        "staffing": staff,
+        "pax_top": staff,
+        "rain_excl_outlier": bool(od),
+        "staffing": staffing(pt, ph, pax_h),
         "model": {
             "metrics": metrics[["단계", "모델", "feature 수", "threshold", "precision", "recall", "f1", "pr_auc"]].to_dict("records"),
             "importance_after": imp.head(10).to_dict("records"),
@@ -174,7 +198,7 @@ def business(s, dash, calc):
         a = ext[(ext.line == line) & ext.ym.between("2025-01", "2025-10")][col].sum()
         b = ext[(ext.line == line) & ext.ym.between("2026-01", "2026-10")][col].sum()
         return r((b / a - 1) * 100)
-    st = dash["staffing"]
+    st = dash["pax_top"]
     top_h = ", ".join(f"{x['hour']:02d}시" for x in st)
     po = calc["proc_overall"]
     gold = {
