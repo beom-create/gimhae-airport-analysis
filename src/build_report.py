@@ -46,6 +46,28 @@ def main():
     base, base_n = dep[TARGET].mean(), normal[TARGET].mean()
     train, test, dates, test_dates = split_by_date(dep)
     s = json.loads((ROOT / "web" / "data" / "summary.json").read_text(encoding="utf-8"))
+
+    # 원본 수집 규모 (수집 파일을 그대로 센다)
+    def raw(path, col, label, note, cut=10):
+        d = pd.read_csv(DATA / path, dtype=str, usecols=lambda c: c in (col, "IATA_APCD", "stnId"), low_memory=False)
+        v = d[col].str.replace("-", "").str[:8]
+        fmt = lambda x: f"{x[:4]}-{x[4:6]}-{x[6:8]}"  # noqa: E731
+        return {"데이터": label, "행 수": f"{len(d):,}", "기간": f"{fmt(v.min())} ~ {fmt(v.max())}", "비고": note}, len(d)
+    raw_spec = [
+        ("flights.csv", "scheduledatetime", "운항편 (출발+도착)", "한국공항공사 운항정보, 하루 2회 누적"),
+        ("passengers.csv", "SDT", "시간대별 예상 탑승객", "한국공항공사, 최근 1년"),
+        ("weather.csv", "tm", "날씨 (시간별)", "기상청 ASOS 관측소 2곳(김해 253, 부산 159)"),
+        ("realtime/process_time.csv", "collected_at_kst", "공항 내 소요시간", "15분 간격, 5개 공항"),
+        ("realtime/congestion.csv", "collected_at_kst", "혼잡도", "15분 간격, 5개 공항"),
+    ]
+    raw_rows, raw_total = [], 0
+    for path, col, label, note in raw_spec:
+        row, n = raw(path, col, label, note)
+        raw_rows.append(row); raw_total += n
+    n_sched = len(pd.read_csv(DATA / "schedule.csv", dtype=str))
+    raw_rows.append({"데이터": "운항 스케줄", "행 수": f"{n_sched:,}", "기간": "현재 시즌", "비고": "한국공항공사, 노선·요일별"})
+    raw_total += n_sched
+    raw_rows.append({"데이터": "**합계**", "행 수": f"**{raw_total:,}**", "기간": "", "비고": ""})
     biz = json.loads((ROOT / "web" / "data" / "business.json").read_text(encoding="utf-8"))
     info = json.loads((OM / "run_info.json").read_text(encoding="utf-8"))
     met = pd.read_csv(OM / "metrics_comparison.csv")
@@ -89,6 +111,12 @@ def main():
     # ── 모델 성능 ──
     best = met.loc[met.f1.idxmax()]
     test_rate = test[TARGET].mean()
+    _, bfp, _, btp = json.loads(best["tn_fp_fn_tp"])
+    f1 = met.set_index(["단계", "모델"]).f1
+    adj_sentence = " ".join(
+        f"{m}는 F1이 {f1[('조정 전', m)]:.3f} → {f1[('조정 후', m)]:.3f}로 "
+        + ("올랐다." if f1[("조정 후", m)] - f1[("조정 전", m)] > 0.01 else "내렸다." if f1[("조정 전", m)] - f1[("조정 후", m)] > 0.01 else "거의 같았다.")
+        for m in ("로지스틱 회귀", "랜덤포레스트"))
     mshow = met[["단계", "모델", "feature 수", "threshold", "precision", "recall", "f1", "pr_auc"]]
     if len(sens):
         sbest = sens.loc[sens.f1.idxmax()]
@@ -111,7 +139,8 @@ def main():
                     f"예상 탑승객 4분위별 지연율 차이가 {pax_spread:.1f}%p다(이상일 제외). 가장 높은 구간은 {g_pax.r2.idxmax()}({pct(g_pax.r2.max())})이다.")
     proc_sentence = (f"모델이 기준선보다 MAE를 {pgain:.1f}분 줄였다. 계산기의 국내선 소요시간을 모델 예측값으로 바꿀 수 있다."
                      if proc_better else
-                     f"가장 나은 모델({pbest['단계']} {pbest['모델']})도 기준선과 MAE 차이가 {pgain:+.1f}분이고 R²가 {pbest.r2:.2f}이다. "
+                     f"가장 나은 모델({pbest['단계']} {pbest['모델']})의 MAE는 {pbest.mae:.1f}분으로 기준선({pbase.mae:.1f}분)보다 "
+                     + (f"{-pgain:.1f}분 크고" if pgain < 0 else f"{pgain:.1f}분 작을 뿐이고") + f" R²가 {pbest.r2:.2f}이다. "
                      "며칠 전에 알 수 있는 정보만으로는 15분 단위 소요시간을 맞히지 못한다. 계산기는 시각별 80% 분위수를 그대로 쓴다.")
 
     gen = now_kst().strftime("%Y-%m-%d %H:%M")
@@ -133,6 +162,14 @@ def main():
 ## 3. 분석 보고서
 
 ### 3-1. 데이터 개요
+
+**원본 수집 규모**: 공공 API 6개에서 자동 수집한 원본은 모두 {raw_total:,}행이다.
+
+{md_table(pd.DataFrame(raw_rows))}
+
+이 가운데 분석 기간({s['period'][0]} ~ {s['period'][1]}, {s['days']}일)의 김해 출발 실제 운항편만 추린 것이 지연 모델의 분석 대상이다. 공동운항편(같은 비행기에 붙은 다른 편명)과 결항편, 아직 끝나지 않은 날짜는 뺐다.
+
+**분석 대상**
 - 출발 실제 운항편 {s['departures']:,}편(결항 제외), 지연 {int(dep[TARGET].sum()):,}편, **지연율 {pct(base)}** (국내 {s['delay_rate_line']['국내']}%, 국제 {s['delay_rate_line']['국제']}%). 국내와 국제는 지연 기준 분이 달라 지연율을 그대로 비교할 수 없다.
 - 출발+도착 전체 {s['flights_total']:,}편, 결항률 {s['cancel_rate']}%.
 - 참고: 15분 초과 출발 비율은 {s['gate15_ref_rate']}%이지만 이륙 기준이라 국토부 현행 기준(게이트 15분)보다 높게 잡힌다.
@@ -201,8 +238,10 @@ def main():
 
 {md_table(mshow)}
 
+{f"- 학습 구간의 이상일({', '.join(info['outlier_days_train_excluded'])}, {info['train_excluded_rows']}편 중 지연 {info['train_excluded_delayed']}편)은 학습에서 뺐다. 하루짜리 기상 사건이 그날의 요일·시간대를 지연 조건으로 잘못 학습시키기 때문이다. 테스트 구간은 손대지 않았다." if info.get('outlier_days_train_excluded') else ""}
 - 불균형 처리: 지연편에 가중치를 더 주고(`class_weight=balanced`), 판정 기준값을 학습 데이터 교차검증으로 정했다.
-- 테스트 구간 지연율은 {pct(test_rate)}다. F1이 가장 높은 것은 {best['단계']} {best['모델']}(F1 {best['f1']:.3f}, 정밀도 {best['precision']:.3f})로, 모델이 "지연"이라고 한 편은 무작위로 고를 때보다 {best['precision'] / test_rate:.1f}배 자주 실제로 지연됐다.
+- 테스트 구간 지연율은 {pct(test_rate)}다. F1이 가장 높은 것은 {best['단계']} {best['모델']}(F1 {best['f1']:.3f}, 정밀도 {best['precision']:.3f})로, 이 모델이 "지연"이라고 한 {bfp + btp}편 중 {btp}편이 실제로 지연됐다. 모델이 "지연"이라고 한 편은 무작위로 고를 때보다 {best['precision'] / test_rate:.1f}배 자주 실제로 지연됐다.
+- Feature 조정 효과: {adj_sentence}
 {f"- 테스트 구간에 이상일({', '.join(info['outlier_days_test'])})이 들어 있다. 이 날을 빼고 같은 모델로 채점하면 다음과 같다." if len(sens) else ""}
 
 {md_table(sens) if len(sens) else ""}
@@ -262,7 +301,7 @@ def main():
 - → 공사: 혼잡 시간대의 문제는 이륙 지연보다 터미널 안 대기다. 인력 배치는 지연율이 아니라 예상 탑승객 수와 소요시간을 기준으로 정한다.
 
 **Q3. 날씨는 얼마나 영향을 주는가?**
-- {f"직전 3시간에 비가 온 편의 지연율은 비가 없던 편의 {rain_x:.1f}배다(이상일 제외)." if rain_x else "강수 비교 표본이 부족하다."}
+- {(f"직전 3시간에 비가 온 편과 비가 없던 편의 지연율은 차이가 없다({rain_x:.1f}배, 이상일 제외)." if 0.9 <= rain_x <= 1.1 else f"직전 3시간에 비가 온 편의 지연율은 비가 없던 편의 {rain_x:.1f}배다(이상일 제외).") if rain_x else "강수 비교 표본이 부족하다."}
 - {f"시정 1km 이하에서 출발한 {int(low_vs.n)}편은 {pct(low_vs.r)}가 지연됐다." if low_vs is not None else "시정 1km 이하 표본이 30편 미만이다."} {f"이상일 {len(odays)}일이 한 달 지연의 {pct(oshare)}를 만들었다." if odays else ""}
 - → 공사: 저시정 예보가 나오면 전날 저녁에 승객 안내 문자와 계산기 경고를 띄우고, 대기 공간과 안내 인력을 미리 늘린다. 평소의 시간대별 배치와 별도로 "기상 이상일 대응 절차"를 둔다.
 
@@ -279,7 +318,7 @@ def main():
 ### 3-7. 결론
 1. 김해공항 출발편의 지연율은 {pct(base)}이고, 기상 이상일을 빼면 {pct(base_n)}이다. 지연은 **시간대·항공사·날씨**에 따라 갈리고, 탑승객 수와는 {"관계가 뚜렷하지 않다" if pax_spread < PAX_FLAT_PP else "관계가 있다"}.
 2. 지연 예측 모델은 개별 편을 정확히 맞히는 수준이 아니다(최고 F1 {best['f1']:.2f}). 다만 지연 가능성이 높은 편을 무작위보다 {best['precision'] / test_rate:.1f}배 잘 골라내므로 "주의가 필요한 편 목록"을 뽑는 용도로는 쓸 수 있다.
-3. 기상 이상일은 사전 정보로 예측하지 못했다. 모델이 아니라 기상 예보에 연동한 대응 절차로 다뤄야 한다.
+3. 기상 이상일은 운항 전 정보로 맞히지 못했다(12/3이 테스트 구간에 들어갔던 12/7 실행에서 최고 F1이 0.24였고, 그날을 빼면 0.31이었다). 모델이 아니라 기상 예보에 연동한 대응 절차로 다뤄야 한다.
 4. 소요시간은 {"모델 예측값" if proc_better else "시각별 80% 분위수"}를 계산기에 쓴다.
 5. 공사가 할 일: ① 아침 첫 출발 시간대 사전 점검 ② 예상 탑승객 기준 창구 증원 ③ 저시정 예보 시 사전 안내 ④ 지연율 높은 항공사와 협의.
 

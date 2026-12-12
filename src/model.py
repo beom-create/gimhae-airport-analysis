@@ -73,6 +73,9 @@ def split_by_date(df):
     return df[~df["date"].isin(test_dates)].copy(), df[df["date"].isin(test_dates)].copy(), dates, sorted(test_dates)
 
 
+TRAIN_EXCLUDE_OUTLIER = True  # False로 바꾸면 이상일도 학습에 넣는다
+
+
 def outlier_days(ref, df=None):
     """이상일 = 하루 지연율이 기준 기간(ref) 일별 지연율의 Q3 + 3×IQR 을 넘는 날 (Tukey의 '멀리 벗어난 값' 기준).
     기상 등으로 공항 전체가 마비된 날을 평소와 구분하기 위함. 삭제하지 않고 따로 표시·비교만 한다."""
@@ -269,11 +272,19 @@ def main():
     df = pd.read_csv(SRC)
     df["rain_3h_mm"] = df["rain_3h_mm"]  # 결측은 파이프라인에서 중앙값 대치 + rain_3h_missing 지표
     train, test, dates, test_dates = split_by_date(df)
+    # 학습 구간의 이상일(일별 지연율 Q3 + 3×IQR 초과)은 학습에서 뺀다. 테스트 구간은 그대로 둔다.
+    # 이유: 하루짜리 기상 사건이 그날의 요일·시간대를 "지연 조건"으로 잘못 학습시킨다 (docs/decisions.md 2026-12-12)
+    train_full = train
+    train_out, _ = outlier_days(train_full) if TRAIN_EXCLUDE_OUTLIER else ([], None)
+    train = train_full[~train_full["date"].isin(train_out)]
     info = {"run_at_kst": now_kst().isoformat(timespec="seconds"), "rows": len(df),
             "period": f"{dates[0]} ~ {dates[-1]} ({len(dates)}일)",
             "train": f"{len(train)}편 ({dates[0]} ~ {sorted(train['date'].unique())[-1]}), 지연 {int(train[TARGET].sum())}편",
             "test": f"{len(test)}편 ({test_dates[0]} ~ {test_dates[-1]}), 지연 {int(test[TARGET].sum())}편",
-            "delay_rate": round(df[TARGET].mean(), 4), "threshold": C.DELAY_THRESHOLD_MIN}
+            "delay_rate": round(df[TARGET].mean(), 4), "threshold": C.DELAY_THRESHOLD_MIN,
+            "outlier_days_train_excluded": train_out,
+            "train_excluded_rows": int(len(train_full) - len(train)),
+            "train_excluded_delayed": int(train_full[TARGET].sum() - train[TARGET].sum())}
     print(json.dumps(info, ensure_ascii=False, indent=1))
 
     # feature별 타겟 영향 비율
@@ -300,7 +311,7 @@ def main():
     imp_after = importance_table(pipes[("after", "rf")], *adj["rf"][:2])
 
     # 민감도: 테스트 구간의 이상일(학습 기간 기준)을 빼고 같은 모델·같은 기준값으로 다시 채점
-    out_days, cut = outlier_days(train, test)
+    out_days, cut = outlier_days(train_full, test)
     info["outlier_days_test"], info["outlier_cut_rate"] = out_days, round(cut, 4)
     sens = []
     if out_days:

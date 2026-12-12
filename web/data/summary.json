@@ -1,22 +1,22 @@
 {
- "generated_at": "2026-12-08 00:46",
+ "generated_at": "2026-12-13 00:41",
  "period": [
   "2026-11-09",
-  "2026-12-06"
+  "2026-12-12"
  ],
- "days": 28,
- "flights_total": 8862,
- "departures": 4345,
- "delayed": 336,
- "delay_rate": 7.7,
+ "days": 34,
+ "flights_total": 10796,
+ "departures": 5298,
+ "delayed": 386,
+ "delay_rate": 7.3,
  "delay_rate_line": {
-  "국내": 12.2,
-  "국제": 5.7
+  "국내": 11.5,
+  "국제": 5.3
  },
- "gate15_ref_rate": 40.6,
- "median_delay_min_delayed": 68.0,
- "cancel_rate": 1.93,
- "cancelled": 171,
+ "gate15_ref_rate": 40.3,
+ "median_delay_min_delayed": 67.0,
+ "cancel_rate": 1.84,
+ "cancelled": 199,
  "threshold": {
   "국내": 30,
   "국제": 60
@@ -24,6 +24,6 @@
  "outlier_days": [
   "2026-12-03"
  ],
- "delay_rate_excl_outlier": 6.1,
- "outlier_delay_share": 24.1
+ "delay_rate_excl_outlier": 5.9,
+ "outlier_delay_share": 21.0
 }

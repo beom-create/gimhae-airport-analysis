@@ -1,13 +1,13 @@
 feature,feature_ko,corr_with_proc_min
-exp_pax_dom_next_hour,예상 탑승객 수(다음 시각대 국내 출발),0.096
-minute_of_day,하루 중 경과 분,-0.085
-hour,측정 시각(시),-0.082
-dow,요일(숫자),0.07
-dom_dep_next30,30분 안에 출발 예정인 국내선 편수,0.06
-dom_dep_next60,60분 안에 출발 예정인 국내선 편수,0.06
-dom_dep_prev30,직전 30분에 출발 예정이던 국내선 편수,0.058
-exp_pax_total_hour,예상 탑승객 수(같은 시각대 전체 출발),0.04
-is_weekend,주말 여부,-0.025
-exp_pax_dom_hour,예상 탑승객 수(같은 시각대 국내 출발),0.025
-all_dep_next60,60분 안에 출발 예정인 전체 편수,0.011
+dom_dep_next30,30분 안에 출발 예정인 국내선 편수,0.126
+dom_dep_next60,60분 안에 출발 예정인 국내선 편수,0.065
+exp_pax_total_hour,예상 탑승객 수(같은 시각대 전체 출발),0.057
+minute_of_day,하루 중 경과 분,-0.051
+all_dep_next60,60분 안에 출발 예정인 전체 편수,0.051
+hour,측정 시각(시),-0.05
+dom_dep_prev30,직전 30분에 출발 예정이던 국내선 편수,-0.029
+dow,요일(숫자),0.021
+exp_pax_dom_next_hour,예상 탑승객 수(다음 시각대 국내 출발),-0.008
+is_weekend,주말 여부,-0.007
+exp_pax_dom_hour,예상 탑승객 수(같은 시각대 국내 출발),0.006
 is_holiday,공휴일 여부,
