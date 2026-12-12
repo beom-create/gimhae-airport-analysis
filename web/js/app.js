@@ -161,36 +161,61 @@ function drawDashboard() {
 
   // 인력 배치 제안
   const sf = d.staffing;
-  const over = sf.hours.filter((x) => x.increase_pct > 0).sort((a, b) => b.increase_pct - a.increase_pct);
-  const within = sf.hours.filter((x) => x.increase_pct <= 0);
+  // 시각대마다 현재 창구 수와 추가 창구 수를 따로 넣는다.
+  // 증원 후 예상 = 80% 분위수 × 현재 ÷ (현재 + 추가). 반비례 가정이며 학습된 모델이 아님
   $("#staffRule").textContent = `목표: 모든 시각대의 소요시간 80% 분위수를 전체 수준(${fmt(sf.target_p80, 1)}분) 이하로. ` +
-    `필요 증원율 = 시각대 80% 분위수 ÷ 목표 − 1.`;
-  const nIn = $("#staffN");
+    `필요 창구 = 올림(현재 창구 × (시각대 80% 분위수 ÷ 목표 − 1)).`;
+  const nIn = $("#staffN"), perIn = $("#staffPer"), sim = $("#staffSim");
   nIn.value = sf.default_counters;
-  const drawStaff = () => {
-    const n = Math.max(1, Math.min(99, Math.round(Number(nIn.value) || sf.default_counters)));
-    $("#staff").innerHTML = over.length ? over.map((x) => `
-    <div class="s">
-      <p class="h">${pad(x.hour)}시대</p>
-      <p>소요시간 80% 분위수 <b>${fmt(x.p80, 1)}분</b> (목표 ${fmt(sf.target_p80, 1)}분, 실측 ${x.n}건)</p>
-      <p>필요 증원율 <b>+${fmt(x.increase_pct, 0)}%</b></p>
-      <p class="act">→ 창구 ${n}개 기준 <b>+${Math.ceil(n * x.increase_pct / 100)}명</b> 추가 시 예상 ${fmt(x.p80 * n / (n + Math.ceil(n * x.increase_pct / 100)), 1)}분</p>
-    </div>`).join("") : `<p>목표를 넘는 시각대가 없습니다.</p>`;
-    // 증원 후 예상 소요시간: 80% 분위수 × 현재 창구 수 ÷ (현재 + 추가). 반비례 가정이며 학습된 모델이 아님
-    const k = Math.max(0, Math.min(99, Math.round(Number(kIn.value) || 0)));
-    $("#staffSim").innerHTML = `<thead><tr><th>시각대</th><th>현재 80% 분위수</th><th>+${k}명 후 예상</th><th>줄어드는 시간</th><th>목표(${fmt(sf.target_p80, 1)}분)</th></tr></thead><tbody>` +
-      sf.hours.map((x) => {
-        const after = x.p80 * n / (n + k);
-        return `<tr><td>${pad(x.hour)}시</td><td>${fmt(x.p80, 1)}분</td><td><b>${fmt(after, 1)}분</b></td><td>−${fmt(x.p80 - after, 1)}분</td><td>${after <= sf.target_p80 ? "이내" : "초과"}</td></tr>`;
-      }).join("") + `</tbody>`;
+  const clamp = (v, lo, hi, dflt) => { const x = Math.round(Number(v)); return Number.isFinite(x) ? Math.max(lo, Math.min(hi, x)) : dflt; };
+  const need = (x, cur) => Math.ceil(cur * x.increase_pct / 100);
+  sim.innerHTML = `<thead><tr><th>시각대</th><th>현재 80% 분위수</th><th>현재 창구</th><th>필요 창구</th><th>추가 창구</th><th>추가 인원</th><th>증원 후 예상</th><th>목표 ${fmt(sf.target_p80, 1)}분</th></tr></thead><tbody>` +
+    sf.hours.map((x) => `<tr data-h="${x.hour}" class="${x.increase_pct > 0 ? "over" : ""}">
+      <td>${pad(x.hour)}시</td><td>${fmt(x.p80, 1)}분</td>
+      <td><input type="number" class="cur" min="1" max="99" step="1" inputmode="numeric" aria-label="${pad(x.hour)}시 현재 창구 수"></td>
+      <td class="need"></td>
+      <td><input type="number" class="add" min="0" max="99" step="1" inputmode="numeric" aria-label="${pad(x.hour)}시 추가 창구 수"></td>
+      <td class="ppl"></td><td class="after"></td><td class="goal"></td></tr>`).join("") + `</tbody>`;
+  const rows = [...sim.querySelectorAll("tbody tr")].map((tr) => ({ tr, x: sf.hours.find((h) => h.hour === Number(tr.dataset.h)) }));
+  const calcStaff = () => {
+    const per = clamp(perIn.value, 1, 20, 1);
+    let totC = 0, okN = 0;
+    rows.forEach(({ tr, x }) => {
+      const cur = clamp(tr.querySelector(".cur").value, 1, 99, sf.default_counters);
+      const add = clamp(tr.querySelector(".add").value, 0, 99, 0);
+      const after = x.p80 * cur / (cur + add);
+      const nd = need(x, cur);
+      tr.querySelector(".need").textContent = nd > 0 ? `+${nd}개` : "–";
+      tr.querySelector(".ppl").textContent = add > 0 ? `+${fmt(add * per)}명` : "–";
+      tr.querySelector(".after").innerHTML = add > 0 ? `<b>${fmt(after, 1)}분</b> (−${fmt(x.p80 - after, 1)})` : `${fmt(after, 1)}분`;
+      const ok = after <= sf.target_p80 * (1 + sf.tol_pct / 100);
+      tr.querySelector(".goal").textContent = ok ? "이내" : "초과";
+      tr.classList.toggle("miss", !ok);
+      totC += add; okN += ok ? 1 : 0;
+    });
+    $("#staffSum").textContent = `합계: 추가 창구 ${fmt(totC)}개·시간, 추가 인원 ${fmt(totC * per)}명·시간 (창구당 ${per}명). ` +
+      `목표 이내 시각대 ${okN} / ${rows.length}.`;
   };
-  const kIn = $("#staffAdd");
-  kIn.addEventListener("input", drawStaff);
-  nIn.addEventListener("input", drawStaff);
-  drawStaff();
-  $("#staffOk").textContent = within.length ? `목표 이내(증원 불필요): ${within.map((x) => `${pad(x.hour)}시`).join(", ")}` : "";
+  const fillStaff = (mode) => {
+    rows.forEach(({ tr, x }) => {
+      const cur = clamp(tr.querySelector(".cur").value, 1, 99, sf.default_counters);
+      tr.querySelector(".add").value = mode === "need" ? need(x, cur) : 0;
+    });
+    calcStaff();
+  };
+  rows.forEach(({ tr }) => { tr.querySelector(".cur").value = sf.default_counters; });
+  fillStaff("need");
+  sim.addEventListener("input", calcStaff);
+  perIn.addEventListener("input", calcStaff);
+  nIn.addEventListener("input", () => {
+    const n = clamp(nIn.value, 1, 99, sf.default_counters);
+    rows.forEach(({ tr }) => { tr.querySelector(".cur").value = n; });
+    fillStaff("need");
+  });
+  $("#staffFill").addEventListener("click", () => fillStaff("need"));
+  $("#staffZero").addEventListener("click", () => fillStaff("zero"));
   $("#staffNote").textContent = `가정: 소요시간이 운영 창구 수에 반비례한다고 단순화했습니다(실제 대기는 더 가파르게 변할 수 있음). 인원별 소요시간 자료가 없어 학습한 예측 모델이 아니라 이 가정으로 계산한 값입니다. ` +
-    `현재 창구 수는 공개 자료가 없어 직접 입력하는 가정값입니다. 표본 ${sf.min_n}건 미만 시각대와 목표를 ${fmt(sf.tol_pct, 0)}% 미만으로 넘는 시각대는 뺐습니다` +
+    `현재 창구 수와 창구당 인원은 공개 자료가 없어 직접 입력하는 가정값입니다. 합계의 '개·시간'은 창구 1개를 1시간 더 여는 단위입니다. 표본 ${sf.min_n}건 미만 시각대와 목표를 ${fmt(sf.tol_pct, 0)}% 미만으로 넘는 시각대는 뺐습니다` +
     (sf.period ? ` (${sf.period[0]} ~ ${sf.period[1]} 실측).` : ".");
 
   drawHeat($("#heatDelay"), d.delay_heat, RAMP_BLUE, "%", 10, "지연율");

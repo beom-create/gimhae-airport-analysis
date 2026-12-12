@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="css/style.css?v=13">
+  <link rel="stylesheet" href="css/style.css?v=15">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 </head>
 <body>
@@ -67,16 +67,19 @@
       <div class="card">
         <h2>인력 배치 제안 <span class="tag">국내선 소요시간 기준</span></h2>
         <p class="cap" id="staffRule"></p>
-        <label class="staff-ctl">현재 운영 창구 수 <span class="check">가정값</span>
-          <input type="number" id="staffN" min="1" max="99" step="1" inputmode="numeric">
-        </label>
-        <div class="staff" id="staff"></div>
-        <p class="cap" id="staffOk"></p>
-        <h3 class="sub">증원하면 몇 분으로 줄어드나 <span class="check">가정 기반 계산</span></h3>
-        <label class="staff-ctl">추가 인원
-          <input type="number" id="staffAdd" min="0" max="99" step="1" inputmode="numeric" value="2">
-        </label>
+        <div class="staff-bar">
+          <label class="staff-ctl">현재 운영 창구 수 <span class="check">가정값</span>
+            <input type="number" id="staffN" min="1" max="99" step="1" inputmode="numeric">
+          </label>
+          <label class="staff-ctl">창구당 인원 <span class="check">가정값</span>
+            <input type="number" id="staffPer" min="1" max="20" step="1" inputmode="numeric" value="1">
+          </label>
+          <button type="button" class="btn-ghost" id="staffFill">필요한 만큼 채우기</button>
+          <button type="button" class="btn-ghost" id="staffZero">추가 0으로</button>
+        </div>
+        <p class="hint">위 창구 수는 모든 시각대의 기본값이에요. 시각대마다 표에서 따로 바꿀 수 있어요.</p>
         <div class="table-wrap"><table id="staffSim"></table></div>
+        <p class="staff-sum" id="staffSum"></p>
         <p class="cap" id="staffNote"></p>
       </div>
 
@@ -160,6 +163,6 @@
   </footer>
 
   <div class="tip" id="tip" role="tooltip" hidden></div>
-  <script src="js/app.js?v=13"></script>
+  <script src="js/app.js?v=15"></script>
 </body>
 </html>

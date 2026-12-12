@@ -108,6 +108,7 @@ main.wrap { padding-top: 32px; padding-bottom: 32px; }
   padding: 26px; margin-bottom: 20px; min-width: 0; box-shadow: var(--shadow);
 }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.grid2 > * { min-width: 0; }
 .grid2 > .card { margin-bottom: 0; }
 .grid2 + .card, .grid2 + .grid2 { margin-top: 20px; }
 .grid2.inner { margin-top: 20px; gap: 28px; }
@@ -282,3 +283,14 @@ h3.sub { font-family: var(--serif); font-weight: 500; font-size: 1.05rem; margin
 #staffSim th, #staffSim td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--grid); white-space: nowrap; }
 #staffSim th:first-child, #staffSim td:first-child { text-align: left; }
 #staffSim th { color: var(--muted); font-weight: 600; font-size: 0.78rem; }
+
+.staff-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin: 4px 0 0; }
+.staff-bar .staff-ctl { margin: 4px 0; }
+.btn-ghost { padding: 8px 14px; border: 1px solid var(--border); border-radius: 10px; background: transparent; color: var(--ink-2); font: inherit; font-size: 0.84rem; cursor: pointer; }
+.btn-ghost:hover { border-color: var(--gold); color: var(--ink); }
+.btn-ghost:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+#staffSim input { width: 64px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); color: var(--ink); font: inherit; font-variant-numeric: tabular-nums; text-align: right; }
+#staffSim input:focus-visible { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 22%, transparent); }
+#staffSim tr.over td:first-child { font-weight: 700; color: var(--ink); box-shadow: inset 3px 0 0 var(--gold); }
+#staffSim tr.miss .goal { font-weight: 700; color: var(--ink); }
+.staff-sum { margin: 14px 0 0; font-size: 0.88rem; color: var(--ink); font-weight: 600; }
