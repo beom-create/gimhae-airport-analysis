@@ -192,7 +192,7 @@ function drawDashboard() {
       scales: { y: { beginAtZero: true, title: { display: true, text: "분" }, grid: { color: css("--grid") } }, x: { grid: { display: false } } },
     },
   });
-  $("#procCap").textContent = `김해 국내선 1~3구간 합(체크인→신분확인→보안검색→탑승), 운영 중 실측 ${d.proc_n}건. 시각별 표본이 1~9건이라 참고용.`;
+  $("#procCap").textContent = `김해 국내선 1~3구간 합(체크인→신분확인→보안검색→탑승), 운영 중 실측 ${d.proc_n}건.`;
 
   // 항공사
   new Chart($("#chAirline"), {

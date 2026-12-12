@@ -117,7 +117,7 @@ def dashboard(dep, pax, pt):
     p = pax[pax.AOD == "D"].groupby(["SDT", "HH"]).PCT.sum().reset_index()
     p["dow"] = pd.to_datetime(p.SDT, format="%Y%m%d").dt.dayofweek
     p["hour"] = p.HH.astype(int)
-    al = dep.groupby("airline").delayed.agg(["size", "sum", "mean"]).query("size >= 50").sort_values("mean", ascending=False)
+    al = dep.groupby("airline").delayed.agg(["size", "sum", "mean"]).query("size >= 80").sort_values("mean", ascending=False)
     rain = dep.groupby("rain_3h_state").delayed.agg(["size", "mean"])
     ph = pt.groupby("hour")["min"].agg(["size", "median", lambda s: s.quantile(0.8)])
     ph.columns = ["n", "median", "p80"]
@@ -178,7 +178,7 @@ def business(s, dash, calc):
     top_h = ", ".join(f"{x['hour']:02d}시" for x in st)
     po = calc["proc_overall"]
     gold = {
-        "why": "김해공항은 아침 시간대에 출발편과 탑승객이 몰리고 지연도 이 시간대에 잦다. 승객은 공항에 언제 도착해야 할지 모르고, 공사는 혼잡 시간대 인력 배치 근거가 부족하다.",
+        "why": "김해공항은 아침 시간대에 출발편과 탑승객이 몰린다. 승객은 공항에 언제 도착해야 할지 모르고, 공사는 혼잡 시간대 인력 배치 근거가 부족하다.",
         "how": "공공 API 6개를 GitHub Actions로 자동 수집하고 날씨와 결합해, 운항 전에 알 수 있는 정보만으로 출발 지연을 예측하고 시간대별 혼잡·소요시간을 분석한다.",
         "what": "① 승객용 공항 도착시간 계산기 (국내선 = 실제 소요시간, 국제선 = 예상 탑승객 수) ② 공사용 혼잡·지연 대시보드와 인력 배치 제안",
     }

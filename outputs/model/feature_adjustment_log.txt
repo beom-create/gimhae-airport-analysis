@@ -13,5 +13,5 @@
 - is_holiday: 학습 데이터에서 값이 하나뿐(상수) → 제외
 - sched_dep_same_hour ↔ exp_pax_total_hour 상관 0.95 > 0.8 → 중요도 낮은 sched_dep_same_hour 제외
 - is_weekend: 조정 전 RF 중요도 0.8% < 2% → 제외
-- rain_3h_mm: 조정 전 RF 중요도 0.7% < 2% → 제외
-- rain_3h_missing: 조정 전 RF 중요도 0.6% < 2% → 제외
+- rain_3h_mm: 조정 전 RF 중요도 0.8% < 2% → 제외
+- rain_3h_missing: 조정 전 RF 중요도 0.7% < 2% → 제외

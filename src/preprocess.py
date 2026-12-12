@@ -24,7 +24,14 @@ def load_flights():
     phys = (f["masterflightid"] == "") | (f["masterflightid"] == f["flightid"])
     # 코드쉐어 판매 편명 수 = 운항 전에 알 수 있는 정보 (수요·제휴 규모의 대리변수)
     share = f[~phys & (f["masterflightid"] != "")].groupby(["io", "masterflightid", "scheduledatetime"]).size()
-    f = f[phys & (f["searchday"] >= C.ANALYSIS_START) & (f["searchday"] < today)].copy()  # 확정된 지난 날짜만
+    # 확정된 날짜만: 그 날짜가 끝난 뒤(다음 날 이후)에 한 번 이상 다시 수집된 날짜.
+    # 자정 직후에는 전날 저녁 편이 아직 "수속중"으로 남아 있어 지연 0분으로 잘못 잡힌다 (docs/decisions.md 2026-12-13)
+    last = f.groupby("searchday")["collected_at_kst"].max().str[:10].str.replace("-", "")
+    done = set(last.index[last > last.index])
+    # 날씨(전날까지 제공)가 아직 안 들어온 날짜도 뺀다. 안 그러면 그날 편 전체가 날씨 결측이 된다.
+    w_last = pd.read_csv(DATA / "weather.csv", dtype=str, usecols=["tm"])["tm"].max()[:10].replace("-", "")
+    done = {d for d in done if d <= w_last}
+    f = f[phys & (f["searchday"] >= C.ANALYSIS_START) & (f["searchday"] < today) & f["searchday"].isin(done)].copy()
     f["n_codeshare"] = [share.get((io, fl, s), 0) for io, fl, s in zip(f["io"], f["flightid"], f["scheduledatetime"])]
     f["sched"] = pd.to_datetime(f["scheduledatetime"], format="%Y%m%d%H%M")
     f["est"] = pd.to_datetime(f["estimateddatetime"], format="%Y%m%d%H%M", errors="coerce")
@@ -108,6 +115,12 @@ def main():
     n_all = len(dep)
     cancelled = dep["rmkKor"].str.contains("결항")
     dep = dep[~cancelled & dep["est"].notna()].copy()
+    # 최종 상태가 "출발"로 확인된 편만 쓴다. 수속중·탑승중·회항·빈값은 실제 출발 시각이 없어
+    # 예정 시각이 그대로 남아 지연 0분으로 잘못 계산된다 (docs/decisions.md 2026-12-13)
+    not_final = dep["rmkKor"] != "출발"
+    print(f"최종 상태가 '출발'이 아닌 편 제외: {int(not_final.sum())}편 "
+          f"({dep.loc[not_final, 'rmkKor'].replace('', '빈값').value_counts().to_dict()})")
+    dep = dep[~not_final].copy()
 
     # 타겟: 출발 지연 여부 (구 기준, 활주로 기준 측정과 일치)
     dep["delay_min"] = (dep["est"] - dep["sched"]).dt.total_seconds() / 60

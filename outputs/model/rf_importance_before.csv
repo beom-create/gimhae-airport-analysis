@@ -1,19 +1,19 @@
 ﻿feature,feature_ko,importance_share_pct
-airline,항공사,16.0
-dest,목적지,13.52
-exp_pax_line_hour,예상 탑승객 수(같은 시각대·국내/국제),9.47
-exp_pax_total_hour,예상 탑승객 수(같은 시각대 전체),7.87
-ta,기온(1시간 전),7.21
-vs,시정(1시간 전),6.49
+airline,항공사,15.9
+dest,목적지,13.38
+exp_pax_line_hour,예상 탑승객 수(같은 시각대·국내/국제),9.1
+exp_pax_total_hour,예상 탑승객 수(같은 시각대 전체),7.76
+ta,기온(1시간 전),7.35
+vs,시정(1시간 전),6.37
 hm,습도(1시간 전),5.73
-ws,풍속(1시간 전),5.6
-sched_hour,예정 출발 시각(시),5.25
-sched_arr_same_hour,같은 시각대 예정 도착편 수,4.99
-line,국내/국제,4.98
-sched_dep_same_hour,같은 시각대 예정 출발편 수,4.68
-dow,요일(숫자),3.84
+ws,풍속(1시간 전),5.66
+sched_hour,예정 출발 시각(시),5.37
+line,국내/국제,5.13
+sched_arr_same_hour,같은 시각대 예정 도착편 수,5.07
+sched_dep_same_hour,같은 시각대 예정 출발편 수,4.74
+dow,요일(숫자),3.95
 n_codeshare,코드쉐어 판매 편명 수,2.25
+rain_3h_mm,직전 3시간 강수량,0.8
 is_weekend,주말 여부,0.79
-rain_3h_mm,직전 3시간 강수량,0.7
-rain_3h_missing,강수 기록 결측,0.63
+rain_3h_missing,강수 기록 결측,0.65
 is_holiday,공휴일 여부,0.0

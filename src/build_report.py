@@ -108,6 +108,59 @@ def main():
     pax_spread = (g_pax.r2.max() - g_pax.r2.min()) * 100
     h6 = dep[dep.sched_hour == 6][TARGET].agg(["size", "mean"])
 
+    # 시간대 차이가 특정 항공사·노선이 몰린 결과인지 확인 (이상일 제외)
+    top_name = g_air.index[0]
+    tn = normal[normal.airline == top_name]
+    rest = normal[normal.airline != top_name]
+    band2 = pd.DataFrame({
+        "전체": normal.groupby("time_band")[TARGET].mean(),
+        f"{top_name} 제외": rest.groupby("time_band")[TARGET].mean(),
+        "국내선": normal[normal.line == "국내"].groupby("time_band")[TARGET].mean(),
+        "국제선": normal[normal.line == "국제"].groupby("time_band")[TARGET].mean(),
+        f"국제선({top_name} 제외)": rest[rest.line == "국제"].groupby("time_band")[TARGET].mean(),
+    }).reindex(bands)
+    t_band2 = band2.apply(lambda c: c.map(lambda v: "-" if pd.isna(v) else pct(v))).reset_index().rename(columns={"time_band": "시간대", "index": "시간대"})
+    t_band2.insert(1, "편수", normal.groupby("time_band").size().reindex(bands).fillna(0).astype(int).values)
+    worst_all = band2["전체"].idxmax()
+    comp_effect = (band2.loc[worst_all, "전체"] - band2.loc[worst_all, f"{top_name} 제외"]) >= 0.02
+    worst_rest, worst_dom = band2[f"{top_name} 제외"].idxmax(), band2["국내선"].idxmax()
+    h6n = normal[normal.sched_hour == 6].groupby("dest")[TARGET].agg(n="size", d="sum", r="mean")
+    h6n = h6n[h6n.n >= 20].sort_values("r", ascending=False)
+    h6_sentence = ("06시대 출발편은 목적지에 따라 크게 갈린다: " + ", ".join(
+        f"{d}행 {int(v.n)}편 중 {int(v.d)}편({pct(v.r)})" for d, v in h6n.iterrows()) + " (이상일 제외).") if len(h6n) >= 2 else ""
+    if comp_effect:
+        q1_main = (f"시간대만 놓고 보면 {worst_all}이 {pct(band2.loc[worst_all, '전체'])}로 가장 높다(이상일 제외). 그러나 이것은 시간대의 효과가 아니다. "
+                   f"{top_name} {len(tn)}편이 모두 {int(tn.sched_hour.min())}~{int(tn.sched_hour.max())}시대 출발이고 지연율이 {pct(tn[TARGET].mean())}다. "
+                   f"이 항공사를 빼면 {worst_all}은 {pct(band2.loc[worst_all, f'{top_name} 제외'])}로 내려가고, 가장 높은 시간대는 {worst_rest}({pct(band2[f'{top_name} 제외'].max())})로 바뀐다. "
+                   f"국내선만 보면 가장 높은 시간대는 {worst_dom}({pct(band2['국내선'].max())})다.")
+        q1_action = (f"아침 지연은 시간대 전체가 아니라 특정 항공사와 특정 편에 몰려 있다. {top_name}의 아침 편과 06시대 지연이 잦은 노선을 대상으로 원인을 확인하고 협의한다. "
+                     "원인이 지상 조업인지 활주로 대기인지는 이 데이터로 알 수 없다.")
+        c1_factor = f"지연은 **항공사·노선**에 따라 가장 크게 갈린다. 시간대별 차이는 대부분 특정 항공사({top_name})와 특정 편이 몰린 결과다"
+        c5_first = f"① 지연이 몰린 항공사·편({top_name} 아침 편, 06시대 지연 노선)의 원인 확인과 협의"
+    else:
+        q1_main = f"이상일을 빼고 보면 {worst_all}이 {pct(band2['전체'].max())}로 가장 높고 {band2['전체'].idxmin()}이 {pct(band2['전체'].min())}로 가장 낮다."
+        q1_action = "지연율이 높은 시간대의 지연 원인을 항공사·노선별로 나눠 확인한다."
+        c1_factor = "지연은 **시간대·항공사**에 따라 갈린다"
+        c5_first = "① 지연율이 높은 시간대의 원인 확인"
+
+    # 저시정 표본에서 이상일이 차지하는 몫
+    lv = dep[dep.vs <= 100]
+    lv_out, lv_norm = lv[lv.date.isin(odays)], lv[~lv.date.isin(odays)]
+
+    # 지연 모델 기준선: 학습 구간의 항공사×국내/국제 지연율만으로 고르기 (모델과 같은 학습 구간, 평활 상수 20은 임의 기준)
+    tr_b = train[~train.date.isin(info.get("outlier_days_train_excluded", []))]
+    kb, m_s, p0 = ["airline", "line"], 20, tr_b[TARGET].mean()
+    gb = tr_b.groupby(kb)[TARGET].agg(["sum", "size"])
+    lut = ((gb["sum"] + m_s * p0) / (gb["size"] + m_s)).to_dict()
+    sc = lambda df: pd.Series([lut.get(k, p0) for k in zip(df.airline, df.line)], index=df.index)  # noqa: E731
+    def prf(y, pred):
+        tp, fp, fn = int((pred & (y == 1)).sum()), int((pred & (y == 0)).sum()), int((~pred & (y == 1)).sum())
+        p_, r_ = (tp / (tp + fp) if tp + fp else 0), (tp / (tp + fn) if tp + fn else 0)
+        return (2 * p_ * r_ / (p_ + r_) if p_ + r_ else 0), p_, r_, tp, tp + fp
+    s_tr, s_te = sc(tr_b), sc(test)
+    b_thr = max(sorted(set(s_tr.round(4))), key=lambda c: prf(tr_b[TARGET], s_tr >= c)[0])
+    b_f1, b_p, b_r, b_tp, b_n = prf(test[TARGET], s_te >= b_thr)
+
     # ── 모델 성능 ──
     best = met.loc[met.f1.idxmax()]
     test_rate = test[TARGET].mean()
@@ -115,7 +168,7 @@ def main():
     f1 = met.set_index(["단계", "모델"]).f1
     adj_sentence = " ".join(
         f"{m}는 F1이 {f1[('조정 전', m)]:.3f} → {f1[('조정 후', m)]:.3f}로 "
-        + ("올랐다." if f1[("조정 후", m)] - f1[("조정 전", m)] > 0.01 else "내렸다." if f1[("조정 전", m)] - f1[("조정 후", m)] > 0.01 else "거의 같았다.")
+        + ("올랐다." if f1[("조정 후", m)] - f1[("조정 전", m)] > 0.03 else "내렸다." if f1[("조정 전", m)] - f1[("조정 후", m)] > 0.03 else "거의 같았다.")
         for m in ("로지스틱 회귀", "랜덤포레스트"))
     mshow = met[["단계", "모델", "feature 수", "threshold", "precision", "recall", "f1", "pr_auc"]]
     if len(sens):
@@ -127,6 +180,8 @@ def main():
     pshow = pmet.rename(columns={"mae": "MAE(분)", "rmse": "RMSE(분)", "r2": "R²", "within_5min_pct": "5분 이내(%)"}).round(2)
     pband = pgrp[pgrp.feature == "time_band"].drop(columns="feature").rename(
         columns={"value": "시간대", "n": "측정 건수", "mean_min": "평균(분)", "median_min": "중앙값(분)", "p80_min": "80% 분위수(분)"})
+    _pt = pd.read_csv(DATA / "processed" / "process_time.csv")
+    pax_proc_corr = _pt["exp_pax_dom_hour"].corr(_pt["proc_min"])
     pb_max = pband.loc[pband["80% 분위수(분)"].idxmax()]
 
     top_air = g_air.iloc[0]
@@ -242,7 +297,8 @@ def main():
 {f"- 학습 구간의 이상일({', '.join(info['outlier_days_train_excluded'])}, {info['train_excluded_rows']}편 중 지연 {info['train_excluded_delayed']}편)은 학습에서 뺐다. 하루짜리 기상 사건이 그날의 요일·시간대를 지연 조건으로 잘못 학습시키기 때문이다. 테스트 구간은 손대지 않았다." if info.get('outlier_days_train_excluded') else ""}
 - 불균형 처리: 지연편에 가중치를 더 주고(`class_weight=balanced`), 판정 기준값을 학습 데이터 교차검증으로 정했다.
 - 테스트 구간 지연율은 {pct(test_rate)}다. F1이 가장 높은 것은 {best['단계']} {best['모델']}(F1 {best['f1']:.3f}, 정밀도 {best['precision']:.3f})로, 이 모델이 "지연"이라고 한 {bfp + btp}편 중 {btp}편이 실제로 지연됐다. 모델이 "지연"이라고 한 편은 무작위로 고를 때보다 {best['precision'] / test_rate:.1f}배 자주 실제로 지연됐다.
-- Feature 조정 효과: {adj_sentence}
+- Feature 조정 효과: {adj_sentence} 랜덤포레스트는 난수에 따라 F1이 0.02~0.03쯤 흔들리므로 이 정도 차이로는 조정 효과가 있다고 말하기 어렵다.
+- 비교 기준선: 학습 구간의 항공사×국내/국제 지연율만으로 고르면 F1 {b_f1:.3f}, 정밀도 {b_p:.3f}({b_n}편 중 {b_tp}편), 재현율 {b_r:.3f}이다.
 {f"- 테스트 구간에 이상일({', '.join(info['outlier_days_test'])})이 들어 있다. 이 날을 빼고 같은 모델로 채점하면 다음과 같다." if len(sens) else ""}
 
 {md_table(sens) if len(sens) else ""}
@@ -293,17 +349,22 @@ def main():
 ### 3-6. 분석 질문과 "공사는 무엇을 해야 하나"
 
 **Q1. 언제 지연이 많은가?**
-- 이상일을 빼고 보면 {worst_band}이 {pct(g_band.r2.max())}로 가장 높고 {best_band}이 {pct(g_band.r2.min())}로 가장 낮다. 06시대 출발편은 {int(h6['size'])}편 중 {pct(h6['mean'])}가 지연됐다(이상일 포함).
+- {q1_main}
+- {h6_sentence}
+
+{md_table(t_band2)}
+
+- 국내선(30분)과 국제선(60분)은 지연 기준이 달라 합친 시간대 지연율은 두 노선의 비중에 따라 달라진다. 21시 이후는 전부 국제선이다.
 - 요일별 차이는 이상일이 낀 요일 때문에 부풀려진다. "이상일 제외" 열로 읽어야 한다.
-- → 공사: 첫 출발 시간대의 지상 조업·탑승 준비 상황을 전날 점검 항목에 넣는다.
+- → 공사: {q1_action}
 
 **Q2. 탑승객이 많은 시간대에 지연도 많은가?**
 - {pax_sentence}
-- → 공사: 혼잡 시간대의 문제는 이륙 지연보다 터미널 안 대기다. 인력 배치는 지연율이 아니라 예상 탑승객 수와 소요시간을 기준으로 정한다.
+- → 공사: 탑승객이 많은 시간대라고 지연 대응 인력을 따로 늘릴 근거는 없다. 인력 배치는 지연율이 아니라 터미널 안 소요시간을 기준으로 정한다.
 
 **Q3. 날씨는 얼마나 영향을 주는가?**
 - {(f"직전 3시간에 비가 온 편과 비가 없던 편의 지연율은 차이가 없다({rain_x:.1f}배, 이상일 제외)." if 0.9 <= rain_x <= 1.1 else f"직전 3시간에 비가 온 편의 지연율은 비가 없던 편의 {rain_x:.1f}배다(이상일 제외).") if rain_x else "강수 비교 표본이 부족하다."}
-- {f"시정 1km 이하에서 출발한 {int(low_vs.n)}편은 {pct(low_vs.r)}가 지연됐다." if low_vs is not None else "시정 1km 이하 표본이 30편 미만이다."} {f"이상일 {len(odays)}일이 한 달 지연의 {pct(oshare)}를 만들었다." if odays else ""}
+- {f"시정 1km 이하에서 출발한 {int(low_vs.n)}편은 {pct(low_vs.r)}가 지연됐다." if low_vs is not None else "시정 1km 이하 표본이 30편 미만이다."} {f"다만 이 중 {len(lv_out)}편(지연 {int(lv_out[TARGET].sum())}편)이 이상일 하루다. 이상일을 빼면 {len(lv_norm)}편 중 {int(lv_norm[TARGET].sum())}편({pct(lv_norm[TARGET].mean())})이고 {lv_norm.date.nunique()}일치뿐이어서, 저시정의 영향은 이 기간 자료로 일반화하기 어렵다. 이상일 {len(odays)}일이 전체 지연의 {pct(oshare)}를 만들었다." if odays and len(lv_norm) else ""}
 - → 공사: 저시정 예보가 나오면 전날 저녁에 승객 안내 문자와 계산기 경고를 띄우고, 대기 공간과 안내 인력을 미리 늘린다. 평소의 시간대별 배치와 별도로 "기상 이상일 대응 절차"를 둔다.
 
 **Q4. 어느 항공사·노선이 자주 늦는가?**
@@ -314,19 +375,23 @@ def main():
 **Q5. 공항 안에서는 언제 오래 걸리는가?**
 - 소요시간이 가장 긴 시간대는 {pb_max['시간대']}(80% 분위수 {pb_max['80% 분위수(분)']}분)이다.
 - {proc_sentence}
-- → 공사: 체크인·신분확인 창구는 예상 탑승객 상위 시각 30분 전부터 증원한다. 승객에게는 시각별 80% 분위수에 여유 시간을 더한 도착 시각을 안내한다.
+- 예상 탑승객 수와 소요시간의 관계는 이 데이터에서 확인되지 않았다(상관계수 {pax_proc_corr:.2f}). 소요시간 측정은 07시~21시대만 있어 06시대는 알 수 없다.
+- → 공사: 창구 증원 시각은 예상 탑승객 수가 아니라 시각별 소요시간 80% 분위수가 긴 시간대를 기준으로 잡는다. 승객에게는 시각별 80% 분위수에 여유 시간을 더한 도착 시각을 안내한다.
 
 ### 3-7. 결론
-1. 김해공항 출발편의 지연율은 {pct(base)}이고, 기상 이상일을 빼면 {pct(base_n)}이다. 지연은 **시간대·항공사·날씨**에 따라 갈리고, 탑승객 수와는 {"관계가 뚜렷하지 않다" if pax_spread < PAX_FLAT_PP else "관계가 있다"}.
-2. 지연 예측 모델은 개별 편을 정확히 맞히는 수준이 아니다(최고 F1 {best['f1']:.2f}). 다만 지연 가능성이 높은 편을 무작위보다 {best['precision'] / test_rate:.1f}배 잘 골라내므로 "주의가 필요한 편 목록"을 뽑는 용도로는 쓸 수 있다.
-3. 기상 이상일은 운항 전 정보로 맞히지 못했다(12/3이 테스트 구간에 들어갔던 12/7 실행에서 최고 F1이 0.24였고, 그날을 빼면 0.31이었다). 모델이 아니라 기상 예보에 연동한 대응 절차로 다뤄야 한다.
+1. 김해공항 출발편의 지연율은 {pct(base)}이고, 기상 이상일을 빼면 {pct(base_n)}이다. {c1_factor}. 저시정이었던 하루(안개 추정)가 전체 지연의 {pct(oshare)}를 만들었다. {'비와는 관계가 보이지 않았고, ' if rain_x and 0.9 <= rain_x <= 1.1 else ''}탑승객 수와는 {"관계가 뚜렷하지 않다" if pax_spread < PAX_FLAT_PP else "관계가 있다"}.
+2. 지연 예측 모델은 개별 편을 정확히 맞히는 수준이 아니다(최고 F1 {best['f1']:.2f}). "지연"이라고 한 {bfp + btp}편 중 {btp}편이 맞아 무작위보다 {best['precision'] / test_rate:.1f}배 잘 골라내지만, 표본이 작아 이 배수는 크게 흔들린다. {"항공사별 과거 지연율만 쓰는 단순 기준선(F1 " + f"{b_f1:.2f}" + ")과 비슷한 수준이어서, 지금은 모델보다 '지연이 잦은 항공사·편 목록'이 더 간단하고 설명하기 쉽다." if b_f1 >= best['f1'] - 0.03 else "항공사별 과거 지연율만 쓰는 단순 기준선(F1 " + f"{b_f1:.2f}" + ")보다 나아 '주의가 필요한 편 목록'을 뽑는 용도로 쓸 수 있다."}
+3. 기상 이상일은 이 모델로 다루지 못한다. 관측 기간에 그런 날이 하루뿐이어서 학습도 검증도 할 수 없었다(12/3이 테스트 구간에 있던 12/7 실행에서는 최고 F1이 0.24였고 그날을 빼면 0.31이었다 — `docs/decisions.md`). 모델이 아니라 기상 예보에 연동한 대응 절차로 다뤄야 한다.
 4. 소요시간은 {"모델 예측값" if proc_better else "시각별 80% 분위수"}를 계산기에 쓴다.
-5. 공사가 할 일: ① 아침 첫 출발 시간대 사전 점검 ② 예상 탑승객 기준 창구 증원 ③ 저시정 예보 시 사전 안내 ④ 지연율 높은 항공사와 협의.
+5. 공사가 할 일: {c5_first} ② 소요시간이 긴 시간대 기준 창구 증원 ③ 저시정 예보 시 사전 안내 ④ 계산기에는 시각별 80% 분위수 유지.
 
 ### 3-8. 한계
 - 수집 기간이 {s['days']}일로 짧아 성수기·계절 패턴이 없다. 공휴일이 없어 공휴일 효과는 볼 수 없었다.
 - 실제 시각이 이륙 기준이라 국토부 공식 지연율(게이트 기준 15분, 2024년 김해 국내 17.8%·국제 21.5%)과 직접 비교할 수 없다.
 - 예상 탑승객 수는 공사의 사전 예상치이며 실측이 아니다.
+- 날씨 feature는 출발 1시간 전 관측값을 사후에 붙인 것이다. 기상청 ASOS API는 전날까지만 제공하므로, 실제 운영에 쓰려면 예보나 공항 기상 실황이 필요하다.
+- 로지스틱 회귀의 항공사·목적지 계수는 서로 겹친다(특정 항공사가 특정 목적지만 운항). 개별 계수의 크기보다 "항공사·노선 범주가 가장 큰 요인"이라는 점만 읽어야 한다. 지연이 한 건도 없는 소표본 목적지는 음의 계수가 크게 나온다.
+- 이상일을 학습에서 뺄지는 학습 구간의 계수(요일=목)와 교차검증 격차를 보고 정했지만, 테스트 성능 비교도 함께 봤다. 판정 기준값은 모델용(학습 구간)과 3-1의 설명용(전체 기간)이 조금 다르다.
 - 소요시간은 국내선만 제공되고, 공사 시스템이 기본값만 내보낸 구간(11/19~24, 12/3 오후~12/4 저녁)은 쓸 수 없었다.
 - 확인 필요: 계산기 기준값(탑승구 마감 10분, 여유 10분, 국제선 기본 120분), 소요시간 3구간 고정값(120초), 이상일의 기상 현상, 가덕도신공항 관련 서술의 출처.
 
@@ -376,7 +441,8 @@ def main():
 | 출발 실제 운항편 | {s['departures']:,}편 |
 | 출발 지연율 (국내 {thr['국내']}분·국제 {thr['국제']}분 초과) | {pct(base)} (이상일 제외 {pct(base_n)}) |
 | 이상일 | {', '.join(odays) if odays else '없음'} |
-| 지연율이 가장 높은 시간대 (이상일 제외) | {worst_band} {pct(g_band.r2.max())} |
+| 지연율이 가장 높은 시간대 (이상일 제외) | {worst_band} {pct(g_band.r2.max())} → {top_name} 제외 시 {worst_rest} {pct(band2[f'{top_name} 제외'].max())} |
+| 지연 모델 기준선 F1 (항공사별 과거 지연율) | {b_f1:.3f} |
 | 지연율이 가장 높은 항공사 ({MIN_N}편 이상) | {g_air.index[0]} {pct(top_air.r)} |
 | 비 온 편 / 안 온 편 지연율 (이상일 제외) | {pct(g_rain.loc['비', 'r2']) if '비' in g_rain.index else '-'} / {pct(g_rain.loc['없음', 'r2']) if '없음' in g_rain.index else '-'} |
 | 지연 모델 최고 F1 (테스트) | {best['f1']:.3f} ({best['단계']} {best['모델']}) |

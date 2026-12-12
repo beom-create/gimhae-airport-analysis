@@ -368,7 +368,8 @@ def write_report(info, metrics, corr, groups, imp_b, imp_a, coef_a, logs):
 
 ![중요도](rf_importance_after.png)
 
-## 8. 결론 (12월 최종 실행 후 작성)
+## 8. 결론
+`docs/final_report.md` 3-5, 3-6(Q5) 참고.
 - 조직이 할 일: (작성 예정) 소요시간이 길어지는 시간대·조건에 맞춘 창구 증원 기준.
 - 계산기 반영: 모델 MAE가 기준선보다 뚜렷이 낮으면 시각별 분위수 대신 모델 예측값 + 여유 시간으로 교체한다.
 

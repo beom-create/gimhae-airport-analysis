@@ -391,7 +391,7 @@ def write_report(info, res, rates, base, imp_b, imp_a, coef_a, logs):
     r = res[["단계", "모델", "feature 수", "threshold", "precision", "recall", "f1", "pr_auc", "f1_at_0.5", "cv_f1_train"]]
     text = f"""# 김해공항 출발 지연 예측 — 분석 보고서 (자동 생성 초안)
 
-> ⚠️ **예비 결과**: {info['period']} 데이터, 생성 {info['run_at_kst']}. 12월에 4주치로 다시 실행해 숫자를 확정한다.
+> {info['period']} 데이터, 생성 {info['run_at_kst']}. 해석과 결론은 `docs/final_report.md`에 있다.
 > 테스트 지연 표본이 적어 지표가 크게 흔들릴 수 있음.
 
 ## 1. 가상 직군
@@ -450,7 +450,7 @@ def write_report(info, res, rates, base, imp_b, imp_a, coef_a, logs):
 {md_table(r)}
 
 ### 3-4. 결론
-(12월 최종 실행 후 작성 — 성능 비교표와 가중치 상위 요인을 근거로 "공사는 무엇을 해야 하나"를 정리)
+`docs/final_report.md` 3-6, 3-7 참고.
 
 ## 4. 데이터 출처
 - 한국공항공사_실시간 항공기 운항정보 조회_GW (공공데이터포털) — 출발 예정·실제 시각

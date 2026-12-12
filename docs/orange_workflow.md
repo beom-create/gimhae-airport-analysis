@@ -6,7 +6,7 @@ Python(`src/model.py`)과 **같은 데이터·같은 train/test 분할**로 Oran
 ## 파일 (`data/processed/orange/`, `src/model.py` 실행 시 자동 생성)
 | 파일 | 내용 |
 |---|---|
-| `departures_train.tab` | 학습용 (앞 75% 날짜) |
+| `departures_train.tab` | 학습용 (앞 75% 날짜, 이상일 12/3 제외) |
 | `departures_test.tab` | 테스트용 (뒤 25% 날짜) |
 | `departures_all.tab` | 전체 (Rank·분포 확인용) |
 
@@ -26,7 +26,7 @@ File(train) ─► Select Columns(RF용) ─► Random Forest
 ```
 
 ### 1. feature별 타겟 영향 비율 — Rank
-- 입력: `departures_all.tab`
+- 입력: `departures_train.tab` (`departures_all.tab`로 돌리면 이상일 12/3 때문에 시정·요일 점수가 부풀려진다)
 - Scoring: **Information Gain**, **Gini**, **χ²** 체크 → 점수 순 정렬 화면 캡처
 - Python 대응: `outputs/model/feature_target_rates.csv`(값별 지연율), `rf_importance_*.csv`(RF 중요도 %)
 
@@ -35,7 +35,7 @@ File(train) ─► Select Columns(RF용) ─► Random Forest
 - **조정 후는 모델별로 다름** (`outputs/model/feature_adjustment_log.txt`와 같게, Select Columns를 두 개 둠):
   - **로지스틱 회귀용**: Ignored로 옮김 → `sched_hour`, `dow`, `rain_3h_mm`, `rain_3h_missing` + 로그에서 "제외"된 feature (현재 `is_holiday`, `sched_dep_same_hour`, `is_weekend`). Features에 `time_band`, `dow_name`, `rain_3h_state` 포함. 드문 항공사·목적지 "기타" 묶기는 **Edit Domain** 위젯으로 값 병합(생략 시 보고서에 "Python에서만 적용" 표기)
   - **랜덤포레스트용**: 원래 값 유지. `time_band`, `dow_name`, `rain_3h_state`는 Ignored, 로그에서 "제외"된 feature만 Ignored (현재 `is_holiday`, `sched_dep_same_hour`, `is_weekend`, `rain_3h_mm`, `rain_3h_missing`)
-- 12월 최종 실행 후 로그의 제외 목록이 바뀔 수 있으니 로그 파일 기준으로 맞출 것
+- 제외 목록은 재실행마다 바뀔 수 있으니 `outputs/model/feature_adjustment_log.txt` 기준으로 맞출 것
 
 ### 3. 모델 — 불균형 처리
 - **Logistic Regression**: Regularization L2, C=1, **Balance class distribution 체크**
