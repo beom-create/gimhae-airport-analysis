@@ -275,3 +275,10 @@ tr.best td:first-child { box-shadow: inset 2px 0 0 var(--gold); }
   .kicker { letter-spacing: 0.14em; font-size: 0.66rem; }
   .heat { font-size: 0.6rem; grid-template-columns: 20px repeat(17, minmax(0, 1fr)); gap: 1px; }
 }
+
+h3.sub { font-family: var(--serif); font-weight: 500; font-size: 1.05rem; margin: 26px 0 6px; color: var(--ink); }
+.tablewrap { overflow-x: auto; }
+#staffSim { width: 100%; border-collapse: collapse; font-size: 0.86rem; font-variant-numeric: tabular-nums; }
+#staffSim th, #staffSim td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+#staffSim th:first-child, #staffSim td:first-child { text-align: left; }
+#staffSim th { color: var(--muted); font-weight: 600; font-size: 0.78rem; }

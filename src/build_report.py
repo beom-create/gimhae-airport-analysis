@@ -18,6 +18,9 @@ from common import DATA, ROOT, now_kst
 from model import TARGET, md_table, outlier_days, split_by_date
 
 OM, OP, DOCS = ROOT / "outputs" / "model", ROOT / "outputs" / "process_model", ROOT / "docs"
+KO = {"threshold": "판정 기준값", "precision": "정밀도", "recall": "재현율", "f1": "F1", "pr_auc": "PR-AUC",
+      "column": "항목(범주=값)", "coef": "계수", "note": "비고", "feature_ko": "feature",
+      "importance_share_pct": "중요도(%)", "coef_min": "계수(분)", "weight_share_pct": "가중치 비중(%)"}
 MIN_N = 80           # 표에 싣는 최소 편수 (이보다 적으면 비율이 크게 흔들림)
 PAX_FLAT_PP = 3.0    # 탑승객 4분위 간 지연율 차이가 이보다 작으면 "관계가 뚜렷하지 않다"고 씀 (임의 기준)
 PROC_GAIN_MIN = 1.0  # 소요시간 모델이 기준선보다 MAE를 이만큼(분) 이상 줄여야 "모델이 낫다"고 씀 (임의 기준)
@@ -74,7 +77,8 @@ def main():
     sf_over = sorted([x for x in sf["hours"] if x["increase_pct"] > 0], key=lambda x: -x["increase_pct"])
     sf_tab = pd.DataFrame([{"시각대": f"{x['hour']:02d}시", "80% 분위수(분)": x["p80"], "실측 건수": x["n"],
                             "필요 증원율": f"+{x['increase_pct']:.0f}%",
-                            f"추가 인원(창구 {sf_n}개 가정)": f"+{-(-sf_n * x['increase_pct'] // 100):.0f}명"} for x in sf_over])
+                            f"추가 인원(창구 {sf_n}개 가정)": f"+{-(-sf_n * x['increase_pct'] // 100):.0f}명",
+                            "증원 후 예상(분)": round(x["p80"] * sf_n / (sf_n + -(-sf_n * x["increase_pct"] // 100)), 1)} for x in sf_over])
     sf_ok = ", ".join(f"{x['hour']:02d}시" for x in sf["hours"] if x["increase_pct"] <= 0)
     info = json.loads((OM / "run_info.json").read_text(encoding="utf-8"))
     met = pd.read_csv(OM / "metrics_comparison.csv")
@@ -299,7 +303,7 @@ def main():
 
 **조정 전·후 성능** (테스트 {info['test']}, 지연 클래스 기준)
 
-{md_table(mshow)}
+{md_table(mshow.rename(columns=KO))}
 
 {f"- 학습 구간의 이상일({', '.join(info['outlier_days_train_excluded'])}, {info['train_excluded_rows']}편 중 지연 {info['train_excluded_delayed']}편)은 학습에서 뺐다. 하루짜리 기상 사건이 그날의 요일·시간대를 지연 조건으로 잘못 학습시키기 때문이다. 테스트 구간은 손대지 않았다." if info.get('outlier_days_train_excluded') else ""}
 - 불균형 처리: 지연편에 가중치를 더 주고(`class_weight=balanced`), 판정 기준값을 학습 데이터 교차검증으로 정했다.
@@ -308,17 +312,17 @@ def main():
 - 비교 기준선: 학습 구간의 항공사×국내/국제 지연율만으로 고르면 F1 {b_f1:.3f}, 정밀도 {b_p:.3f}({b_n}편 중 {b_tp}편), 재현율 {b_r:.3f}이다.
 {f"- 테스트 구간에 이상일({', '.join(info['outlier_days_test'])})이 들어 있다. 이 날을 빼고 같은 모델로 채점하면 다음과 같다." if len(sens) else ""}
 
-{md_table(sens) if len(sens) else ""}
+{md_table(sens.rename(columns=KO)) if len(sens) else ""}
 
 {f"- 이상일을 빼면 가장 나은 모델은 {sbest['단계']} {sbest['모델']}(F1 {sbest['f1']:.3f}, 재현율 {sbest['recall']:.3f})이고, 정밀도는 그 구간 지연율({pct(sens_rate)})의 {sbest['precision'] / sens_rate:.1f}배다." if len(sens) else ""}
 
 **로지스틱 회귀 가중치** (조정 후, 크기 상위 10. 계수가 양수면 지연 가능성이 커진다)
 
-{md_table(coef.head(10)[['column', 'coef', 'odds_ratio', 'note']])}
+{md_table(coef.head(10)[['column', 'coef', 'note']].rename(columns=KO))}
 
 **랜덤포레스트 중요도** (조정 후, 합계 100%)
 
-{md_table(imp[['feature_ko', 'importance_share_pct']])}
+{md_table(imp[['feature_ko', 'importance_share_pct']].rename(columns=KO))}
 
 ![회귀 계수](../outputs/model/lr_coefficients_after.png)
 ![중요도](../outputs/model/rf_importance_after.png)
@@ -345,11 +349,11 @@ def main():
 
 **선형 회귀 가중치 상위 8** (분 단위)
 
-{md_table(pcoef.head(8))}
+{md_table(pcoef.head(8).rename(columns=KO))}
 
 **랜덤포레스트 중요도**
 
-{md_table(pimp[['feature_ko', 'importance_share_pct']])}
+{md_table(pimp[['feature_ko', 'importance_share_pct']].rename(columns=KO))}
 
 ![실제 vs 예측](../outputs/process_model/pred_vs_actual.png)
 
@@ -392,6 +396,7 @@ def main():
 
 {md_table(sf_tab) if len(sf_tab) else "목표를 넘는 시각대가 없다."}
 
+- 증원 후 예상 = 시각대 80% 분위수 × 현재 창구 수 ÷ (현재 + 추가). 인원별 소요시간 자료가 없어 학습한 예측 모델이 아니라 반비례 가정으로 계산한 값이다. 웹 대시보드에서 추가 인원을 바꿔 가며 볼 수 있다.
 - 목표 이내(증원 불필요): {sf_ok or "없음"}
 - 한계: 반비례 가정은 단순화다. 실제 대기는 창구가 부족할수록 더 가파르게 늘 수 있고, 창구 수와 소요시간의 관계를 이 데이터로 검증하지는 못했다. 증원율은 "어느 시각대에 먼저 배치할지"의 우선순위로 읽는 것이 안전하다.
 

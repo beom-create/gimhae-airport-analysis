@@ -174,13 +174,22 @@ function drawDashboard() {
       <p class="h">${pad(x.hour)}시대</p>
       <p>소요시간 80% 분위수 <b>${fmt(x.p80, 1)}분</b> (목표 ${fmt(sf.target_p80, 1)}분, 실측 ${x.n}건)</p>
       <p>필요 증원율 <b>+${fmt(x.increase_pct, 0)}%</b></p>
-      <p class="act">→ 창구 ${n}개 기준 <b>+${Math.ceil(n * x.increase_pct / 100)}명</b> 추가</p>
+      <p class="act">→ 창구 ${n}개 기준 <b>+${Math.ceil(n * x.increase_pct / 100)}명</b> 추가 시 예상 ${fmt(x.p80 * n / (n + Math.ceil(n * x.increase_pct / 100)), 1)}분</p>
     </div>`).join("") : `<p>목표를 넘는 시각대가 없습니다.</p>`;
+    // 증원 후 예상 소요시간: 80% 분위수 × 현재 창구 수 ÷ (현재 + 추가). 반비례 가정이며 학습된 모델이 아님
+    const k = Math.max(0, Math.min(99, Math.round(Number(kIn.value) || 0)));
+    $("#staffSim").innerHTML = `<thead><tr><th>시각대</th><th>현재 80% 분위수</th><th>+${k}명 후 예상</th><th>줄어드는 시간</th><th>목표(${fmt(sf.target_p80, 1)}분)</th></tr></thead><tbody>` +
+      sf.hours.map((x) => {
+        const after = x.p80 * n / (n + k);
+        return `<tr><td>${pad(x.hour)}시</td><td>${fmt(x.p80, 1)}분</td><td><b>${fmt(after, 1)}분</b></td><td>−${fmt(x.p80 - after, 1)}분</td><td>${after <= sf.target_p80 ? "이내" : "초과"}</td></tr>`;
+      }).join("") + `</tbody>`;
   };
+  const kIn = $("#staffAdd");
+  kIn.addEventListener("input", drawStaff);
   nIn.addEventListener("input", drawStaff);
   drawStaff();
   $("#staffOk").textContent = within.length ? `목표 이내(증원 불필요): ${within.map((x) => `${pad(x.hour)}시`).join(", ")}` : "";
-  $("#staffNote").textContent = `가정: 소요시간이 운영 창구 수에 반비례한다고 단순화했습니다(실제 대기는 더 가파르게 변할 수 있음). ` +
+  $("#staffNote").textContent = `가정: 소요시간이 운영 창구 수에 반비례한다고 단순화했습니다(실제 대기는 더 가파르게 변할 수 있음). 인원별 소요시간 자료가 없어 학습한 예측 모델이 아니라 이 가정으로 계산한 값입니다. ` +
     `현재 창구 수는 공개 자료가 없어 직접 입력하는 가정값입니다. 표본 ${sf.min_n}건 미만 시각대와 목표를 ${fmt(sf.tol_pct, 0)}% 미만으로 넘는 시각대는 뺐습니다` +
     (sf.period ? ` (${sf.period[0]} ~ ${sf.period[1]} 실측).` : ".");
 
