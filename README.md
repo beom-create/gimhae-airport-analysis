@@ -5,6 +5,7 @@
 공공 API 6개를 GitHub Actions로 자동 수집해 ① 출발 지연 예측 모델 ② 공항 내 소요시간 예측 모델을 만들고,
 승객용 도착시간 계산기와 공사용 대시보드를 정적 웹으로 제공한다.
 
+- **웹사이트**: https://gimhae-airport-analysis.pages.dev (Cloudflare Pages, `web/` 폴더가 바뀌어 push되면 자동 배포)
 - **최종 보고서**: [docs/final_report.md](docs/final_report.md)
 - **핵심 수치 요약**: [docs/key_numbers.md](docs/key_numbers.md)
 - 결정 기록(기준값·출처): [docs/decisions.md](docs/decisions.md) · 전처리 규칙: [docs/preprocessing_rules.md](docs/preprocessing_rules.md)

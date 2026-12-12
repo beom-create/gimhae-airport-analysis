@@ -149,6 +149,7 @@ def main():
 
 > 자동 생성 {gen} KST · 데이터 {s['period'][0]} ~ {s['period'][1]} ({s['days']}일) · `src/build_report.py`
 > 학번·이름: (직접 기입)
+> 웹사이트: https://gimhae-airport-analysis.pages.dev
 
 ## 1. 가상 직군
 한국공항공사 김해공항 운영기획부 데이터분석 담당자
