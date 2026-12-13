@@ -1071,8 +1071,8 @@
  "rain": [
   {
    "state": "기록결측",
-   "n": 392,
-   "rate": 13.5
+   "n": 306,
+   "rate": 12.1
   },
   {
    "state": "비",
@@ -1081,8 +1081,8 @@
   },
   {
    "state": "없음",
-   "n": 3715,
-   "rate": 12.8
+   "n": 3801,
+   "rate": 13.0
   }
  ],
  "proc_by_hour": [
@@ -1118,66 +1118,66 @@
   },
   {
    "hour": 12,
-   "n": 55,
+   "n": 56,
    "median": 18.1,
-   "p80": 25.2
+   "p80": 24.7
   },
   {
    "hour": 13,
-   "n": 48,
-   "median": 17.0,
-   "p80": 28.6
+   "n": 52,
+   "median": 17.7,
+   "p80": 27.3
   },
   {
    "hour": 14,
-   "n": 49,
-   "median": 13.7,
-   "p80": 25.0
+   "n": 53,
+   "median": 14.6,
+   "p80": 25.8
   },
   {
    "hour": 15,
-   "n": 44,
+   "n": 48,
    "median": 16.8,
-   "p80": 23.0
+   "p80": 24.0
   },
   {
    "hour": 16,
-   "n": 42,
-   "median": 19.0,
-   "p80": 25.5
+   "n": 46,
+   "median": 18.9,
+   "p80": 25.6
   },
   {
    "hour": 17,
-   "n": 43,
-   "median": 11.8,
+   "n": 47,
+   "median": 12.2,
    "p80": 17.7
   },
   {
    "hour": 18,
-   "n": 45,
+   "n": 49,
    "median": 15.1,
-   "p80": 31.1
+   "p80": 30.5
   },
   {
    "hour": 19,
-   "n": 50,
-   "median": 11.4,
-   "p80": 25.9
+   "n": 54,
+   "median": 11.2,
+   "p80": 25.5
   },
   {
    "hour": 20,
-   "n": 46,
-   "median": 11.6,
-   "p80": 27.6
+   "n": 50,
+   "median": 11.8,
+   "p80": 26.7
   },
   {
    "hour": 21,
-   "n": 5,
-   "median": 10.0,
-   "p80": 22.1
+   "n": 6,
+   "median": 12.3,
+   "p80": 51.8
   }
  ],
- "proc_n": 689,
+ "proc_n": 723,
  "pax_top": [
   {
    "hour": 8,
@@ -1207,17 +1207,17 @@
  "rain_excl_outlier": true,
  "staffing": {
   "seg": {
-   "a_mean": 12.4,
+   "a_mean": 12.5,
    "b_mean": 3.7,
    "c_mean": 2.0,
-   "a_share_pct": 68.6,
-   "b_share_pct": 20.4,
+   "a_share_pct": 68.7,
+   "b_share_pct": 20.3,
    "c_share_pct": 11.0,
    "corr_a": 0.98,
    "corr_b": 0.14,
    "c_fixed": true
   },
-  "target_p80": 25.6,
+  "target_p80": 25.7,
   "min_n": 20,
   "default_counters": 10,
   "tol_pct": 5.0,
@@ -1231,7 +1231,7 @@
     "n": 57,
     "median": 18.0,
     "p80": 23.2,
-    "ratio": 0.906,
+    "ratio": 0.905,
     "increase_pct": 0.0,
     "pax": 2589.0
    },
@@ -1240,8 +1240,8 @@
     "n": 55,
     "median": 18.6,
     "p80": 28.1,
-    "ratio": 1.098,
-    "increase_pct": 9.8,
+    "ratio": 1.097,
+    "increase_pct": 9.7,
     "pax": 2641.0
    },
    {
@@ -1249,8 +1249,8 @@
     "n": 50,
     "median": 16.5,
     "p80": 31.9,
-    "ratio": 1.244,
-    "increase_pct": 24.4,
+    "ratio": 1.243,
+    "increase_pct": 24.3,
     "pax": 2079.0
    },
    {
@@ -1258,7 +1258,7 @@
     "n": 50,
     "median": 16.9,
     "p80": 25.9,
-    "ratio": 1.011,
+    "ratio": 1.009,
     "increase_pct": 0.0,
     "pax": 1625.0
    },
@@ -1267,89 +1267,89 @@
     "n": 50,
     "median": 13.6,
     "p80": 20.8,
-    "ratio": 0.81,
+    "ratio": 0.809,
     "increase_pct": 0.0,
     "pax": 1521.0
    },
    {
     "hour": 12,
-    "n": 55,
+    "n": 56,
     "median": 18.1,
-    "p80": 25.2,
-    "ratio": 0.982,
+    "p80": 24.7,
+    "ratio": 0.964,
     "increase_pct": 0.0,
     "pax": 1384.0
    },
    {
     "hour": 13,
-    "n": 48,
-    "median": 17.0,
-    "p80": 28.6,
-    "ratio": 1.116,
-    "increase_pct": 11.6,
+    "n": 52,
+    "median": 17.7,
+    "p80": 27.3,
+    "ratio": 1.063,
+    "increase_pct": 6.3,
     "pax": 1144.0
    },
    {
     "hour": 14,
-    "n": 49,
-    "median": 13.7,
-    "p80": 25.0,
-    "ratio": 0.974,
+    "n": 53,
+    "median": 14.6,
+    "p80": 25.8,
+    "ratio": 1.007,
     "increase_pct": 0.0,
     "pax": 1908.0
    },
    {
     "hour": 15,
-    "n": 44,
+    "n": 48,
     "median": 16.8,
-    "p80": 23.0,
-    "ratio": 0.898,
+    "p80": 24.0,
+    "ratio": 0.935,
     "increase_pct": 0.0,
     "pax": 964.0
    },
    {
     "hour": 16,
-    "n": 42,
-    "median": 19.0,
-    "p80": 25.5,
-    "ratio": 0.994,
+    "n": 46,
+    "median": 18.9,
+    "p80": 25.6,
+    "ratio": 0.998,
     "increase_pct": 0.0,
     "pax": 1449.0
    },
    {
     "hour": 17,
-    "n": 43,
-    "median": 11.8,
+    "n": 47,
+    "median": 12.2,
     "p80": 17.7,
-    "ratio": 0.69,
+    "ratio": 0.691,
     "increase_pct": 0.0,
     "pax": 1258.0
    },
    {
     "hour": 18,
-    "n": 45,
+    "n": 49,
     "median": 15.1,
-    "p80": 31.1,
-    "ratio": 1.215,
-    "increase_pct": 21.5,
+    "p80": 30.5,
+    "ratio": 1.188,
+    "increase_pct": 18.8,
     "pax": 1083.0
    },
    {
     "hour": 19,
-    "n": 50,
-    "median": 11.4,
-    "p80": 25.9,
-    "ratio": 1.012,
+    "n": 54,
+    "median": 11.2,
+    "p80": 25.5,
+    "ratio": 0.994,
     "increase_pct": 0.0,
     "pax": 1080.0
    },
    {
     "hour": 20,
-    "n": 46,
-    "median": 11.6,
-    "p80": 27.6,
-    "ratio": 1.078,
-    "increase_pct": 7.8,
+    "n": 50,
+    "median": 11.8,
+    "p80": 26.7,
+    "ratio": 1.041,
+    "increase_pct": 0.0,
     "pax": 920.0
    }
   ]
@@ -1510,9 +1510,9 @@
     "모델": "로지스틱 회귀",
     "feature 수": 18,
     "threshold": 0.7,
-    "precision": 0.451,
+    "precision": 0.441,
     "recall": 0.341,
-    "f1": 0.388,
+    "f1": 0.385,
     "pr_auc": 0.402
    },
    {
@@ -1520,30 +1520,30 @@
     "모델": "랜덤포레스트",
     "feature 수": 18,
     "threshold": 0.42,
-    "precision": 0.421,
-    "recall": 0.409,
-    "f1": 0.415,
-    "pr_auc": 0.421
+    "precision": 0.424,
+    "recall": 0.415,
+    "f1": 0.42,
+    "pr_auc": 0.428
    },
    {
     "단계": "조정 후",
     "모델": "로지스틱 회귀",
     "feature 수": 14,
     "threshold": 0.68,
-    "precision": 0.371,
+    "precision": 0.373,
     "recall": 0.335,
-    "f1": 0.352,
-    "pr_auc": 0.38
+    "f1": 0.353,
+    "pr_auc": 0.378
    },
    {
     "단계": "조정 후",
     "모델": "랜덤포레스트",
     "feature 수": 13,
     "threshold": 0.42,
-    "precision": 0.417,
-    "recall": 0.415,
-    "f1": 0.416,
-    "pr_auc": 0.419
+    "precision": 0.428,
+    "recall": 0.42,
+    "f1": 0.424,
+    "pr_auc": 0.423
    }
   ],
   "importance_after": [
@@ -1771,7 +1771,7 @@
    }
   ],
   "run_info": {
-   "run_at_kst": "2026-12-13T15:43:45+09:00",
+   "run_at_kst": "2026-12-14T00:33:57+09:00",
    "rows": 5279,
    "period": "2026-11-09 ~ 2026-12-12 (34일)",
    "train": "3855편 (2026-11-09 ~ 2026-12-04), 지연 488편",
