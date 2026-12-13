@@ -294,3 +294,9 @@ h3.sub { font-family: var(--serif); font-weight: 500; font-size: 1.05rem; margin
 #staffSim tr.over td:first-child { font-weight: 700; color: var(--ink); box-shadow: inset 3px 0 0 var(--gold); }
 #staffSim tr.miss .goal { font-weight: 700; color: var(--ink); }
 .staff-sum { margin: 14px 0 0; font-size: 0.88rem; color: var(--ink); font-weight: 600; }
+
+#intlPri td, #intlPri th { text-align: right; }
+#intlPri td:nth-child(-n+2), #intlPri th:nth-child(-n+2) { text-align: left; }
+#intlPri tr.over td:first-child { font-weight: 700; color: var(--ink); box-shadow: inset 3px 0 0 var(--gold); }
+#intlPri .barcell { width: 26%; min-width: 90px; padding-left: 0; }
+#intlPri .bar { display: block; height: 8px; border-radius: 0 4px 4px 0; background: var(--series-1); }

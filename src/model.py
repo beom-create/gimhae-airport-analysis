@@ -5,7 +5,7 @@
      data/processed/orange/ — Orange3용 .tab (같은 train/test 분할)
 
 원칙
-- 타겟: delayed (출발 지연, 구 기준 국내 30분·국제 60분 초과, 활주로 기준 측정과 일치)
+- 타겟: delayed (출발 지연, 이륙 기준 30분 초과, 국내·국제 공통)
 - feature: 운항 전에 알 수 있는 값만. 실제·변경 시각, 운항 상태, 지연 분(delay_min)은 누수라 제외
 - 분할: 날짜 순서로 앞 75% 학습, 뒤 25% 테스트 (미래 데이터로 과거를 맞히는 누수 방지)
 - 불균형: class_weight="balanced". 평가는 지연(1) 클래스 기준 Precision / Recall / F1
@@ -361,7 +361,7 @@ def main():
     fig, ax = plt.subplots(figsize=(7, 3.2))
     ax.bar(tb["value"], tb["delay_rate"] * 100, color="#1f4e79")
     ax.axhline(base * 100, color="#c0392b", ls="--", lw=1, label=f"전체 {base:.1%}")
-    ax.set_ylabel("지연율(%)"); ax.set_title("시간대별 출발 지연율 (구 기준)", fontsize=11); ax.legend(fontsize=8)
+    ax.set_ylabel("지연율(%)"); ax.set_title("시간대별 출발 지연율 (30분 초과)", fontsize=11); ax.legend(fontsize=8)
     ax.tick_params(labelsize=8)
     fig.tight_layout(); fig.savefig(OUT / "delay_rate_by_time_band.png", dpi=150); plt.close(fig)
 
@@ -401,8 +401,8 @@ def write_report(info, res, rates, base, imp_b, imp_a, coef_a, logs):
 운항 **전에** 알 수 있는 정보(예정 시각·요일·항공사·목적지·혼잡 예상·직전 날씨)만으로 출발편의 **지연 여부**를 예측하고,
 어떤 요인이 지연 가능성을 높이는지 가중치로 설명해 혼잡 시간대 인력 배치와 승객 안내에 활용한다.
 
-- 타겟: 출발 지연 = 실제 출발 − 예정 출발 > 국내 {info['threshold']['국내']}분 / 국제 {info['threshold']['국제']}분 (국토부 구 기준)
-  - API 실제 시각이 이륙(활주로) 기준으로 추정되어, 같은 활주로 기준인 구 기준을 사용 (docs/decisions.md)
+- 타겟: 출발 지연 = 실제 출발 − 예정 출발 > 국내 {info['threshold']['국내']}분 / 국제 {info['threshold']['국제']}분 (이륙 기준)
+  - API 실제 시각이 이륙(활주로) 기준으로 추정되어 게이트 기준 15분(현행)은 쓸 수 없다. 국토부 구 기준은 국내 30분·국제 60분이나 국제선도 30분으로 통일했다 (docs/decisions.md)
 - 전체 지연율 {base:.1%} → 클래스 불균형 처리: ① `class_weight=balanced`(지연편에 더 큰 가중치) ② 판정 기준값(threshold)을 학습 데이터 교차검증으로 F1 최대가 되게 조정. 평가는 지연 클래스의 Precision / Recall / F1
 - 표의 `threshold`=적용한 기준값, `f1_at_0.5`=기준값 0.5 고정 시 F1(비교용), `cv_f1_train`=학습 데이터 교차검증 F1(안정성 확인용)
 - 분할: 날짜 순서 — 학습 {info['train']} / 테스트 {info['test']}

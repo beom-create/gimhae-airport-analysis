@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="css/style.css?v=16">
+  <link rel="stylesheet" href="css/style.css?v=18">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 </head>
 <body>
@@ -82,11 +82,15 @@
         <div class="table-wrap"><table id="staffSim"></table></div>
         <p class="staff-sum" id="staffSum"></p>
         <p class="cap" id="staffNote"></p>
+        <h3 class="sub">국제선 출국장 우선순위 <span class="tag">예상 탑승객 기준 · 순위만</span></h3>
+        <p class="cap" id="intlRule"></p>
+        <div class="table-wrap"><table id="intlPri"></table></div>
+        <p class="cap" id="intlNote"></p>
       </div>
 
       <div class="grid2">
         <div class="card">
-          <h2>요일 × 시각 출발 지연율 <span class="tag">구 기준, %</span></h2>
+          <h2>요일 × 시각 출발 지연율 <span class="tag">30분 초과, %</span></h2>
           <div class="heat" id="heatDelay"></div>
           <p class="cap" id="heatDelayCap"></p>
         </div>
@@ -164,6 +168,6 @@
   </footer>
 
   <div class="tip" id="tip" role="tooltip" hidden></div>
-  <script src="js/app.js?v=16"></script>
+  <script src="js/app.js?v=18"></script>
 </body>
 </html>

@@ -1,21 +1,21 @@
 {
- "run_at_kst": "2026-12-13T01:09:04+09:00",
- "rows": 5114,
- "period": "2026-11-09 ~ 2026-12-11 (33일)",
- "train": "3703편 (2026-11-09 ~ 2026-12-02), 지연 215편",
- "test": "1259편 (2026-12-04 ~ 2026-12-11), 지연 79편",
- "delay_rate": 0.0733,
+ "run_at_kst": "2026-12-13T15:43:45+09:00",
+ "rows": 5279,
+ "period": "2026-11-09 ~ 2026-12-12 (34일)",
+ "train": "3855편 (2026-11-09 ~ 2026-12-04), 지연 488편",
+ "test": "1272편 (2026-12-05 ~ 2026-12-12), 지연 176편",
+ "delay_rate": 0.1445,
  "threshold": {
   "국내": 30,
-  "국제": 60
+  "국제": 30
  },
  "outlier_days_train_excluded": [
   "2026-12-03"
  ],
  "train_excluded_rows": 152,
- "train_excluded_delayed": 81,
+ "train_excluded_delayed": 99,
  "outlier_days_test": [],
- "outlier_cut_rate": 0.2133,
+ "outlier_cut_rate": 0.287,
  "features_after": {
   "lr": {
    "num": [

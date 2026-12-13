@@ -153,7 +153,7 @@ function drawDashboard() {
   const kpi = [
     ["수집 기간", `${s.days}일`, `${s.period[0]} ~ ${s.period[1]}`],
     ["출발 실제 운항편", fmt(s.departures), `결항 제외 · 출+도착 전체 ${fmt(s.flights_total)}편`],
-    ["출발 지연율", `${fmt(s.delay_rate, 1)}%`, `국내 ${fmt(s.delay_rate_line["국내"], 1)}% · 국제 ${fmt(s.delay_rate_line["국제"], 1)}% (구 기준)` + ((s.outlier_days || []).length ? ` · 이상일 제외 ${fmt(s.delay_rate_excl_outlier, 1)}%` : "")],
+    ["출발 지연율", `${fmt(s.delay_rate, 1)}%`, `국내 ${fmt(s.delay_rate_line["국내"], 1)}% · 국제 ${fmt(s.delay_rate_line["국제"], 1)}% (이륙 기준 30분 초과)` + ((s.outlier_days || []).length ? ` · 이상일 제외 ${fmt(s.delay_rate_excl_outlier, 1)}%` : "")],
     ["15분 초과 출발", `${fmt(s.gate15_ref_rate, 1)}%`, "참고용 · 이륙 기준이라 게이트 기준보다 높게 잡힘"],
     ["결항률", `${fmt(s.cancel_rate, 2)}%`, `출+도착 ${fmt(s.cancelled)}편 · 부정기 포함 가능`],
   ];
@@ -214,6 +214,16 @@ function drawDashboard() {
   });
   $("#staffFill").addEventListener("click", () => fillStaff("need"));
   $("#staffZero").addEventListener("click", () => fillStaff("zero"));
+  const ip = d.intl_priority;
+  const ipMax = Math.max(...ip.hours.map((x) => x.intl));
+  $("#intlRule").textContent = `국제선은 소요시간 실측이 없어 인력 수를 계산할 수 없습니다. 대신 시각대별 국제선 출발 예상 탑승객으로 어느 시각대부터 인력을 둘지 순위를 냈습니다. ` +
+    `하루 출발 예상 탑승객은 국제선 ${fmt(ip.intl_day)}명, 국내선 ${fmt(ip.dom_day)}명으로 국제선이 ${fmt(ip.ratio, 1)}배입니다.`;
+  $("#intlPri").innerHTML = `<thead><tr><th>순위</th><th>시각대</th><th>국제선 예상 탑승객</th><th></th><th>하루 중 비중</th><th>시각대 평균 대비</th><th>국내선 (비교)</th></tr></thead><tbody>` +
+    ip.hours.map((x) => `<tr class="${x.rank <= 3 ? "over" : ""}"><td>${x.rank}</td><td>${pad(x.hour)}시</td><td>${fmt(x.intl)}명</td>
+      <td class="barcell"><span class="bar" style="width:${Math.round(x.intl / ipMax * 100)}%"></span></td>
+      <td>${fmt(x.share_pct, 1)}%</td><td>${fmt(x.vs_avg, 2)}배</td><td>${fmt(x.dom)}명</td></tr>`).join("") + `</tbody>`;
+  $("#intlNote").textContent = `기준: 한국공항공사 시간대별 예상 탑승객 수, ${ip.period[0]} ~ ${ip.period[1]} (${fmt(ip.days)}일) 평균. 사전 예상치이며 실측이 아닙니다. ` +
+    `탑승객이 많다고 반드시 줄이 긴 것은 아니어서(국내선에서는 탑승객 수와 소요시간의 상관이 거의 없었음), 이 순위는 배치 순서의 참고로만 쓰는 것이 안전합니다.`;
   $("#staffSeg").textContent = `창구의 뜻: 소요시간은 1구간(체크인→신분확인) ${fmt(sf.seg.a_mean, 1)}분 + 2구간(신분확인→보안검색) ${fmt(sf.seg.b_mean, 1)}분 + 3구간(보안검색→탑승) ${fmt(sf.seg.c_mean, 1)}분입니다. ` +
     `시각대 차이는 거의 전부 1구간에서 생겨서(상관 ${fmt(sf.seg.corr_a, 2)}, 2구간 ${fmt(sf.seg.corr_b, 2)}) 여기서 창구는 체크인 카운터·신분확인대를 뜻합니다. ` +
     `체크인 카운터는 항공사 운영이라 공사가 직접 조정할 수 있는 것은 신분확인대입니다. 1구간이 어느 쪽 대기인지는 API로 나눌 수 없습니다(확인 필요).`;
@@ -281,7 +291,7 @@ function drawDashboard() {
   // 기준선
   $("#tBase").innerHTML = `<tr><th>김해 2024</th><th>지연율</th><th>장시간 지연</th><th>결항률</th></tr>` +
     d.baseline.rows.map((x) => `<tr><td>${x.line}</td><td>${fmt(x.rate, 1)}%</td><td>${fmt(x.long, 1)}%</td><td>${fmt(x.cancel, 2)}%</td></tr>`).join("") +
-    `<tr><td>우리 데이터</td><td colspan="3">출발 지연 ${fmt(s.delay_rate, 1)}%(구 기준), 15분 초과 출발 ${fmt(s.gate15_ref_rate, 1)}%</td></tr>`;
+    `<tr><td>우리 데이터</td><td colspan="3">출발 지연 ${fmt(s.delay_rate, 1)}%(이륙 기준 30분 초과), 15분 초과 출발 ${fmt(s.gate15_ref_rate, 1)}%</td></tr>`;
   $("#baseCap").innerHTML = `${esc(d.baseline.source)}. <span class="warn">측정 시점(게이트 vs 이륙)·기간·대상이 달라 직접 비교하지 말고 규모를 가늠하는 기준선으로만 사용.</span>`;
 
   // 월별 여객 (같은 단위 '명' → 한 축, 2개 계열 → 범례)

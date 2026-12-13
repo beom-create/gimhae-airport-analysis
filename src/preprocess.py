@@ -122,7 +122,7 @@ def main():
           f"({dep.loc[not_final, 'rmkKor'].replace('', '빈값').value_counts().to_dict()})")
     dep = dep[~not_final].copy()
 
-    # 타겟: 출발 지연 여부 (구 기준, 활주로 기준 측정과 일치)
+    # 타겟: 출발 지연 여부 (이륙 기준 30분 초과, 국내·국제 공통)
     dep["delay_min"] = (dep["est"] - dep["sched"]).dt.total_seconds() / 60
     dep["delay_threshold"] = dep["line"].map(C.DELAY_THRESHOLD_MIN)
     dep["delayed"] = (dep["delay_min"] > dep["delay_threshold"]).astype(int)
@@ -152,7 +152,7 @@ def main():
 
     print(f"출발 실제 운항편 {n_all}편 → 결항 {int(cancelled.sum())}편 제외 → 모델 대상 {len(out)}편 "
           f"({out['date'].min()} ~ {out['date'].max()}, {out['date'].nunique()}일)")
-    print(f"지연(구 기준) {out['delayed'].sum()}편 = {out['delayed'].mean():.1%} | 참고 15분 초과 {out['delayed_gate15_ref'].mean():.1%}")
+    print(f"지연(30분 초과) {out['delayed'].sum()}편 = {out['delayed'].mean():.1%} | 참고 15분 초과 {out['delayed_gate15_ref'].mean():.1%}")
     print("결측:", {c: int(v) for c, v in out.isna().sum().items() if v})
     print(f"저장: {OUT.relative_to(DATA.parent)}")
 

@@ -36,7 +36,7 @@ CALC = {
     "sources": [
         "소요시간: 한국공항공사 공항 소요시간 정보 GW (김해 국내선, 1~3구간 합 = 체크인→신분확인→보안검색→탑승, 운영중 값만)",
         "예상 탑승객 수: 한국공항공사 전국공항 시간대별 탑승승객 수 조회 GW (공사 사전 예상치, 실측 아님)",
-        "지연: 한국공항공사 실시간 항공기 운항정보 조회 GW (이륙 기준 추정, 국토부 구 기준 국내 30분·국제 60분 초과)",
+        "지연: 한국공항공사 실시간 항공기 운항정보 조회 GW (이륙 기준 추정, 국내·국제 모두 30분 초과를 지연으로 봄)",
     ],
 }
 
@@ -139,6 +139,23 @@ def staffing(pt, ph, pax_h):
             "period": [str(pt.date.min()), str(pt.date.max())] if len(pt) else None, "hours": rows}
 
 
+def intl_priority(pax):
+    """국제선 출국장 우선순위: 시각대별 국제선 출발 예상 탑승객(수집된 전체 기간 평균).
+    실측 소요시간이 없어 순위만 말할 수 있다. 몇 분·몇 명은 말할 수 없다."""
+    q = pax[pax.AOD == "D"].copy()
+    q["hour"] = q.HH.astype(int)
+    days = q.SDT.nunique()
+    by = q.groupby(["TOF", "hour"]).PCT.sum().unstack(0).fillna(0) / days
+    tot = float(by["I"].sum())
+    avg = tot / int((by["I"] > 0).sum())
+    rows = [{"hour": int(h), "intl": r(v.I, 0), "dom": r(v.D, 0), "share_pct": r(v.I / tot * 100),
+             "vs_avg": r(v.I / avg, 2)} for h, v in by.sort_values("I", ascending=False).iterrows() if v.I > 0]
+    for i, x in enumerate(rows):
+        x["rank"] = i + 1
+    return {"days": int(days), "period": [f"{x[:4]}-{x[4:6]}-{x[6:]}" for x in (q.SDT.min(), q.SDT.max())], "intl_day": r(tot, 0), "dom_day": r(by["D"].sum(), 0),
+            "ratio": r(tot / float(by["D"].sum()), 1), "hour_avg": r(avg, 0), "hours": rows}
+
+
 def dashboard(dep, pax, pt):
     d = dep.assign(hour=dep.sched_hour)
     p = pax[pax.AOD == "D"].groupby(["SDT", "HH"]).PCT.sum().reset_index()
@@ -178,6 +195,7 @@ def dashboard(dep, pax, pt):
         "pax_top": staff,
         "rain_excl_outlier": bool(od),
         "staffing": staffing(pt, ph, pax_h),
+        "intl_priority": intl_priority(pax),
         "model": {
             "metrics": metrics[["단계", "모델", "feature 수", "threshold", "precision", "recall", "f1", "pr_auc"]].to_dict("records"),
             "importance_after": imp.head(10).to_dict("records"),
