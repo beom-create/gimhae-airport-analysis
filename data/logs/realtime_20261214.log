@@ -52,3 +52,11 @@
 2026-12-14T06:11:13+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 06:10 {'CGDR_A_LVL': 3.0, 'CGDR_B_LVL': 2.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 2.0}
 2026-12-14T06:26:11+09:00 [realtime] process_time: 5건, 신규 5, 갱신 0 | PUS 06:25 {'OPR_STS_CD': '0', 'STY_TCT_AVG_A': 687.0, 'STY_TCT_AVG_B': 226.0, 'STY_TCT_AVG_C': 120.0, 'STY_TCT_AVG_D': 0.0, 'STY_TCT_AVG_ALL': 1033.0}
 2026-12-14T06:26:11+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 06:25 {'CGDR_A_LVL': 2.0, 'CGDR_B_LVL': 2.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 2.0}
+2026-12-14T06:41:11+09:00 [realtime] process_time: 5건, 신규 5, 갱신 0 | PUS 06:40 {'OPR_STS_CD': '0', 'STY_TCT_AVG_A': 811.0, 'STY_TCT_AVG_B': 140.0, 'STY_TCT_AVG_C': 120.0, 'STY_TCT_AVG_D': 1267.0, 'STY_TCT_AVG_ALL': 1071.0}
+2026-12-14T06:41:12+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 06:40 {'CGDR_A_LVL': 4.0, 'CGDR_B_LVL': 1.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 2.0}
+2026-12-14T06:56:11+09:00 [realtime] process_time: 5건, 신규 5, 갱신 0 | PUS 06:55 {'OPR_STS_CD': '0', 'STY_TCT_AVG_A': 324.0, 'STY_TCT_AVG_B': 153.0, 'STY_TCT_AVG_C': 120.0, 'STY_TCT_AVG_D': 1295.0, 'STY_TCT_AVG_ALL': 597.0}
+2026-12-14T06:56:12+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 06:55 {'CGDR_A_LVL': 4.0, 'CGDR_B_LVL': 1.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 2.0}
+2026-12-14T07:11:11+09:00 [realtime] process_time: 5건, 신규 5, 갱신 0 | PUS 07:10 {'OPR_STS_CD': '1', 'STY_TCT_AVG_A': 863.0, 'STY_TCT_AVG_B': 175.0, 'STY_TCT_AVG_C': 120.0, 'STY_TCT_AVG_D': 1282.0, 'STY_TCT_AVG_ALL': 1158.0}
+2026-12-14T07:11:12+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 07:10 {'CGDR_A_LVL': 4.0, 'CGDR_B_LVL': 1.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 2.0}
+2026-12-14T07:26:11+09:00 [realtime] process_time: 5건, 신규 5, 갱신 0 | PUS 07:25 {'OPR_STS_CD': '1', 'STY_TCT_AVG_A': 456.0, 'STY_TCT_AVG_B': 93.0, 'STY_TCT_AVG_C': 120.0, 'STY_TCT_AVG_D': 1226.0, 'STY_TCT_AVG_ALL': 669.0}
+2026-12-14T07:26:12+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 07:25 {'CGDR_A_LVL': 4.0, 'CGDR_B_LVL': 1.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 2.0}
