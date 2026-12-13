@@ -129,7 +129,13 @@ def staffing(pt, ph, pax_h):
         ratio = float(v.p80) / target
         rows.append({"hour": int(h), "n": int(v.n), "median": r(v["median"]), "p80": r(v.p80), "ratio": r(ratio, 3),
                      "increase_pct": r((ratio - 1) * 100) if ratio - 1 >= STAFF_TOL else 0.0, "pax": r(pax_h[h], 0) if h in pax_h.index else None})
-    return {"target_p80": r(target), "min_n": STAFF_MIN_N, "default_counters": STAFF_DEFAULT_COUNTERS, "tol_pct": STAFF_TOL * 100,
+    # 구간별 분해: 1 체크인→신분확인, 2 신분확인→보안검색, 3 보안검색→탑승 (API 설명 기준)
+    a, b, c = pt.STY_TCT_AVG_A / 60, pt.STY_TCT_AVG_B / 60, pt.STY_TCT_AVG_C / 60
+    tot = float((a + b + c).sum())
+    seg = {"a_mean": r(a.mean()), "b_mean": r(b.mean()), "c_mean": r(c.mean()),
+           "a_share_pct": r(a.sum() / tot * 100), "b_share_pct": r(b.sum() / tot * 100), "c_share_pct": r(c.sum() / tot * 100),
+           "corr_a": r(a.corr(pt["min"]), 2), "corr_b": r(b.corr(pt["min"]), 2), "c_fixed": bool(c.nunique() == 1)}
+    return {"seg": seg, "target_p80": r(target), "min_n": STAFF_MIN_N, "default_counters": STAFF_DEFAULT_COUNTERS, "tol_pct": STAFF_TOL * 100,
             "period": [str(pt.date.min()), str(pt.date.max())] if len(pt) else None, "hours": rows}
 
 

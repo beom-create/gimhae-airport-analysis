@@ -1200,6 +1200,17 @@
  ],
  "rain_excl_outlier": true,
  "staffing": {
+  "seg": {
+   "a_mean": 12.4,
+   "b_mean": 3.7,
+   "c_mean": 2.0,
+   "a_share_pct": 68.6,
+   "b_share_pct": 20.4,
+   "c_share_pct": 11.0,
+   "corr_a": 0.98,
+   "corr_b": 0.14,
+   "c_fixed": true
+  },
   "target_p80": 25.7,
   "min_n": 20,
   "default_counters": 10,

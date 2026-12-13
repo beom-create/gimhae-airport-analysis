@@ -214,6 +214,9 @@ function drawDashboard() {
   });
   $("#staffFill").addEventListener("click", () => fillStaff("need"));
   $("#staffZero").addEventListener("click", () => fillStaff("zero"));
+  $("#staffSeg").textContent = `창구의 뜻: 소요시간은 1구간(체크인→신분확인) ${fmt(sf.seg.a_mean, 1)}분 + 2구간(신분확인→보안검색) ${fmt(sf.seg.b_mean, 1)}분 + 3구간(보안검색→탑승) ${fmt(sf.seg.c_mean, 1)}분입니다. ` +
+    `시각대 차이는 거의 전부 1구간에서 생겨서(상관 ${fmt(sf.seg.corr_a, 2)}, 2구간 ${fmt(sf.seg.corr_b, 2)}) 여기서 창구는 체크인 카운터·신분확인대를 뜻합니다. ` +
+    `체크인 카운터는 항공사 운영이라 공사가 직접 조정할 수 있는 것은 신분확인대입니다. 1구간이 어느 쪽 대기인지는 API로 나눌 수 없습니다(확인 필요).`;
   $("#staffNote").textContent = `가정: 소요시간이 운영 창구 수에 반비례한다고 단순화했습니다(실제 대기는 더 가파르게 변할 수 있음). 인원별 소요시간 자료가 없어 학습한 예측 모델이 아니라 이 가정으로 계산한 값입니다. ` +
     `현재 창구 수와 창구당 인원은 공개 자료가 없어 직접 입력하는 가정값입니다. 합계의 '개·시간'은 창구 1개를 1시간 더 여는 단위입니다. 표본 ${sf.min_n}건 미만 시각대와 목표를 ${fmt(sf.tol_pct, 0)}% 미만으로 넘는 시각대는 뺐습니다` +
     (sf.period ? ` (${sf.period[0]} ~ ${sf.period[1]} 실측).` : ".");
