@@ -1,0 +1,15 @@
+2026-12-15T04:45:31+09:00 [flights] depart 20261212: 265건 (호출 3)
+2026-12-15T04:45:45+09:00 [flights] 실패 arrival 20261212 Remote end closed connection without response
+2026-12-15T04:45:57+09:00 [flights] 실패 depart 20261213 Remote end closed connection without response
+2026-12-15T04:46:08+09:00 [flights] 실패 arrival 20261213 Remote end closed connection without response
+2026-12-15T04:46:12+09:00 [flights] depart 20261214: 262건 (호출 3)
+2026-12-15T04:46:26+09:00 [flights] 실패 arrival 20261214 Remote end closed connection without response
+2026-12-15T04:46:38+09:00 [flights] 실패 depart 20261215 Remote end closed connection without response
+2026-12-15T04:46:43+09:00 [flights] arrival 20261215: 244건 (호출 3)
+2026-12-15T04:46:43+09:00 [flights] 저장 flights.csv: 신규 247, 갱신 254, 호출 9, 실패 5
+2026-12-15T04:46:46+09:00 [pax] 20261208~20261214: 439건 (호출 5)
+2026-12-15T04:46:56+09:00 [passengers] 실패: RemoteDisconnected: Remote end closed connection without response
+2026-12-15T04:46:59+09:00 [weather] 253 김해시 20261208~20261214: 168건 (호출 1)
+2026-12-15T04:47:09+09:00 [weather] 실패: RemoteDisconnected: Remote end closed connection without response
+2026-12-15T04:47:27+09:00 [schedule] 실패: RemoteDisconnected: Remote end closed connection without response
+2026-12-15T04:47:27+09:00 [all] 완료, 실패: flights, passengers, weather, schedule
