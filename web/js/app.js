@@ -4,7 +4,8 @@ const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v
 const pad = (n) => String(n).padStart(2, "0");
 const fmt = (n, d = 0) => (n == null ? "–" : Number(n).toLocaleString("ko-KR", { maximumFractionDigits: d, minimumFractionDigits: d }));
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const CHECK = '<span class="check">확인 필요</span>';
+const tag = (t) => `<span class="check">${t}</span>`;
+const T_AIRLINE = tag("항공사 안내"), T_KAC = tag("공사 권고"), T_SET = tag("임의 설정");
 let D = {};
 
 // ── 탭 ─────────────────────────────────────────────
@@ -41,11 +42,11 @@ function initCalc() {
   const c = D.calc.constants;
   $("#calcMethod").innerHTML = `
     <ul>
-      <li><b>국내선</b>: 출발 시각 − 탑승구 마감 ${c.domestic.boarding_close_min}분${CHECK} − 공항 내 소요시간(같은 시각대 실측 ${c.domestic.percentile}% 분위수) − 여유 ${c.domestic.buffer_min}분${CHECK}.
+      <li><b>국내선</b>: 출발 시각 − 탑승구 마감 ${c.domestic.boarding_close_min}분${T_AIRLINE} − 공항 내 소요시간(같은 시각대 실측 ${c.domestic.percentile}% 분위수) − 여유 ${c.domestic.buffer_min}분${T_SET}.
         소요시간 = 체크인→신분확인→보안검색→탑승(1~3구간) 합. ${esc(c.domestic.fallback_note)}.</li>
-      <li><b>국제선</b> (소요시간 실측 없음): 출발 시각 − 기본 ${c.international.base_min}분${CHECK} − 혼잡 가산(${Object.entries(c.international.add_min_by_level).map(([k, v]) => `${k} +${v}분`).join(", ")})${CHECK}.
+      <li><b>국제선</b> (소요시간 실측 없음): 출발 시각 − 기본 ${c.international.base_min}분${T_KAC} − 혼잡 가산(${Object.entries(c.international.add_min_by_level).map(([k, v]) => `${k} +${v}분`).join(", ")})${T_SET}.
         혼잡 등급: ${esc(c.international.level_rule)} (경계 ${fmt(D.calc.intl_level_cut[0])}명 / ${fmt(D.calc.intl_level_cut[1])}명).</li>
-      <li>"확인 필요" 값은 공식 안내 확인 전 임시값입니다. 항공사 안내가 우선합니다.</li>
+      <li>"임의 설정" 값은 공식 기준이 없어 직접 정한 값입니다. 탑승 마감은 항공사마다 다를 수 있으니 이용하는 항공사 안내가 우선합니다.</li>
     </ul>
     <p class="cap">출처: ${c.sources.map(esc).join(" · ")}</p>`;
   calc();
@@ -65,9 +66,9 @@ function computeArrival(dateV, timeV, line) {
     const use = byH && byH.n >= 3 ? byH : D.calc.proc_overall;
     const proc = Math.ceil(use.pq);
     total = c.domestic.boarding_close_min + proc + c.domestic.buffer_min;
-    steps.push(`탑승구 마감: 출발 <b>${c.domestic.boarding_close_min}분</b> 전 ${CHECK}`);
+    steps.push(`탑승구 마감: 출발 <b>${c.domestic.boarding_close_min}분</b> 전 ${T_AIRLINE}`);
     steps.push(`공항 내 소요시간(체크인→보안검색→탑승): <b>${proc}분</b> <span class="cap">(${byH && byH.n >= 3 ? `${pad(h)}시대 실측 ${use.n}건` : `${pad(h)}시대 표본 부족 → 전체 ${use.n}건`}의 ${c.domestic.percentile}% 분위수, 중앙값 ${fmt(use.median)}분)</span>`);
-    steps.push(`여유 시간: <b>${c.domestic.buffer_min}분</b> ${CHECK}`);
+    steps.push(`여유 시간: <b>${c.domestic.buffer_min}분</b> ${T_SET}`);
     info.proc = proc;
     info.procScope = byH && byH.n >= 3 ? `${pad(h)}시대 실측 ${use.n}건` : `${pad(h)}시대 표본 부족으로 전체 ${use.n}건`;
     const p = D.calc.proc_period;
@@ -77,7 +78,7 @@ function computeArrival(dateV, timeV, line) {
     const add = c.international.add_min_by_level[ip.level];
     total = c.international.base_min + add;
     info.add = add; info.level = ip.level;
-    steps.push(`국제선 기본 권장: 출발 <b>${c.international.base_min}분</b> 전 ${CHECK}`);
+    steps.push(`국제선 기본 권장: 출발 <b>${c.international.base_min}분</b> 전 ${T_KAC}`);
     steps.push(`혼잡 가산: <b>+${add}분</b> — ${"월화수목금토일"[dow]}요일 ${pad(h)}시 국제선 출발 예상 탑승객 평균 ${fmt(ip.pax)}명 → <b>${ip.level}</b>`);
     basis = `국제선은 소요시간 실측이 없어 한국공항공사 예상 탑승객 수(1년 평균, 사전 예상치)로 추정했습니다.`;
   }
@@ -236,7 +237,7 @@ function drawDashboard() {
     `탑승객이 많다고 반드시 줄이 긴 것은 아니어서(국내선에서는 탑승객 수와 소요시간의 상관이 거의 없었음), 이 순위는 배치 순서의 참고로만 쓰는 것이 안전합니다.`;
   $("#staffSeg").textContent = `창구의 뜻: 소요시간은 1구간(체크인→신분확인) ${fmt(sf.seg.a_mean, 1)}분 + 2구간(신분확인→보안검색) ${fmt(sf.seg.b_mean, 1)}분 + 3구간(보안검색→탑승) ${fmt(sf.seg.c_mean, 1)}분입니다. ` +
     `시각대 차이는 거의 전부 1구간에서 생겨서(상관 ${fmt(sf.seg.corr_a, 2)}, 2구간 ${fmt(sf.seg.corr_b, 2)}) 여기서 창구는 체크인 카운터·신분확인대를 뜻합니다. ` +
-    `체크인 카운터는 항공사 운영이라 공사가 직접 조정할 수 있는 것은 신분확인대입니다. 1구간이 어느 쪽 대기인지는 API로 나눌 수 없습니다(확인 필요).`;
+    `체크인 카운터는 항공사 운영이라 공사가 직접 조정할 수 있는 것은 신분확인대입니다. 1구간이 어느 쪽 대기인지는 API로 나눌 수 없습니다.`;
   $("#staffNote").textContent = `가정: 소요시간이 운영 창구 수에 반비례한다고 단순화했습니다(실제 대기는 더 가파르게 변할 수 있음). 인원별 소요시간 자료가 없어 학습한 예측 모델이 아니라 이 가정으로 계산한 값입니다. ` +
     `현재 창구 수와 창구당 인원은 공개 자료가 없어 직접 입력하는 가정값입니다. 합계의 '개·시간'은 창구 1개를 1시간 더 여는 단위입니다. 표본 ${sf.min_n}건 미만 시각대와 목표를 ${fmt(sf.tol_pct, 0)}% 미만으로 넘는 시각대는 뺐습니다` +
     (sf.period ? ` (${sf.period[0]} ~ ${sf.period[1]} 실측).` : ".");

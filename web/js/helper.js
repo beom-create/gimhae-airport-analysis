@@ -53,7 +53,7 @@ function initHelper() {
         ? `공항 안에서 걸리는 시간 ${r.proc}분(${r.procScope}의 ${D.calc.constants.domestic.percentile}% 분위수)에 탑승구 마감 ${D.calc.constants.domestic.boarding_close_min}분과 여유 ${D.calc.constants.domestic.buffer_min}분을 더했어요.`
         : `국제선 기본 ${D.calc.constants.international.base_min}분에 혼잡 가산 ${r.add}분(${r.level})을 더했어요.`;
       const a = answer(`<b class="qa-big">${r.prevDay ? "전날 " : ""}${r.time}</b>까지 공항에 도착하세요. 출발 ${r.total}분 전이에요.<br>${why}`,
-        "탑승구 마감·여유·국제선 기본 시간은 공식 안내 확인 전 임시값이에요. 항공사 안내가 우선이에요.");
+        "탑승 마감은 항공사 안내, 국제선 2시간 전은 한국공항공사 권고 기준이고, 여유 시간과 혼잡 가산은 직접 정한 값이에요. 이용하는 항공사 안내가 우선이에요.");
       chips(a, [["계산기에서 자세히 보기", () => {
         $("#cDate").value = date; $("#cTime").value = time;
         document.querySelector(`input[name="cLine"][value="${line}"]`).checked = true;

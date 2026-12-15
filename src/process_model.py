@@ -46,7 +46,7 @@ ORANGE = DATA / "processed" / "orange"
 PROCESSED = DATA / "processed" / "process_time.csv"
 TARGET = "proc_min"
 META = ["date", "time"]
-WITHIN_MIN = 5            # "5분 이내로 맞힘" 기준 (확인 필요: 서비스 허용 오차는 임의로 정함)
+WITHIN_MIN = 5            # "5분 이내로 맞힘" 기준 (임의 기준)
 MIN_ROWS = 40             # 이보다 적으면 모델을 돌리지 않음
 
 BEFORE_NUM = ["hour", "minute_of_day", "dow", "is_weekend", "is_holiday",
@@ -329,7 +329,7 @@ def write_report(info, metrics, corr, groups, imp_b, imp_a, coef_a, logs):
 - 타겟 `proc_min` = 1~3구간 합(분). 평균 {info['target']['mean']}분, 중앙값 {info['target']['median']}분, 80% 분위수 {info['target']['p80']}분, 최대 {info['target']['max']}분.
 - 학습 {info['train']} / 테스트 {info['test']} (날짜 순서 분할).
 - 날짜별 측정 건수: {', '.join(f"{k[5:]} {v}건" for k, v in info['rows_per_day'].items())}. 12/1부터 15분 간격이 끊기지 않아 건수가 늘었다.
-- 3구간 값은 120초로 고정돼 있다(확인 필요). 국제선은 제공되지 않는다.
+- 3구간 값은 120초로 고정돼 있다. 다른 공항도 공항마다 한 값뿐이라 실측이 아닌 공항별 고정값으로 본다. 국제선은 제공되지 않는다.
 
 ## 3. feature 추출
 운항·측정 전에 알 수 있는 값만 사용했다.
@@ -375,8 +375,8 @@ def write_report(info, metrics, corr, groups, imp_b, imp_a, coef_a, logs):
 
 ## 9. 한계
 - 수집 기간이 짧고(운영 중 값은 2026-11-24 18:30부터), 11월은 수집이 드문드문해 날짜별 건수가 고르지 않다.
-- 국내선만 제공된다. 값의 측정 방식(센서·표본)은 명세에 설명이 없다(확인 필요).
-- "{WITHIN_MIN}분 이내" 기준은 임의로 정했다(확인 필요).
+- 국내선만 제공된다. 값의 측정 방식(센서·표본)은 명세에 설명이 없다.
+- "{WITHIN_MIN}분 이내" 기준은 임의로 정했다.
 """
     (OUT / "process_report.md").write_text(text, encoding="utf-8")
 
