@@ -76,8 +76,8 @@ function initHelper() {
       periodNote() + " 출발 80편 이상인 항공사만 비교했어요." + outlierNote());
     chips(el, [...list.map((a) => [a.name, () => airlineOne(a)]),
       ["목록에 없어요", () => {
-        const a = answer("출발편이 80편보다 적은 항공사는 몇 편만 늦어도 지연율이 크게 흔들려서 여기서는 비교하지 않아요. 대시보드 표에 참고용으로 정리해 두었어요.");
-        chips(a, [["항공사별 표 보기", () => { close(); showTab("dash"); $("#airlineCard").scrollIntoView({ behavior: "smooth", block: "start" }); }]]);
+        const a = answer("출발편이 80편보다 적은 항공사는 몇 편만 늦어도 지연율이 크게 흔들려서 여기서는 비교하지 않아요. 항공사별 지연 탭에 참고용으로 정리해 두었어요.");
+        chips(a, [["항공사별 표 보기", () => { close(); showTab("airline"); $("#airlineCard").scrollIntoView({ behavior: "smooth", block: "start" }); }]]);
       }]]);
   }
 

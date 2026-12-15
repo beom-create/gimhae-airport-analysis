@@ -17,6 +17,7 @@ function showTab(id) {
   document.querySelectorAll(".panel").forEach((p) => (p.hidden = p.id !== id));
   try { localStorage.setItem("tab", id); } catch (e) {}
   if (id === "dash" && !D.dashDrawn) { drawDashboard(); D.dashDrawn = true; }
+  if (id === "airline" && !D.airlineDrawn) { drawAirline(); D.airlineDrawn = true; }
 }
 document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => showTab(t.dataset.tab)));
 
@@ -265,35 +266,10 @@ function drawDashboard() {
   });
   $("#procCap").textContent = `김해 국내선 1~3구간 합(체크인→신분확인→보안검색→탑승), 운영 중 실측 ${d.proc_n}건.`;
 
-  // 항공사
-  new Chart($("#chAirline"), {
-    type: "bar",
-    data: { labels: d.airline.map((a) => a.name), datasets: [{ label: "지연율", data: d.airline.map((a) => a.rate), ...bar(css("--series-1")) }] },
-    options: barOpts("%", true, { plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ` ${fmt(c.raw, 1)}% (${d.airline[c.dataIndex].delayed}/${d.airline[c.dataIndex].n}편)` } } } }),
-  });
 
   // 모델
   const m = d.model, best = Math.max(...m.metrics.map((x) => x.f1));
   const ri = m.run_info;
-  // 항공사별 지연 정리 (전체 항공사 표)
-  const at = d.airline_table, am = d.airline_min;
-  const pct = (v) => (v == null ? "–" : `${fmt(v, 1)}%`);
-  const atMax = Math.max(...at.map((x) => x.rate || 0));
-  const groups = { "비교": `${am.rank}편 이상 · 지연율 높은 순`, "참고": `${am.ref}~${am.rank - 1}편 · 표본이 적어 참고용`, "부족": `${am.ref}편 미만 · 지연율 표시 안 함` };
-  $("#tAirline").innerHTML = `<thead><tr><th>항공사</th><th>출발</th><th>지연</th><th>지연율</th><th></th><th>이상일 제외</th><th>국내선</th><th>국제선</th><th>늦을 때 보통</th></tr></thead>` +
-    Object.entries(groups).map(([lv, label]) => {
-      const rows = at.filter((x) => x.level === lv);
-      return rows.length ? `<tbody class="lv-${lv === "비교" ? "main" : "ref"}"><tr class="grp"><th colspan="9" scope="rowgroup">${label}</th></tr>` + rows.map((x) => `<tr>
-        <td>${esc(x.name)}</td><td>${fmt(x.n)}편</td><td>${fmt(x.delayed)}편</td><td><b>${pct(x.rate)}</b></td>
-        <td class="barcell">${x.rate == null ? "" : `<span class="bar" style="width:${Math.round(x.rate / atMax * 100)}%"></span>`}</td>
-        <td>${pct(x.rate_excl_outlier)}</td><td>${pct(x.dom.rate)}</td><td>${pct(x.intl.rate)}</td>
-        <td>${x.late_median_min == null ? "–" : `${fmt(x.late_median_min)}분`}</td></tr>`).join("") + `</tbody>` : "";
-    }).join("");
-  $("#airlineCap").textContent = `${s.period[0]} ~ ${s.period[1]} 출발 실제 운항편(공동운항은 실제 운항사 기준), 전체 평균 ${fmt(s.delay_rate, 1)}%. ` +
-    ((s.outlier_days || []).length ? `'이상일 제외'는 저시정으로 지연이 급증한 ${s.outlier_days.join(", ")}을 뺀 값. ` : "") +
-    `'늦을 때 보통'은 지연된 편만의 지연 시간 중앙값(지연 10편 이상일 때만). '–'는 운항이 없거나 표본 부족. ` +
-    `항공사마다 노선과 시간대가 달라서, 지연율 차이가 모두 항공사 책임이라는 뜻은 아닙니다.`;
-
   $("#modelCap").innerHTML = `타겟: 출발 지연(국내 ${ri.threshold["국내"]}분·국제 ${ri.threshold["국제"]}분 초과). 학습 ${esc(ri.train)} / 테스트 ${esc(ri.test)}. 지연 클래스 기준 평가, 판정 기준값은 학습 데이터 교차검증으로 결정.`;
   $("#tMetrics").innerHTML = `<tr><th>단계</th><th>모델</th><th>feature</th><th>기준값</th><th>Precision</th><th>Recall</th><th>F1</th><th>PR-AUC</th></tr>` +
     m.metrics.map((x) => `<tr class="${x.f1 === best ? "best" : ""}"><td>${x["단계"]}</td><td>${x["모델"]}</td><td>${x["feature 수"]}</td><td>${fmt(x.threshold, 2)}</td><td>${fmt(x.precision, 3)}</td><td>${fmt(x.recall, 3)}</td><td>${fmt(x.f1, 3)}</td><td>${fmt(x.pr_auc, 3)}</td></tr>`).join("");
@@ -336,6 +312,37 @@ function drawDashboard() {
       scales: { y: { beginAtZero: true, ticks: { callback: (v) => `${fmt(v / 10000)}만` }, grid: { color: css("--grid") } }, x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 8 } } } },
   });
   $("#monthlyCap").textContent = `${d.monthly_source}. 2025-01 ~ 2026-10.`;
+}
+
+// ── 항공사별 지연 ────────────────────────────────────
+function drawAirline() {
+  chartDefaults();
+  const s = D.sum, d = D.dash;
+  // 항공사
+  new Chart($("#chAirline"), {
+    type: "bar",
+    data: { labels: d.airline.map((a) => a.name), datasets: [{ label: "지연율", data: d.airline.map((a) => a.rate), ...bar(css("--series-1")) }] },
+    options: barOpts("%", true, { plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ` ${fmt(c.raw, 1)}% (${d.airline[c.dataIndex].delayed}/${d.airline[c.dataIndex].n}편)` } } } }),
+  });
+
+  // 항공사별 지연 정리 (전체 항공사 표)
+  const at = d.airline_table, am = d.airline_min;
+  const pct = (v) => (v == null ? "–" : `${fmt(v, 1)}%`);
+  const atMax = Math.max(...at.map((x) => x.rate || 0));
+  const groups = { "비교": `${am.rank}편 이상 · 지연율 높은 순`, "참고": `${am.ref}~${am.rank - 1}편 · 표본이 적어 참고용`, "부족": `${am.ref}편 미만 · 지연율 표시 안 함` };
+  $("#tAirline").innerHTML = `<thead><tr><th>항공사</th><th>출발</th><th>지연</th><th>지연율</th><th></th><th>이상일 제외</th><th>국내선</th><th>국제선</th><th>늦을 때 보통</th></tr></thead>` +
+    Object.entries(groups).map(([lv, label]) => {
+      const rows = at.filter((x) => x.level === lv);
+      return rows.length ? `<tbody class="lv-${lv === "비교" ? "main" : "ref"}"><tr class="grp"><th colspan="9" scope="rowgroup">${label}</th></tr>` + rows.map((x) => `<tr>
+        <td>${esc(x.name)}</td><td>${fmt(x.n)}편</td><td>${fmt(x.delayed)}편</td><td><b>${pct(x.rate)}</b></td>
+        <td class="barcell">${x.rate == null ? "" : `<span class="bar" style="width:${Math.round(x.rate / atMax * 100)}%"></span>`}</td>
+        <td>${pct(x.rate_excl_outlier)}</td><td>${pct(x.dom.rate)}</td><td>${pct(x.intl.rate)}</td>
+        <td>${x.late_median_min == null ? "–" : `${fmt(x.late_median_min)}분`}</td></tr>`).join("") + `</tbody>` : "";
+    }).join("");
+  $("#airlineCap").textContent = `${s.period[0]} ~ ${s.period[1]} 출발 실제 운항편(공동운항은 실제 운항사 기준), 전체 평균 ${fmt(s.delay_rate, 1)}%. ` +
+    ((s.outlier_days || []).length ? `'이상일 제외'는 저시정으로 지연이 급증한 ${s.outlier_days.join(", ")}을 뺀 값. ` : "") +
+    `'늦을 때 보통'은 지연된 편만의 지연 시간 중앙값(지연 10편 이상일 때만). '–'는 운항이 없거나 표본 부족. ` +
+    `항공사마다 노선과 시간대가 달라서, 지연율 차이가 모두 항공사 책임이라는 뜻은 아닙니다.`;
 }
 
 // ── 서비스 기획 ─────────────────────────────────────

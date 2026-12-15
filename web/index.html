@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="css/style.css?v=21">
+  <link rel="stylesheet" href="css/style.css?v=22">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 </head>
 <body>
@@ -18,8 +18,9 @@
       <h1>김해공항 <em>지연·혼잡</em> 분석</h1>
       <p class="sub" id="dataNote">데이터 불러오는 중…</p>
       <nav class="tabs" role="tablist">
-        <button role="tab" class="tab active" data-tab="calc" aria-selected="true">공항 도착시간 계산기</button>
-        <button role="tab" class="tab" data-tab="dash" aria-selected="false">공사용 대시보드</button>
+        <button role="tab" class="tab active" data-tab="calc" aria-selected="true"><span class="opt">공항 </span>도착시간 계산기</button>
+        <button role="tab" class="tab" data-tab="dash" aria-selected="false"><span class="opt">공사용 </span>대시보드</button>
+        <button role="tab" class="tab" data-tab="airline" aria-selected="false">항공사별 지연</button>
         <button role="tab" class="tab" data-tab="plan" aria-selected="false">서비스 기획</button>
       </nav>
     </div>
@@ -101,22 +102,10 @@
         </div>
       </div>
 
-      <div class="grid2">
-        <div class="card">
-          <h2>시각별 공항 내 소요시간 <span class="tag">국내선, 분</span></h2>
-          <div class="chart"><canvas id="chProc" aria-label="시각별 소요시간"></canvas></div>
-          <p class="cap" id="procCap"></p>
-        </div>
-        <div class="card">
-          <h2>항공사별 출발 지연율 <span class="tag">80편 이상, %</span></h2>
-          <div class="chart tall"><canvas id="chAirline" aria-label="항공사별 지연율"></canvas></div>
-        </div>
-      </div>
-
-      <div class="card" id="airlineCard">
-        <h2>항공사별 지연 정리 <span class="tag">출발편, 30분 초과</span></h2>
-        <div class="table-wrap"><table id="tAirline"></table></div>
-        <p class="cap" id="airlineCap"></p>
+      <div class="card">
+        <h2>시각별 공항 내 소요시간 <span class="tag">국내선, 분</span></h2>
+        <div class="chart"><canvas id="chProc" aria-label="시각별 소요시간"></canvas></div>
+        <p class="cap" id="procCap"></p>
       </div>
 
       <div class="card">
@@ -155,7 +144,21 @@
       </div>
     </section>
 
-    <!-- ── 탭 3: 서비스 기획 ─────────────────────────── -->
+    <!-- ── 탭 3: 항공사별 지연 ───────────────────────── -->
+    <section id="airline" class="panel" role="tabpanel" hidden>
+      <div class="card">
+        <h2>항공사별 출발 지연율 <span class="tag">80편 이상, %</span></h2>
+        <div class="chart tall"><canvas id="chAirline" aria-label="항공사별 지연율"></canvas></div>
+      </div>
+
+      <div class="card" id="airlineCard">
+        <h2>항공사별 지연 정리 <span class="tag">출발편, 30분 초과</span></h2>
+        <div class="table-wrap"><table id="tAirline"></table></div>
+        <p class="cap" id="airlineCap"></p>
+      </div>
+    </section>
+
+    <!-- ── 탭 4: 서비스 기획 ─────────────────────────── -->
     <section id="plan" class="panel" role="tabpanel" hidden>
       <div class="card"><h2>골든서클</h2><div class="golden" id="golden"></div></div>
       <div class="card"><h2>3C 분석</h2><div class="cols3" id="c3"></div></div>
@@ -185,7 +188,7 @@
     <div class="qa-menu" id="qaMenu"></div>
   </section>
 
-  <script src="js/helper.js?v=20"></script>
-  <script src="js/app.js?v=20"></script>
+  <script src="js/helper.js?v=22"></script>
+  <script src="js/app.js?v=22"></script>
 </body>
 </html>
