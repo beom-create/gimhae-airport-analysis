@@ -179,6 +179,9 @@ def main():
     dq = dep.assign(pq=pd.qcut(dep.exp_pax_total_hour, 4, labels=q_lab))
     t_pax, g_pax = rate_table(dq, dq[~dq.date.isin(odays)], "pq", "같은 시각대 예상 탑승객", order=q_lab)
     pax_spread = (g_pax.r2.max() - g_pax.r2.min()) * 100
+    # 가설은 "탑승객이 많으면 지연도 많다" → 구간 간 차이의 크기만이 아니라 방향(상위 25% − 하위 25%)으로 판단
+    pax_top_low = (g_pax.r2["상위 25%"] - g_pax.r2["하위 25%"]) * 100
+    pax_supported = pax_top_low >= PAX_FLAT_PP
     h6 = dep[dep.sched_hour == 6][TARGET].agg(["size", "mean"])
 
     # 시간대 차이가 특정 항공사·노선이 몰린 결과인지 확인 (이상일 제외)
@@ -264,7 +267,8 @@ def main():
 
     pax_sentence = (f"예상 탑승객이 많은 시각대라고 지연이 더 잦지는 않다. 4분위별 지연율 차이가 {pax_spread:.1f}%p로 작다(이상일 제외)."
                     if pax_spread < PAX_FLAT_PP else
-                    f"예상 탑승객 4분위별 지연율 차이가 {pax_spread:.1f}%p다(이상일 제외). 가장 높은 구간은 {g_pax.r2.idxmax()}({pct(g_pax.r2.max())})이다.")
+                    f"예상 탑승객이 많을수록 지연이 잦은 경향은 {'보인다' if pax_supported else '보이지 않는다'}(이상일 제외). "
+                    f"지연율은 탑승객이 가장 많은 구간(상위 25%)이 {pct(g_pax.r2['상위 25%'])}, 가장 적은 구간(하위 25%)이 {pct(g_pax.r2['하위 25%'])}이고, 4분위별 차이는 최대 {pax_spread:.1f}%p다.")
     proc_sentence = (f"모델이 기준선보다 MAE를 {pgain:.1f}분 줄였다. 계산기의 국내선 소요시간을 모델 예측값으로 바꿀 수 있다."
                      if proc_better else
                      f"가장 나은 모델({pbest['단계']} {pbest['모델']})의 MAE는 {pbest.mae:.1f}분으로 기준선({pbase.mae:.1f}분)보다 "
@@ -299,7 +303,7 @@ def main():
 이 가운데 분석 기간({s['period'][0]} ~ {s['period'][1]}, {s['days']}일)의 김해 출발 실제 운항편만 추린 것이 지연 모델의 분석 대상이다. 공동운항편(같은 비행기에 붙은 다른 편명)과 결항편, 아직 끝나지 않은 날짜는 뺐다.
 
 **분석 대상**
-- 출발 실제 운항편 {s['departures']:,}편(결항 제외), 지연 {int(dep[TARGET].sum()):,}편, **지연율 {pct(base)}** (국내 {s['delay_rate_line']['국내']}%, 국제 {s['delay_rate_line']['국제']}%). 국내와 국제는 지연 기준 분이 달라 지연율을 그대로 비교할 수 없다.
+- 출발 실제 운항편 {s['departures']:,}편(결항 제외), 지연 {int(dep[TARGET].sum()):,}편, **지연율 {pct(base)}** (국내 {s['delay_rate_line']['국내']}%, 국제 {s['delay_rate_line']['국제']}%). 지연 기준은 국내·국제 모두 30분 초과로 같다.
 - 출발+도착 전체 {s['flights_total']:,}편, 결항률 {s['cancel_rate']}%.
 - 기준을 바꾸면 지연율이 얼마나 달라지나 (괄호 안은 이상일 제외):
 
@@ -478,7 +482,7 @@ def main():
 
 {chain_text}
 ### 3-7. 결론
-1. 김해공항 출발편의 지연율은 {pct(base)}이고, 기상 이상일을 빼면 {pct(base_n)}이다. {c1_factor}. 저시정이었던 하루(안개 추정)가 전체 지연의 {pct(oshare)}를 만들었다. {'비와는 관계가 보이지 않았고, ' if rain_x and 0.9 <= rain_x <= 1.1 else ''}탑승객 수와는 {"관계가 뚜렷하지 않다" if pax_spread < PAX_FLAT_PP else "관계가 있다"}.
+1. 김해공항 출발편의 지연율은 {pct(base)}이고, 기상 이상일을 빼면 {pct(base_n)}이다. {c1_factor}. 저시정이었던 하루(안개 추정)가 전체 지연의 {pct(oshare)}를 만들었다. {'비와는 관계가 보이지 않았고, ' if rain_x and 0.9 <= rain_x <= 1.1 else ''}탑승객 수와는 {"관계가 있다" if pax_supported else "관계가 뚜렷하지 않다"}.
 2. 지연 예측 모델은 개별 편을 정확히 맞히는 수준이 아니다(최고 F1 {best['f1']:.2f}). "지연"이라고 한 {bfp + btp}편 중 {btp}편이 맞아 무작위보다 {best['precision'] / test_rate:.1f}배 잘 골라내지만, 표본이 작아 이 배수는 크게 흔들린다. {"항공사별 과거 지연율만 쓰는 단순 기준선(F1 " + f"{b_f1:.2f}" + ")과 비슷한 수준이어서, 지금은 모델보다 '지연이 잦은 항공사·편 목록'이 더 간단하고 설명하기 쉽다." if b_f1 >= best['f1'] - 0.03 else "항공사별 과거 지연율만 쓰는 단순 기준선(F1 " + f"{b_f1:.2f}" + ")보다 나아 '주의가 필요한 편 목록'을 뽑는 용도로 쓸 수 있다."}
 3. 기상 이상일은 이 모델로 다루지 못한다. 관측 기간에 그런 날이 하루뿐이어서 학습도 검증도 할 수 없었다(12/3이 테스트 구간에 있던 12/7 실행에서는, 당시 국제선 기준 60분으로, 최고 F1이 0.24였고 그날을 빼면 0.31이었다 — `docs/decisions.md`). 모델이 아니라 기상 예보에 연동한 대응 절차로 다뤄야 한다.
 4. 소요시간은 {"모델 예측값" if proc_better else "시각별 80% 분위수"}를 계산기에 쓴다.
@@ -492,7 +496,7 @@ def main():
 |---|---|---|---|
 | 지연 기준 | 예정보다 15분 초과(게이트 기준, 측정 시점 확인 중) | 30분 초과, 국내·국제 공통 | API의 실제 시각이 이륙 기준으로 확인됐다. 지상 이동 시간이 포함돼 15분 기준으로는 {s['gate15_ref_rate']}%가 지연으로 잡힌다 |
 | 지연이 잦은 때 | 아침 시간대 | 가장 높은 시간대는 {band2['전체'].idxmax()}({pct(band2['전체'].max())}, 이상일 제외). 자세한 내용은 Q1 | 아침 지연은 시간대가 아니라 특정 항공사·노선에 몰려 있었다 |
-| 탑승객 가설 | 탑승객이 많은 시간대에 지연도 많다 | {"기각" if pax_spread < PAX_FLAT_PP else "일부 확인"}: 4분위별 지연율 차이 {pax_spread:.1f}%p(이상일 제외) | 지연은 탑승객 수보다 항공사·노선에 따라 갈린다 |
+| 탑승객 가설 | 탑승객이 많은 시간대에 지연도 많다 | {"일부 확인" if pax_supported else "기각"}: 상위 25%가 하위 25%보다 {abs(pax_top_low):.1f}%p {"높음" if pax_top_low >= 0 else "낮음"}, 4분위별 지연율 차이 {pax_spread:.1f}%p(이상일 제외) | 지연은 탑승객 수보다 항공사·노선에 따라 갈린다 |
 | 공공 API | 4개 | 6개 | 공항 소요시간·혼잡도 API를 추가했다 |
 | 보안검색 대기시간 | 데이터 없음 | 국내선 구간별 소요시간 {pinfo['rows']}건 확보 | 소요시간 API가 구간별 값을 준다. 국제선은 여전히 없다 |
 
