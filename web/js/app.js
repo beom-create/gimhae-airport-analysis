@@ -343,6 +343,24 @@ function drawAirline() {
     ((s.outlier_days || []).length ? `'이상일 제외'는 저시정으로 지연이 급증한 ${s.outlier_days.join(", ")}을 뺀 값. ` : "") +
     `'늦을 때 보통'은 지연된 편만의 지연 시간 중앙값(지연 10편 이상일 때만). '–'는 운항이 없거나 표본 부족. ` +
     `항공사마다 노선과 시간대가 달라서, 지연율 차이가 모두 항공사 책임이라는 뜻은 아닙니다.`;
+
+  // 연쇄 지연 (왕복으로 추정한 도착편-출발편 짝)
+  const ch = d.chain, ca = ch.all, sf = ca.same_flight;
+  $("#chainLead").innerHTML = `앞 비행기가 ${ch.late_arr_min}분 넘게 늦게 도착하면 다음 출발편의 <b>${fmt(ca.late.rate, 1)}%</b>가 지연됐어요. 그렇지 않으면 <b>${fmt(ca.ok.rate, 1)}%</b>였어요.`;
+  new Chart($("#chChain"), {
+    type: "bar",
+    data: { labels: ca.bins.map((x) => x.label), datasets: [{ label: "출발 지연율", data: ca.bins.map((x) => x.rate), ...bar(css("--series-1")), maxBarThickness: 56 }] },
+    options: { plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ` ${fmt(c.raw, 1)}% (${fmt(ca.bins[c.dataIndex].delayed)}/${fmt(ca.bins[c.dataIndex].n)}편)` } } },
+      scales: { y: { beginAtZero: true, max: 100, title: { display: true, text: "출발 지연율 %" }, grid: { color: css("--grid") } },
+        x: { title: { display: true, text: "앞 도착편이 예정보다 늦은 시간" }, grid: { display: false }, ticks: { autoSkip: false, maxRotation: 0 } } } },
+  });
+  const cell = (x) => `<b>${fmt(x.rate, 1)}%</b> <span class="n">${fmt(x.n)}편</span>`;
+  $("#tChain").innerHTML = `<thead><tr><th>항공사</th><th>제때 온 날</th><th>늦게 온 날</th></tr></thead><tbody>` +
+    ch.airlines.map((x) => `<tr><td>${esc(x.name)}</td><td>${cell(x.ok)}</td><td>${cell(x.late)}</td></tr>`).join("") + `</tbody>`;
+  $("#chainCap").textContent = `값은 출발 지연율이고, '늦게 온 날'은 앞 도착편이 ${ch.late_arr_min}분 넘게 늦은 경우. 짝 ${ch.min_pairs}편, 늦은 도착 ${ch.min_late}편 이상인 항공사만 표시(늦은 도착이 적으면 비율이 크게 흔들림). ` +
+    (sf ? `같은 편명끼리만 비교해도 늦게 온 날 ${fmt(sf.late_rate, 1)}%, 제때 온 날 기준 ${fmt(sf.expected_rate, 1)}%. ` : "") +
+    `기체 번호가 공개되지 않아, 같은 항공사가 같은 도시에서 왔다가 ${ch.gap[0]}~${ch.gap[1]}분 뒤 돌아가는 편을 왕복으로 추정해 짝지었습니다(출발 ${fmt(ch.departures)}편 중 ${fmt(ca.pairs)}편). ` +
+    `국내 항공사는 추정이 덜 확실합니다. 21시 이후 출발은 ${fmt(ch.night.departures)}편 중 ${fmt(ch.night.pairs)}편만 짝지어져 밤 지연은 설명하지 못합니다.`;
 }
 
 // ── 서비스 기획 ─────────────────────────────────────

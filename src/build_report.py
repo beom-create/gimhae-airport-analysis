@@ -1,13 +1,13 @@
 """Phase 6: 최종 보고서와 핵심 수치 요약을 결과 파일에서 자동으로 만든다.
 
-입력: data/processed/departures.csv, outputs/model/*, outputs/process_model/*, web/data/{summary,business}.json
+입력: data/processed/departures.csv, outputs/model/*, outputs/process_model/*, outputs/chain/summary.json, web/data/{summary,business}.json
 출력: docs/final_report.md (제출 형식: 가상 직군 / 모델링 목적 / 분석 보고서 / 데이터 출처)
      docs/key_numbers.md  (핵심 수치 요약, README에서 링크)
 
 숫자는 전부 결과 파일에서 읽는다. 결론 문장도 숫자에 따라 갈리는 부분은 조건으로 나눠 두었지만,
 데이터를 다시 돌린 뒤에는 "3-6 분석 질문" 문장이 여전히 맞는지 사람이 한 번 읽고 확인할 것.
 
-실행 순서: preprocess.py → model.py → process_model.py → build_web_data.py → build_report.py  (한 번에: run_all.py)
+실행 순서: preprocess.py → model.py → process_model.py → chain_delay.py → build_web_data.py → build_report.py  (한 번에: run_all.py)
 """
 import json
 
@@ -17,6 +17,7 @@ import config as C
 from common import DATA, ROOT, now_kst
 from model import TARGET, md_table, outlier_days, split_by_date
 
+OC = ROOT / "outputs" / "chain"
 OM, OP, DOCS = ROOT / "outputs" / "model", ROOT / "outputs" / "process_model", ROOT / "docs"
 KO = {"threshold": "판정 기준값", "precision": "정밀도", "recall": "재현율", "f1": "F1", "pr_auc": "PR-AUC",
       "column": "항목(범주=값)", "coef": "계수", "note": "비고", "feature_ko": "feature",
@@ -42,7 +43,57 @@ def rate_table(dep, normal, col, label, min_n=MIN_N, order=None, sort=True):
                          "지연율": [pct(v) for v in g.r], "이상일 제외 지연율": [pct(v) for v in g.r2]}), g
 
 
+def chain_section(ch):
+    """연쇄 지연(Q6) 문단·결론 문장. 숫자는 outputs/chain/summary.json에서만 가져온다."""
+    a, fo, ho, lim = ch["all"], ch["foreign"], ch["home"], ch["late_arr_min"]
+    tab = pd.DataFrame([{"앞 도착편": x["label"], "짝 수": x["n"], "출발 지연율": f"{x['rate']}%", "외국 항공사": f"{y['rate']}% ({y['n']}편)", "국내 항공사": f"{z['rate']}% ({z['n']}편)"}
+                        for x, y, z in zip(a["bins"], fo["bins"], ho["bins"])])
+    air = pd.DataFrame([{"항공사": x["name"], "짝 수": x["pairs"], "제때 온 날 지연율": f"{x['ok']['rate']}% ({x['ok']['n']}편)",
+                         f"{lim}분 넘게 늦게 온 날 지연율": f"{x['late']['rate']}% ({x['late']['n']}편)"} for x in ch["airlines"]])
+    sf, n = a["same_flight"], ch["night"]
+    share = a["late"]["delayed"] / (a["late"]["delayed"] + a["ok"]["delayed"]) * 100
+    strong = bool(sf) and sf["late_rate"] - sf["expected_rate"] >= 10
+    same = (f"- 원래 잘 늦는 편이어서 생긴 차이인지 보려고 같은 편명끼리 비교했다. 늦은 도착이 있던 {sf['late_days']}편의 출발 지연율은 {sf['late_rate']}%이고, "
+            f"같은 편명이 제때 도착한 날 기준으로는 {sf['expected_rate']}%였다. {'편명·노선 차이를 줄여도 관계가 남는다.' if strong else '편명·노선 차이를 줄이면 관계가 뚜렷하지 않다.'}\n") if sf else ""
+    pv = lambda v: "-" if v is None else "p < 0.001" if v < 0.001 else f"p = {v:.3f}"  # noqa: E731
+    tests = [(nm, ch[k]["test"]) for nm, k in (("전체", "all"), ("외국 항공사", "foreign"), ("국내 항공사", "home"), ("이상일 제외", "all_excl_outlier")) if ch[k]["test"]]
+    test_tab = pd.DataFrame([{"대상": nm, "지연율 차이": f"{t['diff']}%p", "95% 신뢰구간": f"{t['ci'][0]} ~ {t['ci'][1]}%p",
+                              "카이제곱 검정": pv(t["chi2_p"]), "편명별 층화 검정(CMH)": pv(t["cmh_p"])} for nm, t in tests])
+    t0 = a["test"]
+    sig = bool(t0) and t0["ci"][0] > 0 and t0["chi2_p"] < 0.05 and (t0["cmh_p"] is None or t0["cmh_p"] < 0.05)
+    sig_note = ", 통계적으로 유의" if sig else ""
+    caught = a["late"]["delayed"] / a["late"]["n"] * 100
+    text = f"""**Q6. 앞 비행기가 늦게 오면 다음 출발도 늦어지는가? (연쇄 지연)**
+- 같은 항공사가 같은 도시에서 온 도착편과, {ch['gap'][0]}~{ch['gap'][1]}분 뒤 그 도시로 돌아가는 출발편을 한 비행기의 왕복으로 추정해 짝지었다. 전체 출발 {ch['departures']:,}편 중 {a['pairs']:,}편({a['pairs'] / ch['departures'] * 100:.0f}%)이 짝지어졌다.
+- 앞 도착편이 {lim}분 넘게 늦은 {a['late']['n']}편은 **{a['late']['rate']}%**가 지연 출발했고, 그렇지 않은 {a['ok']['n']:,}편은 **{a['ok']['rate']}%**였다. 짝지은 편의 지연 중 {share:.0f}%가 늦은 도착 뒤에 나왔다.
+
+{md_table(tab)}
+
+![앞 도착편 지연과 출발 지연율](../outputs/chain/dep_delay_by_arrival_delay.png)
+
+{same}- 항공사별로 보면 다음과 같다(짝 {ch['min_pairs']}편 이상, 늦은 도착 {ch['min_late']}편 이상). 늦은 도착 수가 적은 항공사는 비율이 크게 흔들린다.
+
+{md_table(air)}
+
+- 통계 검정: 늦은 도착이 있던 편과 없던 편의 출발 지연율 차이는 {"통계적으로 유의하다(유의수준 5%)" if sig else "통계적으로 유의하다고 보기 어렵다"}.
+
+{md_table(test_tab)}
+
+- 검정 방법: 카이제곱 검정은 두 집단의 지연율이 같은지 본다. CMH 검정은 편명별로 나눠 비교해 원래 잘 늦는 편의 영향을 줄인다. 신뢰구간은 같은 날 편들이 서로 닮은 점을 고려해 날짜 단위로 5,000번 다시 뽑아 구했다.
+- 경보로 썼을 때: 앞 도착이 {lim}분 넘게 늦은 편에 '지연 주의'를 붙이면 {caught:.0f}%가 맞고, 짝지은 편의 지연 중 {share:.0f}%를 잡는다. 같은 데이터로 계산한 값이라 새 데이터에서는 달라질 수 있다.
+- 해석: 관련이 크다는 뜻이지 원인을 증명한 것은 아니다. 날씨나 공항 혼잡이 도착과 출발을 함께 늦췄을 수 있다. 짝지어지지 않은 편에는 그대로 적용할 수 없다.
+- 이상일을 빼도 {ch['all_excl_outlier']['late']['rate']}% 대 {ch['all_excl_outlier']['ok']['rate']}%로 비슷하다.
+- 주의: API에 기체 등록번호가 없어 같은 비행기인지는 추정이다. 외국 항공사는 짝의 {fo['adjacent_pct']}%가 연속된 편명이어서 왕복편으로 볼 근거가 있지만, 국내 항공사는 {ho['adjacent_pct']}%뿐이라 덜 확실하다.
+- 밤 지연은 이 방법으로 설명하지 못한다. 21시 이후 출발 {n['departures']}편 중 짝지어진 것은 {n['pairs']}편뿐이다.
+- → 공사: 도착편이 {lim}분 넘게 늦어지면 이어지는 출발편을 '지연 주의'로 표시하고 탑승구 안내와 지상 조업 순서를 미리 조정한다. 이 정보는 출발 1시간 전쯤에야 알 수 있어 며칠 전 예측이 아니라 당일 경보에 쓴다.
+"""
+    concl = (f"{'지연은 이어진다' if strong else '연쇄 지연은 뚜렷하지 않다'}. 왕복으로 추정한 편에서 앞 도착편이 {lim}분 넘게 늦으면 출발 지연율이 {a['late']['rate']}%, 아니면 {a['ok']['rate']}%였다(Q6{sig_note}). "
+             "단, 짝은 기체 번호 없이 추정한 것이고 밤 지연의 원인은 아직 설명하지 못한다.")
+    return text, concl, strong
+
+
 def main():
+    chain_text, chain_concl, chain_strong = chain_section(json.loads((OC / "summary.json").read_text(encoding="utf-8")))
     dep = pd.read_csv(DATA / "processed" / "departures.csv")
     odays, cut = outlier_days(dep)
     normal = dep[~dep.date.isin(odays)]
@@ -425,12 +476,14 @@ def main():
 - 주의: 탑승객이 많다고 반드시 줄이 긴 것은 아니다(국내선에서는 예상 탑승객 수와 소요시간의 상관이 {pax_proc_corr:.2f}였다). 이 순위는 배치 순서의 참고이고, 국제선 소요시간 데이터가 개방되면 국내선과 같은 방식으로 다시 계산해야 한다.
 - 한계: 반비례 가정은 단순화다. 실제 대기는 창구가 부족할수록 더 가파르게 늘 수 있고, 창구 수와 소요시간의 관계를 이 데이터로 검증하지는 못했다. 증원율은 "어느 시각대에 먼저 배치할지"의 우선순위로 읽는 것이 안전하다.
 
+{chain_text}
 ### 3-7. 결론
 1. 김해공항 출발편의 지연율은 {pct(base)}이고, 기상 이상일을 빼면 {pct(base_n)}이다. {c1_factor}. 저시정이었던 하루(안개 추정)가 전체 지연의 {pct(oshare)}를 만들었다. {'비와는 관계가 보이지 않았고, ' if rain_x and 0.9 <= rain_x <= 1.1 else ''}탑승객 수와는 {"관계가 뚜렷하지 않다" if pax_spread < PAX_FLAT_PP else "관계가 있다"}.
 2. 지연 예측 모델은 개별 편을 정확히 맞히는 수준이 아니다(최고 F1 {best['f1']:.2f}). "지연"이라고 한 {bfp + btp}편 중 {btp}편이 맞아 무작위보다 {best['precision'] / test_rate:.1f}배 잘 골라내지만, 표본이 작아 이 배수는 크게 흔들린다. {"항공사별 과거 지연율만 쓰는 단순 기준선(F1 " + f"{b_f1:.2f}" + ")과 비슷한 수준이어서, 지금은 모델보다 '지연이 잦은 항공사·편 목록'이 더 간단하고 설명하기 쉽다." if b_f1 >= best['f1'] - 0.03 else "항공사별 과거 지연율만 쓰는 단순 기준선(F1 " + f"{b_f1:.2f}" + ")보다 나아 '주의가 필요한 편 목록'을 뽑는 용도로 쓸 수 있다."}
 3. 기상 이상일은 이 모델로 다루지 못한다. 관측 기간에 그런 날이 하루뿐이어서 학습도 검증도 할 수 없었다(12/3이 테스트 구간에 있던 12/7 실행에서는, 당시 국제선 기준 60분으로, 최고 F1이 0.24였고 그날을 빼면 0.31이었다 — `docs/decisions.md`). 모델이 아니라 기상 예보에 연동한 대응 절차로 다뤄야 한다.
 4. 소요시간은 {"모델 예측값" if proc_better else "시각별 80% 분위수"}를 계산기에 쓴다.
-5. 공사가 할 일: {c5_first} ② 소요시간 80% 분위수가 목표를 넘는 시각대({', '.join(f"{x['hour']:02d}시" for x in sf_over[:3])} 순)에 창구 우선 증원 ③ 저시정 예보 시 사전 안내 ④ 계산기에는 시각별 80% 분위수 유지.
+5. 공사가 할 일: {c5_first} ② 소요시간 80% 분위수가 목표를 넘는 시각대({', '.join(f"{x['hour']:02d}시" for x in sf_over[:3])} 순)에 창구 우선 증원 ③ 저시정 예보 시 사전 안내 ④ 계산기에는 시각별 80% 분위수 유지{' ⑤ 늦게 도착한 비행기의 다음 출발편에 당일 지연 경보' if chain_strong else ''}.
+6. {chain_concl}
 
 ### 3-8. 기획서(11/16 제출) 가설과 달라진 점
 기획서는 수집 6일치로 쓴 것이다. {s['days']}일치로 다시 확인한 결과는 다음과 같다.
@@ -456,6 +509,7 @@ def main():
 - 그래서 인력 배치 제안은 국내선에만 해당한다. 국제선은 실측 소요시간이 없어 예상 탑승객 수로 혼잡 정도만 나눴고, 국제선 인력 배치는 이 데이터로 말할 수 없다.
 - 소요시간은 구간 체류시간이라 순수한 대기시간이 아니다(이동·처리 시간 포함). 시각대 차이를 만드는 1구간(체크인→신분확인)이 체크인 대기인지 신분확인 대기인지 나눌 수 없고, 체크인 카운터는 항공사가 운영해 공사가 직접 조정할 수 있는 범위가 제한된다.
 - 현재 창구 수와 창구당 인원은 공개 자료가 없어 가정값이다. 추가 창구·인원 수는 예시이고, 가정에 의존하지 않는 결과는 시각대 우선순위와 필요 증원율이다.
+- 연쇄 지연(Q6)의 왕복 짝은 항공사·도시·시간 간격으로 추정했다. 기체 등록번호가 없어 실제로 같은 비행기인지 확인할 수 없고, 간격(30~180분)과 늦은 도착 기준(15분)은 임의로 정했다.
 - 확인 필요: 계산기 기준값(탑승구 마감 10분, 여유 10분, 국제선 기본 120분), 소요시간 3구간 고정값(120초), 이상일의 기상 현상, 가덕도신공항 관련 서술의 출처.
 
 ## 4. 서비스 기획 요약
@@ -512,6 +566,9 @@ def main():
 | 소요시간 측정 | {pinfo['rows']}건, 중앙값 {pinfo['target']['median']}분, 80% 분위수 {pinfo['target']['p80']}분 |
 | 소요시간 모델 MAE / 기준선 MAE | {pbest.mae:.1f}분 / {pbase.mae:.1f}분 |
 """
+    ch = json.loads((OC / "summary.json").read_text(encoding="utf-8"))
+    key += (f"| 연쇄 지연: 앞 도착 {ch['late_arr_min']}분 초과 지연 시 / 아닐 때 출발 지연율 | {ch['all']['late']['rate']}% ({ch['all']['late']['n']}편) / "
+            f"{ch['all']['ok']['rate']}% ({ch['all']['ok']['n']:,}편), 왕복 추정 {ch['all']['pairs']:,}편 |\n")
     (DOCS / "key_numbers.md").write_text(key, encoding="utf-8")
     print(f"docs/final_report.md, docs/key_numbers.md 생성 ({s['days']}일, 이상일 {odays or '없음'})")
 

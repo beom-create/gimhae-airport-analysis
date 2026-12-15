@@ -121,6 +121,13 @@ function initHelper() {
       periodNote() + (D.dash.rain_excl_outlier ? " 이상일은 빼고 비교했어요." : "") + " 비가 왔는지만 본 결과이고, 안개나 강풍의 영향은 아니에요.");
   }
 
+  function askChain() {
+    const ch = D.dash.chain, a = ch.all;
+    const el = answer(`앞 비행기가 ${ch.late_arr_min}분 넘게 늦게 도착하면 다음 출발편의 <b>${fmt(a.late.rate, 1)}%</b>가 지연됐어요. 그렇지 않으면 <b>${fmt(a.ok.rate, 1)}%</b>였어요.`,
+      `왕복으로 추정한 ${fmt(a.pairs)}편 기준이에요. 기체 번호가 공개되지 않아 같은 비행기인지는 추정이에요.`);
+    chips(el, [["연쇄 지연 자세히 보기", () => { close(); showTab("airline"); $("#chainCard").scrollIntoView({ behavior: "smooth", block: "start" }); }]]);
+  }
+
   function askStaff() {
     const sf = D.dash.staffing;
     const over = sf.hours.filter((x) => x.increase_pct > 0).sort((a, b) => b.p80 - a.p80);
@@ -150,6 +157,7 @@ function initHelper() {
     ["언제 지연이 많아요?", askDelayTime],
     ["덜 붐비는 시간은요?", askQuiet],
     ["비 오면 더 늦어요?", askRain],
+    ["앞 비행기가 늦으면요?", askChain],
     ["창구는 언제 늘려야 해요?", askStaff],
     ["어떤 데이터예요?", askSource],
   ]);

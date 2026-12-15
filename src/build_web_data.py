@@ -214,6 +214,7 @@ def dashboard(dep, pax, pt):
         "pax_heat": heat(p, "PCT"), "pax_days": int(p.SDT.nunique()),
         "airline": [{"name": n, "n": int(v["size"]), "delayed": int(v["sum"]), "rate": r(v["mean"] * 100)} for n, v in al.iterrows()],
         "airline_table": airline_table(dep),
+        "chain": json.loads((DATA.parent / "outputs" / "chain" / "summary.json").read_text(encoding="utf-8")),
         "airline_min": {"rank": AIRLINE_MIN_N, "ref": AIRLINE_REF_N},
         "rain": [{"state": s, "n": int(v["size"]), "rate": r(v["mean"] * 100)} for s, v in rain.iterrows()],
         "proc_by_hour": [{"hour": int(h), "n": int(v.n), "median": r(v["median"]), "p80": r(v.p80)} for h, v in ph.iterrows()],

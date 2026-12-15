@@ -1,5 +1,6 @@
 requests
 pandas
 scikit-learn
+scipy
 matplotlib
 python-dotenv

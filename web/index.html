@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="css/style.css?v=22">
+  <link rel="stylesheet" href="css/style.css?v=23">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 </head>
 <body>
@@ -156,6 +156,15 @@
         <div class="table-wrap"><table id="tAirline"></table></div>
         <p class="cap" id="airlineCap"></p>
       </div>
+
+      <div class="card" id="chainCard">
+        <h2>연쇄 지연 <span class="tag">앞 비행기가 늦게 오면 다음 출발도 늦을까?</span></h2>
+        <p class="chain-lead" id="chainLead"></p>
+        <div class="chart"><canvas id="chChain" aria-label="앞 도착편이 늦은 시간별 출발 지연율"></canvas></div>
+        <h3 class="sub">항공사별 비교</h3>
+        <div class="table-wrap"><table id="tChain"></table></div>
+        <p class="cap" id="chainCap"></p>
+      </div>
     </section>
 
     <!-- ── 탭 4: 서비스 기획 ─────────────────────────── -->
@@ -188,7 +197,7 @@
     <div class="qa-menu" id="qaMenu"></div>
   </section>
 
-  <script src="js/helper.js?v=22"></script>
-  <script src="js/app.js?v=22"></script>
+  <script src="js/helper.js?v=23"></script>
+  <script src="js/app.js?v=23"></script>
 </body>
 </html>

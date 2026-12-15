@@ -31,10 +31,10 @@ API 키는 저장소에 없다. 로컬은 `.env`, GitHub는 Secrets(`DATA_GO_KR_
 
 ## 폴더
 ```
-src/            수집(collect_*.py), 전처리(preprocess.py), 모델(model.py, process_model.py),
+src/            수집(collect_*.py), 전처리(preprocess.py), 모델(model.py, process_model.py), 연쇄 지연(chain_delay.py),
                 웹 데이터(build_web_data.py), 보고서(build_report.py), 전체 재실행(run_all.py)
 data/           flights.csv, passengers.csv, weather.csv, realtime/, processed/(모델 입력·Orange3용 .tab)
-outputs/        model/(지연 모델), process_model/(소요시간 모델): 성능표·가중치·차트
+outputs/        model/(지연 모델), process_model/(소요시간 모델): 성능표·가중치·차트, chain/(연쇄 지연)
 web/            정적 웹사이트 (Chart.js, data/*.json만 읽음)
 docs/           보고서, 결정 기록, API 명세
 .github/workflows/  collect.yml(하루 2회), realtime.yml(15분 간격, 스스로 이어 달리기)
@@ -43,7 +43,7 @@ docs/           보고서, 결정 기록, API 명세
 ## 실행
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-.venv/bin/python src/run_all.py        # 전처리 → 모델 2개 → 웹 데이터 → 보고서
+.venv/bin/python src/run_all.py        # 전처리 → 모델 2개 → 연쇄 지연 → 웹 데이터 → 보고서
 cd web && python3 -m http.server 8765  # http://127.0.0.1:8765
 ```
 수집 스크립트는 표준 라이브러리만 쓴다: `python3 src/collect_all.py`, `python3 src/collect_realtime.py` (`.env` 필요).

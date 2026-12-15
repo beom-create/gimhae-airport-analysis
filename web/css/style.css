@@ -359,3 +359,10 @@ h3.sub { font-family: var(--serif); font-weight: 500; font-size: 1.05rem; margin
   .tab { padding: 12px 9px; font-size: 0.8rem; }
   .tab .opt { display: none; }
 }
+
+/* 연쇄 지연 */
+.chain-lead { margin: 0 0 16px; font-size: 1rem; line-height: 1.65; word-break: keep-all; }
+#tChain td, #tChain th { text-align: right; white-space: nowrap; }
+#tChain td:first-child, #tChain th:first-child { text-align: left; }
+#tChain .n { color: var(--ink-2); font-size: 0.78rem; margin-left: 4px; }
+@media (max-width: 480px) { #tChain td, #tChain th { padding-left: 6px; padding-right: 6px; } }
