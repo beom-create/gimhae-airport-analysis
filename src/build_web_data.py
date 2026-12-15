@@ -156,12 +156,36 @@ def intl_priority(pax):
             "ratio": r(tot / float(by["D"].sum()), 1), "hour_avg": r(avg, 0), "hours": rows}
 
 
+AIRLINE_MIN_N = 80   # 이 편수 이상만 순위 비교 (보고서·그래프와 같은 기준)
+AIRLINE_REF_N = 30   # 이 편수 미만은 지연율을 표시하지 않음
+
+
+def airline_table(dep):
+    """항공사별 출발 지연 정리 (전체 항공사). 표본이 적은 곳은 level로 구분하고, 30편 미만이면 지연율을 비운다."""
+    od, _ = outlier_days(dep)
+
+    def rate(x):
+        return r(x.delayed.mean() * 100) if len(x) >= AIRLINE_REF_N else None
+
+    rows = []
+    for name, g in dep.groupby("airline"):
+        late = g[g.delayed == 1]
+        rows.append({"name": name, "n": len(g), "delayed": int(g.delayed.sum()), "rate": rate(g),
+                     "rate_excl_outlier": rate(g[~g["date"].isin(od)]),
+                     "dom": {"n": int((g.line == "국내").sum()), "rate": rate(g[g.line == "국내"])},
+                     "intl": {"n": int((g.line == "국제").sum()), "rate": rate(g[g.line == "국제"])},
+                     "late_median_min": r(late.delay_min.median(), 0) if len(late) >= 10 else None,
+                     "level": "비교" if len(g) >= AIRLINE_MIN_N else "참고" if len(g) >= AIRLINE_REF_N else "부족"})
+    order = {"비교": 0, "참고": 1, "부족": 2}
+    return sorted(rows, key=lambda x: (order[x["level"]], -(x["rate"] or 0), -x["n"]))
+
+
 def dashboard(dep, pax, pt):
     d = dep.assign(hour=dep.sched_hour)
     p = pax[pax.AOD == "D"].groupby(["SDT", "HH"]).PCT.sum().reset_index()
     p["dow"] = pd.to_datetime(p.SDT, format="%Y%m%d").dt.dayofweek
     p["hour"] = p.HH.astype(int)
-    al = dep.groupby("airline").delayed.agg(["size", "sum", "mean"]).query("size >= 80").sort_values("mean", ascending=False)
+    al = dep.groupby("airline").delayed.agg(["size", "sum", "mean"]).query("size >= @AIRLINE_MIN_N").sort_values("mean", ascending=False)
     od, _ = outlier_days(dep)
     rain = dep[~dep["date"].isin(od)].groupby("rain_3h_state").delayed.agg(["size", "mean"])  # 이상일 제외 (보고서와 같은 기준)
     ph = pt.groupby("hour")["min"].agg(["size", "median", lambda s: s.quantile(0.8)])
@@ -189,6 +213,8 @@ def dashboard(dep, pax, pt):
         "delay_heat": heat(d, "delayed"),
         "pax_heat": heat(p, "PCT"), "pax_days": int(p.SDT.nunique()),
         "airline": [{"name": n, "n": int(v["size"]), "delayed": int(v["sum"]), "rate": r(v["mean"] * 100)} for n, v in al.iterrows()],
+        "airline_table": airline_table(dep),
+        "airline_min": {"rank": AIRLINE_MIN_N, "ref": AIRLINE_REF_N},
         "rain": [{"state": s, "n": int(v["size"]), "rate": r(v["mean"] * 100)} for s, v in rain.iterrows()],
         "proc_by_hour": [{"hour": int(h), "n": int(v.n), "median": r(v["median"]), "p80": r(v.p80)} for h, v in ph.iterrows()],
         "proc_n": int(len(pt)),

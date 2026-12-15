@@ -1068,6 +1068,386 @@
    "rate": 6.5
   }
  ],
+ "airline_table": [
+  {
+   "name": "비엣젯항공",
+   "n": 144,
+   "delayed": 76,
+   "rate": 52.8,
+   "rate_excl_outlier": 52.1,
+   "dom": {
+    "n": 0,
+    "rate": null
+   },
+   "intl": {
+    "n": 144,
+    "rate": 52.8
+   },
+   "late_median_min": 78.0,
+   "level": "비교"
+  },
+  {
+   "name": "베트남항공",
+   "n": 106,
+   "delayed": 44,
+   "rate": 41.5,
+   "rate_excl_outlier": 39.8,
+   "dom": {
+    "n": 0,
+    "rate": null
+   },
+   "intl": {
+    "n": 106,
+    "rate": 41.5
+   },
+   "late_median_min": 48.0,
+   "level": "비교"
+  },
+  {
+   "name": "중화항공",
+   "n": 82,
+   "delayed": 18,
+   "rate": 22.0,
+   "rate_excl_outlier": 21.2,
+   "dom": {
+    "n": 0,
+    "rate": null
+   },
+   "intl": {
+    "n": 82,
+    "rate": 22.0
+   },
+   "late_median_min": 37.0,
+   "level": "비교"
+  },
+  {
+   "name": "이스타항공",
+   "n": 464,
+   "delayed": 88,
+   "rate": 19.0,
+   "rate_excl_outlier": 16.9,
+   "dom": {
+    "n": 35,
+    "rate": 65.7
+   },
+   "intl": {
+    "n": 429,
+    "rate": 15.2
+   },
+   "late_median_min": 40.0,
+   "level": "비교"
+  },
+  {
+   "name": "진에어",
+   "n": 767,
+   "delayed": 122,
+   "rate": 15.9,
+   "rate_excl_outlier": 14.6,
+   "dom": {
+    "n": 210,
+    "rate": 14.3
+   },
+   "intl": {
+    "n": 557,
+    "rate": 16.5
+   },
+   "late_median_min": 50.0,
+   "level": "비교"
+  },
+  {
+   "name": "에어부산",
+   "n": 1453,
+   "delayed": 179,
+   "rate": 12.3,
+   "rate_excl_outlier": 10.7,
+   "dom": {
+    "n": 656,
+    "rate": 8.7
+   },
+   "intl": {
+    "n": 797,
+    "rate": 15.3
+   },
+   "late_median_min": 44.0,
+   "level": "비교"
+  },
+  {
+   "name": "제주항공",
+   "n": 742,
+   "delayed": 85,
+   "rate": 11.5,
+   "rate_excl_outlier": 9.6,
+   "dom": {
+    "n": 257,
+    "rate": 14.8
+   },
+   "intl": {
+    "n": 485,
+    "rate": 9.7
+   },
+   "late_median_min": 45.0,
+   "level": "비교"
+  },
+  {
+   "name": "트리니티항공",
+   "n": 295,
+   "delayed": 24,
+   "rate": 8.1,
+   "rate_excl_outlier": 6.3,
+   "dom": {
+    "n": 65,
+    "rate": 4.6
+   },
+   "intl": {
+    "n": 230,
+    "rate": 9.1
+   },
+   "late_median_min": 48.0,
+   "level": "비교"
+  },
+  {
+   "name": "대한항공",
+   "n": 917,
+   "delayed": 60,
+   "rate": 6.5,
+   "rate_excl_outlier": 5.1,
+   "dom": {
+    "n": 487,
+    "rate": 8.8
+   },
+   "intl": {
+    "n": 430,
+    "rate": 4.0
+   },
+   "late_median_min": 47.0,
+   "level": "비교"
+  },
+  {
+   "name": "타이거에어 타이완",
+   "n": 35,
+   "delayed": 27,
+   "rate": 77.1,
+   "rate_excl_outlier": 76.5,
+   "dom": {
+    "n": 0,
+    "rate": null
+   },
+   "intl": {
+    "n": 35,
+    "rate": 77.1
+   },
+   "late_median_min": 59.0,
+   "level": "참고"
+  },
+  {
+   "name": "싱가포르항공",
+   "n": 35,
+   "delayed": 17,
+   "rate": 48.6,
+   "rate_excl_outlier": 47.1,
+   "dom": {
+    "n": 0,
+    "rate": null
+   },
+   "intl": {
+    "n": 35,
+    "rate": 48.6
+   },
+   "late_median_min": 42.0,
+   "level": "참고"
+  },
+  {
+   "name": "필리핀항공",
+   "n": 35,
+   "delayed": 9,
+   "rate": 25.7,
+   "rate_excl_outlier": 26.5,
+   "dom": {
+    "n": 0,
+    "rate": null
+   },
+   "intl": {
+    "n": 35,
+    "rate": 25.7
+   },
+   "late_median_min": null,
+   "level": "참고"
+  },
+  {
+   "name": "스타럭스항공",
+   "n": 70,
+   "delayed": 15,
+   "rate": 21.4,
+   "rate_excl_outlier": 22.1,
+   "dom": {
+    "n": 0,
+    "rate": null
+   },
+   "intl": {
+    "n": 70,
+    "rate": 21.4
+   },
+   "late_median_min": 39.0,
+   "level": "참고"
+  },
+  {
+   "name": "에바항공",
+   "n": 35,
+   "delayed": 5,
+   "rate": 14.3,
+   "rate_excl_outlier": 14.7,
+   "dom": {
+    "n": 0,
+    "rate": null
+   },
+   "intl": {
+    "n": 35,
+    "rate": 14.3
+   },
+   "late_median_min": null,
+   "level": "참고"
+  },
+  {
+   "name": "중국동방항공",
+   "n": 59,
+   "delayed": 8,
+   "rate": 13.6,
+   "rate_excl_outlier": 12.3,
+   "dom": {
+    "n": 0,
+    "rate": null
+   },
+   "intl": {
+    "n": 59,
+    "rate": 13.6
+   },
+   "late_median_min": null,
+   "level": "참고"
+  },
+  {
+   "name": "홍콩익스프레스",
+   "n": 56,
+   "delayed": 7,
+   "rate": 12.5,
+   "rate_excl_outlier": 11.1,
+   "dom": {
+    "n": 0,
+    "rate": null
+   },
+   "intl": {
+    "n": 56,
+    "rate": 12.5
+   },
+   "late_median_min": null,
+   "level": "참고"
+  },
+  {
+   "name": "상해항공",
+   "n": 35,
+   "delayed": 1,
+   "rate": 2.9,
+   "rate_excl_outlier": 2.9,
+   "dom": {
+    "n": 0,
+    "rate": null
+   },
+   "intl": {
+    "n": 35,
+    "rate": 2.9
+   },
+   "late_median_min": null,
+   "level": "참고"
+  },
+  {
+   "name": "춘추항공",
+   "n": 35,
+   "delayed": 0,
+   "rate": 0.0,
+   "rate_excl_outlier": 0.0,
+   "dom": {
+    "n": 0,
+    "rate": null
+   },
+   "intl": {
+    "n": 35,
+    "rate": 0.0
+   },
+   "late_median_min": null,
+   "level": "참고"
+  },
+  {
+   "name": "중국국제항공",
+   "n": 34,
+   "delayed": 0,
+   "rate": 0.0,
+   "rate_excl_outlier": 0.0,
+   "dom": {
+    "n": 0,
+    "rate": null
+   },
+   "intl": {
+    "n": 34,
+    "rate": 0.0
+   },
+   "late_median_min": null,
+   "level": "참고"
+  },
+  {
+   "name": "룽에어",
+   "n": 26,
+   "delayed": 0,
+   "rate": null,
+   "rate_excl_outlier": null,
+   "dom": {
+    "n": 0,
+    "rate": null
+   },
+   "intl": {
+    "n": 26,
+    "rate": null
+   },
+   "late_median_min": null,
+   "level": "부족"
+  },
+  {
+   "name": "중국남방항공",
+   "n": 10,
+   "delayed": 0,
+   "rate": null,
+   "rate_excl_outlier": null,
+   "dom": {
+    "n": 0,
+    "rate": null
+   },
+   "intl": {
+    "n": 10,
+    "rate": null
+   },
+   "late_median_min": null,
+   "level": "부족"
+  },
+  {
+   "name": "말레이시아항공",
+   "n": 7,
+   "delayed": 1,
+   "rate": null,
+   "rate_excl_outlier": null,
+   "dom": {
+    "n": 0,
+    "rate": null
+   },
+   "intl": {
+    "n": 7,
+    "rate": null
+   },
+   "late_median_min": null,
+   "level": "부족"
+  }
+ ],
+ "airline_min": {
+  "rank": 80,
+  "ref": 30
+ },
  "rain": [
   {
    "state": "기록결측",

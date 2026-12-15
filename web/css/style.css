@@ -300,3 +300,57 @@ h3.sub { font-family: var(--serif); font-weight: 500; font-size: 1.05rem; margin
 #intlPri tr.over td:first-child { font-weight: 700; color: var(--ink); box-shadow: inset 3px 0 0 var(--gold); }
 #intlPri .barcell { width: 26%; min-width: 90px; padding-left: 0; }
 #intlPri .bar { display: block; height: 8px; border-radius: 0 4px 4px 0; background: var(--series-1); }
+
+/* 질문 도우미 */
+.qa-fab {
+  position: fixed; right: 24px; bottom: 24px; z-index: 15; padding: 13px 20px; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(217, 195, 154, 0.45); background: var(--navy); color: var(--on-navy); font: inherit; font-weight: 600; font-size: 0.92rem;
+  box-shadow: 0 10px 28px -8px rgba(0, 0, 0, 0.45);
+}
+.qa-fab:hover { background: var(--navy-2); }
+.qa-fab[hidden], .qa-fab.on, .qa-box[hidden] { display: none; }
+.qa-box {
+  position: fixed; right: 24px; bottom: 24px; z-index: 16; width: 390px; height: min(640px, calc(100dvh - 48px));
+  display: flex; flex-direction: column; overflow: hidden; background: var(--surface); color: var(--ink);
+  border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 24px 60px -16px rgba(0, 0, 0, 0.45);
+}
+.qa-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 12px 12px 20px; background: var(--navy); color: var(--on-navy); }
+.qa-head h2 { margin: 0; font-size: 1.05rem; }
+.qa-close { width: 40px; height: 40px; border: 0; border-radius: 10px; background: none; color: inherit; font-size: 1rem; cursor: pointer; }
+.qa-close:hover { background: rgba(244, 239, 228, 0.1); }
+.qa-log { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.qa-msg { max-width: 92%; padding: 11px 14px; border-radius: 14px; font-size: 0.88rem; line-height: 1.6; word-break: keep-all; overflow-wrap: anywhere; }
+.qa-msg.bot { align-self: flex-start; background: var(--surface-2); border: 1px solid var(--border); }
+.qa-msg.me { align-self: flex-end; background: var(--seg-on); color: var(--seg-on-ink); }
+.qa-msg ul { margin: 6px 0 0; padding-left: 18px; }
+.qa-big { font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+.qa-src { margin: 8px 0 0; color: var(--ink-2); font-size: 0.76rem; line-height: 1.5; }
+.qa-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.qa-msg .qa-chips { margin-top: 10px; }
+.qa-menu { padding: 12px 16px 16px; border-top: 1px solid var(--grid); }
+.qa-chip { padding: 8px 12px; border: 1px solid var(--axis); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-size: 0.82rem; cursor: pointer; }
+.qa-chip:hover { border-color: var(--gold); }
+.qa-form { display: grid; gap: 8px; margin-top: 10px; }
+.qa-form label { display: grid; grid-template-columns: 76px 1fr; align-items: center; margin: 0; font-size: 0.82rem; color: var(--ink-2); }
+.qa-form input, .qa-form select { width: 100%; min-width: 0; margin: 0; padding: 8px 10px; border: 1px solid var(--axis); border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; }
+.qa-go { padding: 10px; border: 0; border-radius: 10px; background: var(--seg-on); color: var(--seg-on-ink); font: inherit; font-weight: 600; cursor: pointer; }
+.qa-fab:focus-visible, .qa-close:focus-visible, .qa-chip:focus-visible, .qa-go:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+@media (max-width: 860px) {
+  .qa-fab { right: 16px; bottom: 16px; }
+  .foot { padding-bottom: 88px; }
+}
+@media (max-width: 480px) {
+  .qa-box { right: 0; left: 0; bottom: 0; width: auto; height: 86dvh; border-radius: var(--radius) var(--radius) 0 0; }
+}
+
+/* 항공사별 지연 정리 */
+#tAirline td, #tAirline th { text-align: right; white-space: nowrap; }
+#tAirline td:first-child, #tAirline th:first-child { text-align: left; }
+#tAirline .grp th { padding-top: 16px; color: var(--gold-ink); font-size: 0.78rem; font-weight: 600; }
+#tAirline .barcell { width: 20%; min-width: 80px; padding-left: 0; }
+#tAirline .bar { display: block; height: 8px; border-radius: 0 4px 4px 0; background: var(--series-1); }
+#tAirline .lv-ref td { color: var(--ink-2); }
+#tAirline .lv-ref .bar { opacity: 0.4; }
+@media (max-width: 480px) {
+  #tAirline td, #tAirline th { padding-left: 5px; padding-right: 5px; font-size: 0.8rem; }
+}
