@@ -14,3 +14,16 @@
 2026-12-16T08:33:13+09:00 [weather] 실패: RemoteDisconnected: Remote end closed connection without response
 2026-12-16T08:33:23+09:00 [schedule] 실패: RemoteDisconnected: Remote end closed connection without response
 2026-12-16T08:33:23+09:00 [all] 완료, 실패: flights, weather, schedule
+2026-12-16T23:39:21+09:00 [flights] depart 20261213: 265건 (호출 3)
+2026-12-16T23:39:34+09:00 [flights] 실패 arrival 20261213 Remote end closed connection without response
+2026-12-16T23:39:47+09:00 [flights] 실패 depart 20261214 Remote end closed connection without response
+2026-12-16T23:39:53+09:00 [flights] arrival 20261214: 251건 (호출 3)
+2026-12-16T23:40:04+09:00 [flights] 실패 depart 20261215 Remote end closed connection without response
+2026-12-16T23:40:18+09:00 [flights] 실패 arrival 20261215 Remote end closed connection without response
+2026-12-16T23:40:23+09:00 [flights] depart 20261216: 254건 (호출 3)
+2026-12-16T23:40:36+09:00 [flights] 실패 arrival 20261216 Remote end closed connection without response
+2026-12-16T23:40:37+09:00 [flights] 저장 flights.csv: 신규 252, 갱신 0, 호출 9, 실패 5
+2026-12-16T23:40:48+09:00 [passengers] 실패: RemoteDisconnected: Remote end closed connection without response
+2026-12-16T23:40:58+09:00 [weather] 실패: RemoteDisconnected: Remote end closed connection without response
+2026-12-16T23:41:14+09:00 [schedule] 실패: RemoteDisconnected: Remote end closed connection without response
+2026-12-16T23:41:14+09:00 [all] 완료, 실패: flights, passengers, weather, schedule
