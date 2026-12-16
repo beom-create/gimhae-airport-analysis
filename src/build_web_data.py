@@ -83,6 +83,83 @@ def summary(dep, f):
     return s
 
 
+def weather_types(dep):
+    """날씨 종류별 출발 지연율. 안개 = 출발 1시간 전 시정 1km 이하(비가 같이 와도 안개로 분류), 나머지는 직전 3시간 강수로 나눈다.
+    시정으로 추정한 것이며 기상청 현상번호(비·눈·안개 코드)는 수집하지 않았다. 눈은 적설 기록이 없으면 '기록 없음'."""
+    od, _ = outlier_days(dep)
+    out, fog = dep["date"].isin(od), dep.vs <= 100  # 시정 단위 10m → 100 = 1km
+    md = ", ".join(f"{int(x[5:7])}/{int(x[8:])}" for x in od)
+    rows = [("비 없음", ~out & ~fog & (dep.rain_3h_state == "없음"), False),
+            ("비", ~out & ~fog & (dep.rain_3h_state == "비"), False),
+            ("안개 (다른 날)" if od else "안개", ~out & fog, False)]
+    if od:
+        rows.append((f"안개 ({md})", out & fog, True))
+    rows.append(("강수 기록 없음", ~out & ~fog & (dep.rain_3h_state == "기록결측"), False))
+    w = pd.read_csv(DATA / "weather.csv", dtype=str, usecols=["tm", "dsnw", "hr3Fhsc"])
+    w = w[(w.tm.str[:10] >= dep["date"].min()) & (w.tm.str[:10] <= dep["date"].max())]
+    snow = int((w[["dsnw", "hr3Fhsc"]].apply(pd.to_numeric, errors="coerce") > 0).any(axis=1).sum())
+    od_dep = dep[out]
+    return {"rows": [{"state": k, "n": int(m.sum()), "delayed": int(dep[m].delayed.sum()), "days": int(dep[m]["date"].nunique()),
+                      "rate": r(dep[m].delayed.mean() * 100), "outlier": o} for k, m, o in rows if m.sum()],
+            "snow_hours": snow,
+            "fog_rain_n": int((~out & fog & (dep.rain_3h_state == "비")).sum()), "fog_n": int((~out & fog).sum()),
+            "outlier_rest": {"label": md, "n": int((out & ~fog).sum()), "rate": r(dep[out & ~fog].delayed.mean() * 100),
+                             "day_rate": r(od_dep.delayed.mean() * 100)} if od else None}
+
+
+def highlights(dep, dash):
+    """핵심 요약(웹 첫 화면과 보고서 맨 앞이 같이 씀). 숫자는 모두 결과 파일에서 계산하고, 문장도 결과 방향에 따라 바뀐다.
+    k = 본 것, v = 결과, d = 설명"""
+    od, _ = outlier_days(dep)
+    nm = dep[~dep["date"].isin(od)]
+    p = lambda x: f"{x * 100:.1f}%"  # noqa: E731
+    ex = "이상일 제외" if od else "전체 기간"
+    out = []
+
+    # 1) 지연율
+    d = f"{len(dep):,}편 중 {int(dep.delayed.sum()):,}편이 30분 넘게 늦게 출발."
+    if od:
+        days = ", ".join(f"{int(x[5:7])}/{int(x[8:])}" for x in od)
+        d += f" 이상일({days}{' 짙은 안개' if od == ['2026-12-03'] else ''})을 빼면 {p(nm.delayed.mean())}"
+    out.append({"k": "출발 지연율", "v": p(dep.delayed.mean()), "d": d})
+
+    # 2) 연쇄 지연
+    ch = dash["chain"]
+    a, sf = ch["all"], ch["all"]["same_flight"]
+    strong = bool(sf) and sf["late_rate"] - sf["expected_rate"] >= 10  # build_report.chain_section과 같은 기준
+    out.append({"k": "앞 비행기가 늦게 온 편", "v": f"{a['late']['rate']}%",
+                "d": f"앞 도착편이 {ch['late_arr_min']}분 넘게 늦었을 때의 출발 지연율. 아닐 때는 {a['ok']['rate']}% (왕복으로 추정한 {a['pairs']:,}편)"})
+
+    # 3) 시간대. 한 항공사가 몰려서 생긴 차이면 그렇다고 적는다 (build_report의 Q1과 같은 기준 2%p)
+    g = nm.groupby("time_band").delayed.mean()
+    hi, lo = g.idxmax(), g.idxmin()
+    al = dep.groupby("airline").delayed.agg(["size", "mean"])
+    top = al[al["size"] >= AIRLINE_MIN_N]["mean"].idxmax()
+    rest = nm[(nm.time_band == hi) & (nm.airline != top)].delayed.mean()
+    name = lambda b: f"{b.split()[0].replace('-', '~')}시대"  # noqa: E731
+    d = f"{name(hi)} 출발편의 지연율로 하루 중 가장 높음. 가장 낮은 {name(lo)}는 {p(g[lo])} ({ex})"
+    if g[hi] - rest >= 0.02:
+        d += f". {top}을 빼면 {p(rest)}여서 항공사 영향이 큼"
+    out.append({"k": "가장 늦는 시간대", "v": p(g[hi]), "d": d})
+
+    # 4) 탑승객 수
+    q = pd.qcut(dep.exp_pax_total_hour, 4, labels=False)
+    pq = nm.groupby(q[nm.index]).delayed.mean()
+    more = (pq[3] - pq[0]) * 100 >= 3.0  # build_report.PAX_FLAT_PP와 같은 기준
+    out.append({"k": "탑승객이 많은 시간대", "v": p(pq[3]),
+                "d": f"탑승객 상위 25% 시간대의 지연율. 하위 25%는 {p(pq[0])}로, 붐빌수록 더 늦는 경향은 {'보임' if more else '보이지 않음'} ({ex})"})
+
+    # 할 일
+    over = sorted([x for x in dash["staffing"]["hours"] if x["increase_pct"] > 0], key=lambda x: -x["increase_pct"])[:3]
+    todo = []
+    if strong:
+        todo.append("늦게 도착한 비행기의 다음 출발편에 당일 지연 경보 표시")
+    if over:
+        todo.append(f"국내선 소요시간이 긴 시각대({', '.join(str(x['hour']) + '시' for x in over)} 순)에 창구 우선 증원")
+    todo.append("안개(저시정) 예보가 나오면 승객에게 미리 안내")
+    return {"items": out, "todo": todo}
+
+
 def heat(df, value, how="mean"):
     g = df.groupby(["dow", "hour"])[value].agg([how, "size"])
     return [[{"v": r(g.loc[(d, h), how] * (100 if value == "delayed" else 1)) if (d, h) in g.index else None,
@@ -189,7 +266,6 @@ def dashboard(dep, pax, pt):
     p["hour"] = p.HH.astype(int)
     al = dep.groupby("airline").delayed.agg(["size", "sum", "mean"]).query("size >= @AIRLINE_MIN_N").sort_values("mean", ascending=False)
     od, _ = outlier_days(dep)
-    rain = dep[~dep["date"].isin(od)].groupby("rain_3h_state").delayed.agg(["size", "mean"])  # 이상일 제외 (보고서와 같은 기준)
     ph = pt.groupby("hour")["min"].agg(["size", "median", lambda s: s.quantile(0.8)])
     ph.columns = ["n", "median", "p80"]
 
@@ -212,17 +288,16 @@ def dashboard(dep, pax, pt):
     ext = pd.read_csv(DATA / "external" / "airportal_gimhae_monthly.csv")
     return {
         "hours": HOURS, "dow": DOW,
-        "delay_heat": heat(d, "delayed"),
+        "delay_heat": heat(d[~d["date"].isin(od)], "delayed"),  # 이상일 제외: 하루짜리 안개가 그 요일의 특징처럼 보이지 않게
         "pax_heat": heat(p, "PCT"), "pax_days": int(p.SDT.nunique()),
         "airline": [{"name": n, "n": int(v["size"]), "delayed": int(v["sum"]), "rate": r(v["mean"] * 100)} for n, v in al.iterrows()],
         "airline_table": airline_table(dep),
         "chain": json.loads((DATA.parent / "outputs" / "chain" / "summary.json").read_text(encoding="utf-8")),
         "airline_min": {"rank": AIRLINE_MIN_N, "ref": AIRLINE_REF_N},
-        "rain": [{"state": s, "n": int(v["size"]), "rate": r(v["mean"] * 100)} for s, v in rain.iterrows()],
+        "weather_types": weather_types(dep),
         "proc_by_hour": [{"hour": int(h), "n": int(v.n), "median": r(v["median"]), "p80": r(v.p80)} for h, v in ph.iterrows()],
         "proc_n": int(len(pt)),
         "pax_top": staff,
-        "rain_excl_outlier": bool(od),
         "staffing": staffing(pt, ph, pax_h),
         "intl_priority": intl_priority(pax),
         "model": {
@@ -316,6 +391,7 @@ def main():
     WEB.mkdir(parents=True, exist_ok=True)
     dep, f, pax, pt = load()
     s, calc, dash = summary(dep, f), calculator(dep, pax, pt), dashboard(dep, pax, pt)
+    s["highlights"] = highlights(dep, dash)
     biz = business(s, dash, calc)
     for name, obj in (("summary", s), ("calculator", calc), ("dashboard", dash), ("business", biz)):
         (WEB / f"{name}.json").write_text(json.dumps(obj, ensure_ascii=False, indent=1, default=str), encoding="utf-8")

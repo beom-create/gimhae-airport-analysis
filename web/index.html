@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="css/style.css?v=24">
+  <link rel="stylesheet" href="css/style.css?v=27">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 </head>
 <body>
@@ -29,6 +29,12 @@
   <main class="wrap">
     <!-- ── 탭 1: 승객용 계산기 ───────────────────────── -->
     <section id="calc" class="panel active" role="tabpanel">
+      <div class="card hl" id="highlights">
+        <h2>핵심 결과 <span class="tag" id="hlTag"></span></h2>
+        <div class="hl-items" id="hlItems"></div>
+        <p class="hl-todo-h">그래서 공사가 할 일</p>
+        <ol class="hl-todo" id="hlTodo"></ol>
+      </div>
       <div class="calc-grid">
         <form class="card" id="calcForm" onsubmit="return false">
           <h2>내 비행기 정보</h2>
@@ -127,8 +133,9 @@
 
       <div class="grid2">
         <div class="card">
-          <h2>비 영향 <span class="tag">직전 3시간 강수, 출발 지연율 % · 이상일 제외</span></h2>
-          <div class="chart short"><canvas id="chRain" aria-label="강수 상태별 지연율"></canvas></div>
+          <h2>날씨 영향 <span class="tag">비·안개, 출발 지연율 %</span></h2>
+          <div class="chart short"><canvas id="chRain" aria-label="날씨 종류별(비, 안개) 지연율"></canvas></div>
+          <p class="cap" id="wxCap"></p>
         </div>
         <div class="card">
           <h2>기준선 비교 <span class="tag">국토부 2024</span></h2>
@@ -197,7 +204,7 @@
     <div class="qa-menu" id="qaMenu"></div>
   </section>
 
-  <script src="js/helper.js?v=24"></script>
-  <script src="js/app.js?v=24"></script>
+  <script src="js/helper.js?v=27"></script>
+  <script src="js/app.js?v=27"></script>
 </body>
 </html>

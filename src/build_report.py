@@ -131,6 +131,13 @@ def main():
     ip_tab = pd.DataFrame([{"순위": x["rank"], "시각대": f"{x['hour']:02d}시", "국제선 예상 탑승객(명)": int(x["intl"]),
                             "하루 중 비중(%)": x["share_pct"], "시각대 평균 대비(배)": x["vs_avg"], "국내선(명, 비교)": int(x["dom"])}
                            for x in ip["hours"][:6]])
+    wt = json.loads((ROOT / "web" / "data" / "dashboard.json").read_text(encoding="utf-8"))["weather_types"]
+    t_wt = pd.DataFrame([{"날씨": x["state"], "일수": x["days"], "편수": x["n"], "지연 편수": x["delayed"], "지연율": f"{x['rate']}%"} for x in wt["rows"]])
+    snow_note = "" if wt["snow_hours"] else " 눈은 이 기간 김해·부산 관측소에 적설 기록이 없어 비교할 수 없다."
+    wt_rest = wt["outlier_rest"]
+    fog_part = "은 모두" if wt["fog_rain_n"] == wt["fog_n"] else f" 중 {wt['fog_rain_n']}편은"
+    fog_note = f" 다른 날의 안개 {wt['fog_n']}편{fog_part} 비도 함께 와서 안개만의 영향으로 보기 어렵다." if wt_rest and wt["fog_rain_n"] else ""
+    rest_note = f" {wt_rest['label']}은 시정이 1km를 넘은 시각에 출발한 {wt_rest['n']}편도 {wt_rest['rate']}%가 지연됐다." if wt_rest else ""
     _od, _ = outlier_days(dep)
     thr_rows = []
     for ln in ("국내", "국제"):
@@ -171,7 +178,11 @@ def main():
     # ── feature별 타겟 영향 ──
     bands = ["06-08 아침", "09-11 오전", "12-14 점심", "15-17 오후", "18-20 저녁", "21-23 밤"]
     t_band, g_band = rate_table(dep, normal, "time_band", "시간대", order=bands)
-    t_dow, g_dow = rate_table(dep, normal, "dow_name", "요일", order=list("월화수목금토일"))
+    # 요일은 이상일을 빼고 본다: 하루짜리 기상 사건이 그 요일의 특징처럼 보이기 때문. 이상일은 날씨 표에서 따로 다룬다
+    t_dow, g_dow = rate_table(normal, normal, "dow_name", "요일", order=list("월화수목금토일"))
+    t_dow = t_dow.drop(columns="이상일 제외 지연율")
+    wx = [("평소 날", normal)] + [(f"이상일 {x}", dep[dep.date == x]) for x in odays]
+    t_wx = pd.DataFrame([{"날": k, "편수": len(x), "지연 편수": int(x[TARGET].sum()), "지연율": pct(x[TARGET].mean())} for k, x in wx])
     t_line, g_line = rate_table(dep, normal, "line", "구분")
     t_air, g_air = rate_table(dep, normal, "airline", "항공사")
     t_rain, g_rain = rate_table(dep, normal, "rain_3h_state", "직전 3시간 강수", order=["없음", "비", "기록결측"])
@@ -275,8 +286,14 @@ def main():
     proc_sentence = (f"모델이 기준선보다 MAE를 {pgain:.1f}분 줄였다. 계산기의 국내선 소요시간을 모델 예측값으로 바꿀 수 있다."
                      if proc_better else
                      f"가장 나은 모델({pbest['단계']} {pbest['모델']})의 MAE는 {pbest.mae:.1f}분으로 기준선({pbase.mae:.1f}분)보다 "
-                     + (f"{-pgain:.1f}분 크고" if pgain < 0 else f"{pgain:.1f}분 작을 뿐이고") + f" R²가 {pbest.r2:.2f}이다. "
+                     + (f"{-pgain:.1f}분 크고" if pgain < 0 else f"{pgain:.1f}분 작을 뿐이고") + f" R²가 {pshow.loc[pbest.name, 'R²']:.2f}이다. "
                      "며칠 전에 알 수 있는 정보만으로는 15분 단위 소요시간을 맞히지 못한다. 계산기는 시각별 80% 분위수를 그대로 쓴다.")
+
+    hl = s["highlights"]
+    hl_tab = pd.DataFrame([{"무엇을 봤나": x["k"], "결과": f"**{x['v']}**", "설명": x["d"]} for x in hl["items"]]
+                          + [{"무엇을 봤나": "지연 예측 모델", "결과": f"**F1 {best['f1']:.3f}**",
+                              "설명": f"\"지연\"이라고 한 {bfp + btp}편 중 {btp}편이 실제로 지연. 무작위보다 {best['precision'] / test_rate:.1f}배 잘 고르지만 편마다 정확히 맞히는 수준은 아님"}])
+    hl_todo = "\n".join(f"{i}. {x}" for i, x in enumerate(hl["todo"], 1))
 
     gen = now_kst().strftime("%Y-%m-%d %H:%M")
     thr = C.DELAY_THRESHOLD_MIN
@@ -285,6 +302,13 @@ def main():
 > 자동 생성 {gen} KST · 데이터 {s['period'][0]} ~ {s['period'][1]} ({s['days']}일) · `src/build_report.py`
 > 학번·이름: (직접 기입)
 > 웹사이트: https://gimhae-airport-analysis.pages.dev
+
+## 핵심 요약
+{md_table(hl_tab)}
+
+**그래서 공사가 할 일**
+
+{hl_todo}
 
 ## 1. 가상 직군
 한국공항공사 김해공항 운영기획부 데이터분석 담당자
@@ -315,7 +339,7 @@ def main():
   이 보고서의 타겟은 국내·국제 모두 30분 초과다. 국제선을 구 기준(60분)으로 보면 지연율이 약 1/3로 줄어든다. 15분 초과는 지상 이동 시간만으로도 넘기는 편이 많아 지연 기준으로 쓰지 않았다.
 - 참고: 15분 초과 출발 비율은 {s['gate15_ref_rate']}%이지만 이륙 기준이라 국토부 현행 기준(게이트 15분)보다 높게 잡힌다.
 
-**이상일**: 하루 지연율이 평소 범위(일별 지연율의 Q3 + 3×IQR = {pct(cut)})를 넘은 날. 삭제하지 않고 표마다 "이상일 제외" 값을 함께 적었다.
+**이상일**: 하루 지연율이 평소 범위(일별 지연율의 Q3 + 3×IQR = {pct(cut)})를 넘은 날. 삭제하지 않고 표마다 "이상일 제외" 값을 함께 적었다. 요일 비교에서는 빼고, 날씨 영향(3-3, Q3)에서 따로 다뤘다.
 
 {md_table(pd.DataFrame(oday_rows)) if oday_rows else "해당 기간에 이상일 없음."}
 
@@ -340,7 +364,7 @@ def main():
 
 {md_table(t_band)}
 
-**요일**
+**요일** (이상일 제외{", " + ", ".join(odays) + "은 아래 날씨 표에서 따로 본다" if odays else ""})
 
 {md_table(t_dow)}
 
@@ -359,6 +383,14 @@ def main():
 **시정(출발 1시간 전)**
 
 {md_table(t_vs)}
+
+**날씨 종류별 (비·안개)**
+
+{md_table(t_wt)}
+
+안개는 출발 1시간 전 시정 1km 이하로 추정했고, 비와 겹치면 안개로 넣었다. 비는 직전 3시간 강수 기준이다. 기상청 현상번호(비·눈·안개 코드)는 수집하지 않았다.{" 이상일은 안개 행을 따로 두고 다른 행에서는 뺐다." if odays else ""}{rest_note}{fog_note}{snow_note}
+
+{"**기상 이상일과 평소 날** (12/3은 짙은 안개로 저시정 특보가 발효된 날)" + chr(10) + chr(10) + md_table(t_wx) if odays else ""}
 
 **같은 시각대 예상 탑승객 수(4분위)**
 
@@ -440,7 +472,7 @@ def main():
 {md_table(t_band2)}
 
 - 지연 기준은 국내선과 국제선 모두 30분 초과로 같다. 21시 이후는 전부 국제선이다.
-- 요일별 차이는 이상일이 낀 요일 때문에 부풀려진다. "이상일 제외" 열로 읽어야 한다.
+- 요일은 이상일을 빼고 비교했다. {g_dow.r.idxmax()}요일이 {pct(g_dow.r.max())}로 가장 높고 {g_dow.r.idxmin()}요일이 {pct(g_dow.r.min())}로 가장 낮다. 요일마다 {normal.groupby("dow_name").date.nunique().min()}~{normal.groupby("dow_name").date.nunique().max()}일치뿐이라 요일 효과로 단정하기는 어렵다.
 - → 공사: {q1_action}
 
 **Q2. 탑승객이 많은 시간대에 지연도 많은가?**
@@ -448,6 +480,7 @@ def main():
 - → 공사: 탑승객이 많은 시간대라고 지연 대응 인력을 따로 늘릴 근거는 없다. 인력 배치는 지연율이 아니라 터미널 안 소요시간을 기준으로 정한다.
 
 **Q3. 날씨는 얼마나 영향을 주는가?**
+{f"- 가장 큰 영향은 안개였다. 짙은 안개가 낀 {', '.join(odays)}에는 {len(dep[dep.date.isin(odays)])}편 중 {int(dep[dep.date.isin(odays)][TARGET].sum())}편({pct(dep[dep.date.isin(odays)][TARGET].mean())})이 지연돼 평소 날({pct(base_n)})의 {dep[dep.date.isin(odays)][TARGET].mean() / base_n:.1f}배였다. 하루 사례여서 안개 낀 날이 모두 이렇다고 볼 수는 없다." if odays else "- 기상 이상일은 없었다."}
 - {(f"직전 3시간에 비가 온 편과 비가 없던 편의 지연율은 차이가 없다({rain_x:.1f}배, 이상일 제외)." if 0.9 <= rain_x <= 1.1 else f"직전 3시간에 비가 온 편의 지연율은 비가 없던 편의 {rain_x:.1f}배다(이상일 제외).") if rain_x else "강수 비교 표본이 부족하다."}
 - {f"시정 1km 이하에서 출발한 {int(low_vs.n)}편은 {pct(low_vs.r)}가 지연됐다." if low_vs is not None else "시정 1km 이하 표본이 30편 미만이다."} {f"다만 이 중 {len(lv_out)}편(지연 {int(lv_out[TARGET].sum())}편)이 이상일 하루다. 이상일을 빼면 {len(lv_norm)}편 중 {int(lv_norm[TARGET].sum())}편({pct(lv_norm[TARGET].mean())})이고 {lv_norm.date.nunique()}일치뿐이어서, 저시정의 영향은 이 기간 자료로 일반화하기 어렵다. 이상일 {len(odays)}일이 전체 지연의 {pct(oshare)}를 만들었다." if odays and len(lv_norm) else ""}
 - → 공사: 저시정 예보가 나오면 전날 저녁에 승객 안내 문자와 계산기 경고를 띄우고, 대기 공간과 안내 인력을 미리 늘린다. 평소의 시간대별 배치와 별도로 "기상 이상일 대응 절차"를 둔다.

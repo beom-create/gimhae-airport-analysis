@@ -244,7 +244,7 @@ function drawDashboard() {
 
   drawHeat($("#heatDelay"), d.delay_heat, RAMP_BLUE, "%", 10, "지연율");
   $("#heatDelayCap").textContent = `최근 ${s.days}일, 칸마다 같은 요일·시각 출발편. 요일당 약 ${Math.round(s.days / 7)}일치라 칸별 값은 흔들림이 큼.` +
-    ((s.outlier_days || []).length ? ` 이상일(${s.outlier_days.join(", ")}, 저시정으로 지연 급증) 포함: 이 하루가 전체 지연의 ${fmt(s.outlier_delay_share, 0)}%.` : "");
+    ((s.outlier_days || []).length ? ` 안개로 지연이 급증한 ${s.outlier_days.join(", ")}은 요일 특성이 아니어서 빼고, 아래 '날씨 영향'에서 따로 보여줘요.` : "");
   drawHeat($("#heatPax"), d.pax_heat, RAMP_ORANGE, "명", 1, "예상 탑승객");
   $("#heatPaxCap").textContent = `${fmt(d.pax_days)}일 평균, 국내+국제 출발. 공사 사전 예상치(실측 아님).`;
 
@@ -286,10 +286,15 @@ function drawDashboard() {
     options: barOpts("계수 (0 = 영향 없음)", true, { plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ` 계수 ${fmt(c.raw, 2)} · 오즈비 ${fmt(m.coef_after[c.dataIndex].odds_ratio, 2)}` } } } }),
   });
 
-  // 비
+  // 날씨 종류별 (안개는 시정 1km 이하로 추정)
+  const wt = d.weather_types, wr = wt.outlier_rest;
+  const few = wt.rows.filter((x) => x.state.startsWith("안개")).map((x) => `${x.state} ${x.days}일`).join(", ");
+  $("#wxCap").textContent = `안개 = 출발 1시간 전 시정 1km 이하(비와 겹치면 안개), 비 = 직전 3시간 강수. 표본이 적음: ${few}. ` +
+    (wr ? `${wr.label}은 다른 막대에서 뺐고, 하루 전체 지연율은 ${fmt(wr.day_rate, 1)}%. ` : "") +
+    (wt.snow_hours ? "" : "눈은 적설 기록이 없어 비교 불가.");
   new Chart($("#chRain"), {
     type: "bar",
-    data: { labels: d.rain.map((x) => `${x.state} (${fmt(x.n)}편)`), datasets: [{ label: "지연율", data: d.rain.map((x) => x.rate), ...bar(css("--series-1")) }] },
+    data: { labels: wt.rows.map((x) => `${x.state} (${fmt(x.n)}편)`), datasets: [{ label: "지연율", data: wt.rows.map((x) => x.rate), ...bar(wt.rows.map((x) => css(x.outlier ? "--series-2" : "--series-1"))) }] },
     options: barOpts("%"),
   });
 
@@ -377,6 +382,15 @@ function drawPlan() {
   $("#bmc").innerHTML = Object.entries(b.bmc).map(([k, v]) => `<div class="b ${cls[k]}"><h3>${k}</h3>${esc(v)}</div>`).join("");
 }
 
+// ── 핵심 결과 (문장은 src/build_web_data.py가 만들고 보고서와 같이 씀) ──
+function drawHighlights() {
+  const h = D.sum.highlights;
+  if (!h) { $("#highlights").hidden = true; return; }
+  $("#hlTag").textContent = `${D.sum.days}일, 출발 ${fmt(D.sum.departures)}편 분석`;
+  $("#hlItems").innerHTML = h.items.map((x) => `<div><p class="k">${esc(x.k)}</p><p class="v">${esc(x.v)}</p><p class="d">${esc(x.d)}</p></div>`).join("");
+  $("#hlTodo").innerHTML = h.todo.map((x) => `<li>${esc(x)}</li>`).join("");
+}
+
 // ── 시작 ───────────────────────────────────────────
 (async function init() {
   try {
@@ -387,6 +401,7 @@ function drawPlan() {
     return;
   }
   $("#dataNote").textContent = `최근 ${D.sum.days}일(${D.sum.period[0]} ~ ${D.sum.period[1]}) 김해 출발 ${fmt(D.sum.departures)}편 기준 · 갱신 ${D.sum.generated_at}`;
+  drawHighlights();
   initCalc();
   drawPlan();
   initHelper();

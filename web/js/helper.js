@@ -112,13 +112,14 @@ function initHelper() {
   }
 
   function askRain() {
-    const get = (s) => D.dash.rain.find((x) => x.state === s);
-    const wet = get("비"), dry = get("없음");
+    const get = (s) => D.dash.weather_types.rows.find((x) => x.state === s);
+    const wet = get("비"), dry = get("비 없음"), fog = D.dash.weather_types.rows.filter((x) => x.state.startsWith("안개"));
     if (!wet || !dry) { answer("비 온 날과 안 온 날을 비교할 자료가 부족해요."); return; }
     const diff = wet.rate - dry.rate;
     const head = Math.abs(diff) < 2 ? "이번 기간에는 거의 차이가 없었어요." : `비가 온 때가 ${fmt(Math.abs(diff), 1)}%p ${diff > 0 ? "높았어요" : "낮았어요"}.`;
-    answer(`${head} 출발 전 3시간 안에 비가 온 편은 <b>${fmt(wet.rate, 1)}%</b>, 안 온 편은 <b>${fmt(dry.rate, 1)}%</b>가 늦었어요.`,
-      periodNote() + (D.dash.rain_excl_outlier ? " 이상일은 빼고 비교했어요." : "") + " 비가 왔는지만 본 결과이고, 안개나 강풍의 영향은 아니에요.");
+    answer(`${head} 출발 전 3시간 안에 비가 온 편은 <b>${fmt(wet.rate, 1)}%</b>, 안 온 편은 <b>${fmt(dry.rate, 1)}%</b>가 늦었어요.` +
+      (fog.length ? ` 안개는 달라요. ${fog.map((x) => `${esc(x.state)} ${fmt(x.n)}편 중 <b>${fmt(x.rate, 1)}%</b>`).join(", ")}가 늦었어요.` : ""),
+      periodNote() + " 안개는 시정 1km 이하로 추정했고 며칠치뿐이라 조심해서 봐야 해요.");
   }
 
   function askChain() {

@@ -113,6 +113,18 @@ main.wrap { padding-top: 32px; padding-bottom: 32px; }
 .grid2 + .card, .grid2 + .grid2 { margin-top: 20px; }
 .grid2.inner { margin-top: 20px; gap: 28px; }
 
+/* 핵심 결과: 넓은 화면은 계산기 위, 좁은 화면은 계산기 아래 */
+#calc:not([hidden]) { display: flex; flex-direction: column; }
+.hl[hidden] { display: none; }
+.hl-items { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
+.hl-items > div { border-top: 2px solid var(--gold); padding-top: 12px; min-width: 0; }
+.hl-items p { margin: 0; }
+.hl-items .k { font-size: 0.8rem; font-weight: 600; color: var(--ink-2); }
+.hl-items .v { font-family: var(--serif); font-size: 1.8rem; font-weight: 500; line-height: 1.2; margin: 4px 0 6px; font-variant-numeric: lining-nums; }
+.hl-items .d { font-size: 0.8rem; line-height: 1.5; color: var(--muted); word-break: keep-all; }
+.hl-todo-h { margin: 20px 0 4px; font-weight: 600; font-size: 0.86rem; }
+.hl-todo { margin: 0; padding-left: 1.3em; font-size: 0.88rem; color: var(--ink-2); word-break: keep-all; }
+
 /* 계산기 */
 .calc-grid { display: grid; grid-template-columns: minmax(280px, 360px) 1fr; gap: 20px; align-items: stretch; margin-bottom: 20px; }
 .calc-grid > .card { margin-bottom: 0; }
@@ -257,6 +269,9 @@ tr.best td:first-child { box-shadow: inset 2px 0 0 var(--gold); }
   .wrap { padding: 0 16px; }
   .top { padding-top: 28px; }
   .card { padding: 20px; }
+  .hl { order: 1; }
+  #calc > .note { order: 2; }
+  .hl-items { grid-template-columns: 1fr 1fr; gap: 18px; }
   .grid2, .calc-grid, .cols3, .swot, .cross { grid-template-columns: 1fr; }
   .tiles { grid-template-columns: repeat(2, 1fr); }
   .tile { border-left: 0; border-top: 1px solid var(--grid); }
