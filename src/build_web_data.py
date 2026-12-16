@@ -55,7 +55,9 @@ def load():
     pax = pd.read_csv(DATA / "passengers.csv", dtype={"SDT": str, "HH": str})
     pax["PCT"] = pd.to_numeric(pax["PCT"], errors="coerce")
     pt = pd.read_csv(DATA / "realtime" / "process_time.csv")
-    pt = pt[(pt.IATA_APCD == "PUS") & (pt.OPR_STS_CD == 1)].copy()
+    pt = pt[(pt.IATA_APCD == "PUS") & (pt.OPR_STS_CD == 1)]
+    # process_model.build()와 같은 기준: 끝난 날짜만, 같은 시각 중복 제거 → 보고서·웹의 측정 건수가 일치
+    pt = pt[pt["date"] < now_kst().strftime("%Y-%m-%d")].drop_duplicates(["date", "PRC_HR"]).copy()
     pt["min"] = (pt.STY_TCT_AVG_A + pt.STY_TCT_AVG_B + pt.STY_TCT_AVG_C) / 60
     pt["hour"] = pt.PRC_HR.str[:2].astype(int)
     return dep, f, pax, pt
