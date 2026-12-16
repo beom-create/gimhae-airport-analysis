@@ -1,10 +1,10 @@
-"""수집 공통 함수: 키 로드, API 호출(재시도 1회), 페이지 순회, CSV 업서트. 표준 라이브러리만 사용."""
+"""수집 공통 함수: 키 로드, API 호출(재시도), 페이지 순회, CSV 업서트. 표준 라이브러리만 사용."""
 import csv
+import http.client
 import json
 import os
 import pathlib
 import time
-import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -54,11 +54,24 @@ class ApiError(Exception):
     pass
 
 
-def call(url, params, key, timeout=60):
-    """한 번 호출. 실패하면 3초 뒤 1회 재시도. 키는 예외 메시지·로그에 남기지 않음."""
+RETRY_WAITS = (3, 10, 20)  # 재시도 전 대기(초)
+DEADLINE = None  # time.monotonic() 기준 수집 마감. collect_all이 정하고, 지나면 새 호출을 하지 않음
+
+
+def _time_left():
+    return float("inf") if DEADLINE is None else DEADLINE - time.monotonic()
+
+
+def call(url, params, key, timeout=60, tries=2):
+    """한 번 호출. 실패하면 잠시 쉬고 최대 tries번까지 시도. 키는 예외 메시지·로그에 남기지 않음.
+
+    연결 끊김(RemoteDisconnected)은 URLError로 감싸지지 않고 그대로 올라오므로 OSError·HTTPException까지 잡는다.
+    """
     full = url + "?serviceKey=" + urllib.parse.quote(key, safe="") + "&" + urllib.parse.urlencode(params)
+    if _time_left() <= 0:
+        raise ApiError("수집 시간 한도 초과로 호출하지 않음")
     last = None
-    for attempt in (1, 2):
+    for attempt in range(1, tries + 1):
         try:
             with urllib.request.urlopen(full, timeout=timeout) as r:
                 body = r.read().decode("utf-8", "replace")
@@ -71,11 +84,15 @@ def call(url, params, key, timeout=60):
             if code not in ("00", "0"):
                 raise ApiError(f"resultCode={code} {resp.get('header', {}).get('resultMsg')}")
             return resp
-        except (urllib.error.URLError, TimeoutError, ValueError, ApiError) as e:
+        except (OSError, http.client.HTTPException, ValueError, ApiError) as e:
             last = f"{type(e).__name__}: {str(e).replace(key, '***')[:200]}"
-            if attempt == 1:
-                time.sleep(3)
-    raise ApiError(last)
+            if attempt == tries:
+                break
+            wait = RETRY_WAITS[min(attempt, len(RETRY_WAITS)) - 1]
+            if _time_left() <= wait:
+                break
+            time.sleep(wait)
+    raise ApiError(f"{last} (시도 {attempt}회)")
 
 
 def items_of(resp):
@@ -93,7 +110,7 @@ def fetch_all(url, params, key, rows=100, max_pages=100):
     """페이지를 끝까지 돌며 모든 item을 모음. 반환: (items, 호출 수)."""
     out, page, calls = [], 1, 0
     while page <= max_pages:
-        resp = call(url, {**params, "pageNo": page, "numOfRows": rows}, key)
+        resp = call(url, {**params, "pageNo": page, "numOfRows": rows}, key, timeout=30, tries=4)
         calls += 1
         items, total = items_of(resp)
         out.extend(items)

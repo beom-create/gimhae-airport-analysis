@@ -7,20 +7,26 @@
   ASOS 2개 관측소 = 2                                  (한도 10,000)
 """
 import sys
+import time
 import traceback
 
 import collect_flights
 import collect_passengers
 import collect_schedule
 import collect_weather
+import common
 from common import log
 
+# 워크플로 제한(20분)에 걸리면 받은 것까지 잃으므로, 그 전에 멈추고 받은 만큼 저장한다
+common.DEADLINE = time.monotonic() + 14 * 60
+
 failed = []
-for name, fn in (("flights", collect_flights.run), ("passengers", collect_passengers.run),
-                 ("weather", collect_weather.run), ("schedule", collect_schedule.run)):
+# 날짜 확정에 꼭 필요한 날씨(호출 2번)와 운항을 먼저, 호출이 가장 많은 스케줄을 마지막에
+for name, fn in (("weather", collect_weather.run), ("flights", collect_flights.run),
+                 ("passengers", collect_passengers.run), ("schedule", collect_schedule.run)):
     try:
         r = fn()
-        if r:  # collect_flights는 실패 목록을 돌려줌
+        if r:  # flights·weather는 실패 목록을 돌려줌
             failed.append(name)
     except Exception as e:
         failed.append(name)

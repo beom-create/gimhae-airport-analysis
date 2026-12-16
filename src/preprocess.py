@@ -26,11 +26,15 @@ def load_flights():
     share = f[~phys & (f["masterflightid"] != "")].groupby(["io", "masterflightid", "scheduledatetime"]).size()
     # 확정된 날짜만: 그 날짜가 끝난 뒤(다음 날 이후)에 한 번 이상 다시 수집된 날짜.
     # 자정 직후에는 전날 저녁 편이 아직 "수속중"으로 남아 있어 지연 0분으로 잘못 잡힌다 (docs/decisions.md 2026-12-13)
-    last = f.groupby("searchday")["collected_at_kst"].max().str[:10].str.replace("-", "")
+    # 출발·도착은 따로 받으므로 둘 다 다시 수집됐는지 본다 (docs/decisions.md 2026-12-16)
+    last = f.groupby(["searchday", "io"])["collected_at_kst"].max().str[:10].str.replace("-", "").unstack("io")
+    last = last.reindex(columns=["O", "I"]).fillna("").min(axis=1)
     done = set(last.index[last > last.index])
-    # 날씨(전날까지 제공)가 아직 안 들어온 날짜도 뺀다. 안 그러면 그날 편 전체가 날씨 결측이 된다.
-    w_last = pd.read_csv(DATA / "weather.csv", dtype=str, usecols=["tm"])["tm"].max()[:10].replace("-", "")
-    done = {d for d in done if d <= w_last}
+    # 날씨(전날까지 제공)가 아직 안 들어온 날짜도 뺀다. 안 그러면 그날 편이 날씨 결측이 된다.
+    # 기준 관측소(253)가 그날 23시까지 들어와야 한다.
+    w = pd.read_csv(DATA / "weather.csv", dtype=str, usecols=["stnId", "tm"])
+    w_last = w.loc[w["stnId"] == C.WEATHER_STATION, "tm"].max()
+    done = {d for d in done if f"{d[:4]}-{d[4:6]}-{d[6:]} 23:00" <= w_last}
     f = f[phys & (f["searchday"] >= C.ANALYSIS_START) & (f["searchday"] < today) & f["searchday"].isin(done)].copy()
     f["n_codeshare"] = [share.get((io, fl, s), 0) for io, fl, s in zip(f["io"], f["flightid"], f["scheduledatetime"])]
     f["sched"] = pd.to_datetime(f["scheduledatetime"], format="%Y%m%d%H%M")

@@ -27,11 +27,16 @@ def run(start=None):
     s = start or today - timedelta(days=7)
     e = today - timedelta(days=1)
     stamp = now_kst().isoformat(timespec="seconds")
-    rows, calls = [], 0
+    rows, calls, failed = [], 0, []
     for stn in STATIONS:
         params = {"dataType": "JSON", "dataCd": "ASOS", "dateCd": "HR", "startDt": ymd(s), "startHh": "00",
                   "endDt": ymd(e), "endHh": "23", "stnIds": stn}
-        items, c = fetch_all(URL, params, kma, rows=999)
+        try:
+            items, c = fetch_all(URL, params, kma, rows=999)
+        except Exception as ex:  # 한 관측소가 실패해도 다른 관측소 값은 저장
+            failed.append(stn)
+            log(f"[weather] 실패 {stn} {STATIONS[stn]} {ex}")
+            continue
         calls += c
         save_raw("weather", f"{stn}_{ymd(s)}_{ymd(e)}", items)
         for it in items:
@@ -39,11 +44,12 @@ def run(start=None):
             rows.append(it)
         log(f"[weather] {stn} {STATIONS[stn]} {ymd(s)}~{ymd(e)}: {len(items)}건 (호출 {c})")
     added, updated = upsert(OUT, rows, KEY, FIELDS, sort_fields=["stnId", "tm"])
-    log(f"[weather] 저장 {OUT.name}: 신규 {added}, 갱신 {updated}, 호출 {calls}")
+    log(f"[weather] 저장 {OUT.name}: 신규 {added}, 갱신 {updated}, 호출 {calls}, 실패 {len(failed)}")
+    return failed
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--from", dest="f", help="YYYYMMDD")
     a = ap.parse_args()
-    run(datetime.strptime(a.f, "%Y%m%d").date() if a.f else None)
+    raise SystemExit(1 if run(datetime.strptime(a.f, "%Y%m%d").date() if a.f else None) else 0)
