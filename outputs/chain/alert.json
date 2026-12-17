@@ -1,0 +1,109 @@
+{
+ "late_arr_min": 15,
+ "test": [
+  "2026-12-07",
+  "2026-12-16"
+ ],
+ "n": 1579,
+ "pairs": 628,
+ "pair_delayed": 105,
+ "pair_rate": 16.7,
+ "rule": {
+  "60": {
+   "alerts": 21,
+   "hit": 8,
+   "precision": 38.1,
+   "recall": 7.6
+  },
+  "30": {
+   "alerts": 67,
+   "hit": 44,
+   "precision": 65.7,
+   "recall": 41.9
+  },
+  "final": {
+   "alerts": 89,
+   "hit": 62,
+   "precision": 69.7,
+   "recall": 59.0
+  }
+ },
+ "model": {
+  "base": {
+   "f1": 0.433,
+   "precision": 48.6,
+   "recall": 39.0,
+   "alerts": 179,
+   "hit": 87
+  },
+  "60": {
+   "f1": 0.438,
+   "precision": 46.7,
+   "recall": 41.3,
+   "alerts": 197,
+   "hit": 92,
+   "f1_diff_ci": [
+    -0.006,
+    0.019
+   ]
+  },
+  "30": {
+   "f1": 0.527,
+   "precision": 62.2,
+   "recall": 45.7,
+   "alerts": 164,
+   "hit": 102,
+   "f1_diff_ci": [
+    0.041,
+    0.148
+   ]
+  },
+  "unpaired_f1": {
+   "base": 0.332,
+   "60": 0.333,
+   "30": 0.32
+  }
+ },
+ "prev": {
+  "test": [
+   "2026-11-27",
+   "2026-12-06"
+  ],
+  "model": {
+   "base": {
+    "f1": 0.398,
+    "precision": 47.8,
+    "recall": 34.1,
+    "alerts": 207,
+    "hit": 99
+   },
+   "60": {
+    "f1": 0.444,
+    "precision": 46.3,
+    "recall": 42.8,
+    "alerts": 268,
+    "hit": 124,
+    "f1_diff_ci": [
+     0.006,
+     0.071
+    ]
+   },
+   "30": {
+    "f1": 0.529,
+    "precision": 54.8,
+    "recall": 51.0,
+    "alerts": 270,
+    "hit": 148,
+    "f1_diff_ci": [
+     0.068,
+     0.185
+    ]
+   },
+   "unpaired_f1": {
+    "base": 0.337,
+    "60": 0.356,
+    "30": 0.356
+   }
+  }
+ }
+}

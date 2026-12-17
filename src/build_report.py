@@ -1,13 +1,13 @@
 """Phase 6: 최종 보고서와 핵심 수치 요약을 결과 파일에서 자동으로 만든다.
 
-입력: data/processed/departures.csv, outputs/model/*, outputs/process_model/*, outputs/chain/summary.json, web/data/{summary,business}.json
+입력: data/processed/departures.csv, outputs/model/*, outputs/process_model/*, outputs/chain/{summary,alert}.json, web/data/{summary,business}.json
 출력: docs/final_report.md (제출 형식: 가상 직군 / 모델링 목적 / 분석 보고서 / 데이터 출처)
      docs/key_numbers.md  (핵심 수치 요약, README에서 링크)
 
 숫자는 전부 결과 파일에서 읽는다. 결론 문장도 숫자에 따라 갈리는 부분은 조건으로 나눠 두었지만,
 데이터를 다시 돌린 뒤에는 "3-6 분석 질문" 문장이 여전히 맞는지 사람이 한 번 읽고 확인할 것.
 
-실행 순서: preprocess.py → model.py → process_model.py → chain_delay.py → build_web_data.py → build_report.py  (한 번에: run_all.py)
+실행 순서: preprocess.py → model.py → process_model.py → chain_delay.py → alert_check.py → build_web_data.py → build_report.py  (한 번에: run_all.py)
 """
 import json
 
@@ -83,20 +83,57 @@ def chain_section(ch):
 {md_table(test_tab)}
 
 - 검정 방법: 카이제곱 검정은 두 집단의 지연율이 같은지 본다. CMH 검정은 편명별로 나눠 비교해 원래 잘 늦는 편의 영향을 줄인다. 신뢰구간은 같은 날 편들이 서로 닮은 점을 고려해 날짜 단위로 5,000번 다시 뽑아 구했다.
-- 경보로 썼을 때: 앞 도착이 {lim}분 넘게 늦은 편에 '지연 주의'를 붙이면 {caught:.0f}%가 맞고, 짝지은 편의 지연 중 {share:.0f}%를 잡는다. 같은 데이터로 계산한 값이라 새 데이터에서는 달라질 수 있다.
+- 경보로 썼을 때: 앞 도착이 {lim}분 넘게 늦은 편에 '지연 주의'를 붙이면 {caught:.0f}%가 맞고, 짝지은 편의 지연 중 {share:.0f}%를 잡는다. 같은 데이터로 계산한 값이라, 새 기간에서도 맞는지는 아래 '당일 경보 검증'에서 따로 확인했다.
 - 해석: 관련이 크다는 뜻이지 원인을 증명한 것은 아니다. 날씨나 공항 혼잡이 도착과 출발을 함께 늦췄을 수 있다. 짝지어지지 않은 편에는 그대로 적용할 수 없다.
 - 이상일을 빼도 {ch['all_excl_outlier']['late']['rate']}% 대 {ch['all_excl_outlier']['ok']['rate']}%로 비슷하다.
 - 주의: API에 기체 등록번호가 없어 같은 비행기인지는 추정이다. 외국 항공사는 짝의 {fo['adjacent_pct']}%가 연속된 편명이어서 왕복편으로 볼 근거가 있지만, 국내 항공사는 {ho['adjacent_pct']}%뿐이라 덜 확실하다.
 - 밤 지연은 이 방법으로 설명하지 못한다. 21시 이후 출발 {n['departures']}편 중 짝지어진 것은 {n['pairs']}편뿐이다.
-- → 공사: 도착편이 {lim}분 넘게 늦어지면 이어지는 출발편을 '지연 주의'로 표시하고 탑승구 안내와 지상 조업 순서를 미리 조정한다. 이 정보는 출발 1시간 전쯤에야 알 수 있어 며칠 전 예측이 아니라 당일 경보에 쓴다.
 """
     concl = (f"{'지연은 이어진다' if strong else '연쇄 지연은 뚜렷하지 않다'}. 왕복으로 추정한 편에서 앞 도착편이 {lim}분 넘게 늦으면 출발 지연율이 {a['late']['rate']}%, 아니면 {a['ok']['rate']}%였다(Q6{sig_note}). "
              "단, 짝은 기체 번호 없이 추정한 것이고 밤 지연의 원인은 아직 설명하지 못한다.")
     return text, concl, strong
 
 
+def alert_section(al, strong):
+    """당일 경보 검증 문단·결론 문장. 숫자는 outputs/chain/alert.json에서만 가져온다."""
+    r, m, pv, lim = al["rule"], al["model"], al["prev"], al["late_arr_min"]
+    md = lambda d: f"{int(d[5:7])}/{int(d[8:])}"  # noqa: E731
+    per = f"{md(al['test'][0])}~{md(al['test'][1])}"
+    rt = pd.DataFrame([{"경보 시점": lb, "경보": f"{r[k]['alerts']}편", "실제 지연": f"{r[k]['hit']}편", "정확도": f"{r[k]['precision']}%", "찾아낸 지연": f"{r[k]['recall']}%"}
+                       for lb, k in (("출발 60분 전", "60"), ("출발 30분 전", "30"), ("도착 지연을 모두 알 때 (참고)", "final"))])
+    mt = pd.DataFrame([{"모델에 넣은 정보": lb, "F1": f"{m[k]['f1']:.3f}", "정밀도": f"{m[k]['precision']}%", "재현율": f"{m[k]['recall']}%", "지연 예측": f"{m[k]['alerts']}편", "적중": f"{m[k]['hit']}편"}
+                       for lb, k in (("기존 (운항 전 정보)", "base"), ("기존 + 60분 전 앞 비행기 상황", "60"), ("기존 + 30분 전 앞 비행기 상황", "30"))])
+    ci = {k: m[k]["f1_diff_ci"] for k in ("60", "30")}
+    useful = r["30"]["precision"] >= 2 * al["pair_rate"] and ci["30"][0] > 0
+    word = lambda c: "늘었다" if c[0] > 0 else "줄었다" if c[1] < 0 else "차이가 뚜렷하지 않다"  # noqa: E731
+    u = m["unpaired_f1"]
+    text = f"""**당일 경보 검증** (학습에 쓰지 않은 {per}, 출발 {al['n']:,}편)
+- 위의 정확도는 관계를 찾은 데이터로 계산한 값이다. 그래서 테스트 기간만 떼어, 그 시점에 실제로 알 수 있던 정보(앞 비행기가 착륙했으면 도착 지연, 아직이면 예정보다 지난 시간)로 다시 확인했다.
+- 규칙: 앞 도착편이 {lim}분 넘게 늦으면 경보. 짝지어진 {al['pairs']}편(지연 {al['pair_delayed']}편, 평균 지연율 {al['pair_rate']}%)에서 본 결과다.
+
+{md_table(rt)}
+
+- 모델: 조정 전 랜덤포레스트에 앞 비행기 상황을 넣고 전체 {al['n']:,}편으로 비교했다.
+
+{md_table(mt)}
+
+- F1 변화의 95% 신뢰구간(날짜 단위 재추출)은 30분 전이 {ci['30'][0]:+.3f} ~ {ci['30'][1]:+.3f}로 {word(ci['30'])}. 60분 전은 {ci['60'][0]:+.3f} ~ {ci['60'][1]:+.3f}로 {word(ci['60'])}. 앞선 기간({md(pv['test'][0])}~{md(pv['test'][1])})으로 같은 비교를 하면 F1은 기존 {pv['model']['base']['f1']:.3f}, 60분 전 {pv['model']['60']['f1']:.3f}, 30분 전 {pv['model']['30']['f1']:.3f}이다.
+- 짝지어지지 않은 편의 F1은 {u['base']:.3f} → {u['30']:.3f}으로 {"나아지지 않았다" if u['30'] - u['base'] < 0.03 else "함께 올랐다"}. 이 경보는 짝을 찾은 편에만 쓸 수 있다.
+- 한계: 실제 착륙 시각으로 계산했다. 비행 중에 바뀌는 도착 예정 시각은 수집하지 않아, 그 정보를 쓰면 더 일찍 경보할 수 있는지는 확인하지 못했다.
+"""
+    use = ("출발 60분 전에는 앞 비행기가 아직 도착하지 않은 경우가 많아 대부분 놓치고, 30분 전쯤에야 쓸 만하다. 그래서 승객이 집을 나서기 전 안내가 아니라 탑승구 안내와 지상 조업 조정에 쓴다"
+           if useful and r["60"]["recall"] < 20 else
+           "출발 30분 전 경보는 쓸 만하다. 탑승구 안내와 지상 조업 조정에 쓴다" if useful else "새 기간에서는 효과가 뚜렷하지 않아 참고용으로만 쓴다")
+    text += f"- → 공사: {'도착편이 ' + str(lim) + '분 넘게 늦어지면 이어지는 출발편을 ' + chr(39) + '지연 주의' + chr(39) + '로 표시한다. ' if strong else ''}{use}.\n"
+    concl = (f"당일 경보는 {'출발 30분 전부터 쓸 만하다' if useful else '효과가 뚜렷하지 않다'}. 학습에 쓰지 않은 기간에서 30분 전 경보의 {r['30']['precision']}%가 맞았고(60분 전 {r['60']['precision']}%), "
+             f"예측 모델에 30분 전 앞 비행기 상황을 넣으면 F1이 {m['base']['f1']:.3f}에서 {m['30']['f1']:.3f}로 바뀐다. 짝을 찾은 편에만 해당한다.")
+    return text, concl
+
+
 def main():
     chain_text, chain_concl, chain_strong = chain_section(json.loads((OC / "summary.json").read_text(encoding="utf-8")))
+    alert_text, alert_concl = alert_section(json.loads((OC / "alert.json").read_text(encoding="utf-8")), chain_strong)
+    chain_text += "\n" + alert_text
     dep = pd.read_csv(DATA / "processed" / "departures.csv")
     odays, cut = outlier_days(dep)
     normal = dep[~dep.date.isin(odays)]
@@ -302,6 +339,7 @@ def main():
 > 자동 생성 {gen} KST · 데이터 {s['period'][0]} ~ {s['period'][1]} ({s['days']}일) · `src/build_report.py`
 > 학번·이름: (직접 기입)
 > 웹사이트: https://gimhae-airport-analysis.pages.dev
+> 웹사이트는 제출 뒤에도 새 데이터로 계속 갱신되므로 이 보고서의 숫자와 다를 수 있다. 보고서는 위 기간의 데이터로 고정한 것이다.
 
 ## 핵심 요약
 {md_table(hl_tab)}
@@ -524,6 +562,7 @@ def main():
 4. 소요시간은 {"모델 예측값" if proc_better else "시각별 80% 분위수"}를 계산기에 쓴다.
 5. 공사가 할 일: {c5_first} ② 소요시간 80% 분위수가 목표를 넘는 시각대({', '.join(f"{x['hour']:02d}시" for x in sf_over[:3])} 순)에 창구 우선 증원 ③ 저시정 예보 시 사전 안내 ④ 계산기에는 시각별 80% 분위수 유지{' ⑤ 늦게 도착한 비행기의 다음 출발편에 당일 지연 경보' if chain_strong else ''}.
 6. {chain_concl}
+7. {alert_concl}
 
 ### 3-8. 기획서(11/16 제출) 가설과 달라진 점
 기획서는 수집 6일치로 쓴 것이다. {s['days']}일치로 다시 확인한 결과는 다음과 같다.

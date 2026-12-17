@@ -1,0 +1,8 @@
+# 분석을 만든 환경의 버전 고정 (GitHub 자동 갱신이 같은 결과를 내도록 refresh.yml에서 사용)
+numpy==2.0.2
+pandas==2.3.3
+scikit-learn==1.6.1
+scipy==1.13.1
+matplotlib==3.9.4
+requests==2.32.5
+python-dotenv==1.2.1

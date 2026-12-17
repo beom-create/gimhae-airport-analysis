@@ -31,13 +31,13 @@ API 키는 저장소에 없다. 로컬은 `.env`, GitHub는 Secrets(`DATA_GO_KR_
 
 ## 폴더
 ```
-src/            수집(collect_*.py), 전처리(preprocess.py), 모델(model.py, process_model.py), 연쇄 지연(chain_delay.py),
+src/            수집(collect_*.py), 전처리(preprocess.py), 모델(model.py, process_model.py), 연쇄 지연(chain_delay.py), 당일 경보 검증(alert_check.py),
                 웹 데이터(build_web_data.py), 보고서(build_report.py), 전체 재실행(run_all.py)
 data/           flights.csv, passengers.csv, weather.csv, realtime/, processed/(모델 입력·Orange3용 .tab)
 outputs/        model/(지연 모델), process_model/(소요시간 모델): 성능표·가중치·차트, chain/(연쇄 지연)
 web/            정적 웹사이트 (Chart.js, data/*.json만 읽음)
 docs/           보고서, 결정 기록, API 명세
-.github/workflows/  collect.yml(하루 2회), realtime.yml(15분 간격, 스스로 이어 달리기)
+.github/workflows/  collect.yml(하루 2회), realtime.yml(15분 간격, 스스로 이어 달리기), refresh.yml(수집 뒤 웹 데이터 자동 갱신)
 ```
 
 ## 실행

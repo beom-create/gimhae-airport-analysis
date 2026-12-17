@@ -5,7 +5,7 @@
 
 API에는 기체 등록번호가 없어 같은 비행기인지 직접 알 수 없다. 그래서 '같은 항공사가 같은 도시에서 온 도착편과
 그 도시로 돌아가는 출발편'을 왕복으로 추정해 짝지었다 (규칙과 근거: docs/decisions.md 2026-12-15).
-도착 지연은 출발 1시간 전쯤에야 알 수 있는 값이라 지연 예측 모델의 feature로는 쓰지 않는다.
+도착 지연은 출발 직전에야 알 수 있는 값이라 지연 예측 모델(model.py)의 feature로는 쓰지 않는다. 당일 경보로 쓸 때의 성능은 alert_check.py에서 따로 본다.
 
 실행: .venv/bin/python src/chain_delay.py  (preprocess.py 다음)
 """
@@ -94,7 +94,8 @@ def describe(p):
             "same_flight": same_flight_compare(p), "test": significance(p)}
 
 
-def main():
+def load_pairs():
+    """(분석 대상 출발편, 김해 출발편 원본, 왕복 추정 짝)"""
     target = pd.read_csv(DATA / "processed" / "departures.csv")
     f = load_flights()
     f["delay_min"] = (f["est"] - f["sched"]).dt.total_seconds() / 60
@@ -105,6 +106,11 @@ def main():
         raise SystemExit(f"출발편 수가 departures.csv와 다름: {len(dep)} vs {len(target)} (preprocess.py를 먼저 실행)")
     dep["delayed"] = (dep["delay_min"] > dep["line"].map(C.DELAY_THRESHOLD_MIN)).astype(int)
     p = make_pairs(dep, f[(f["io"] == "I") & (f["rmkKor"] == "도착")])
+    return target, dep, p
+
+
+def main():
+    target, dep, p = load_pairs()
     p["arr_late"] = (p["delay_min_arr"] > LATE_ARR_MIN).astype(int)
     num = lambda s: s.str.extract(r"(\d+)\D*$")[0].astype(float)  # noqa: E731
     p["adjacent"] = ((num(p["flightid"]) - num(p["flightid_arr"])).abs() == 1).astype(int)  # 왕복편은 보통 편명이 연속
