@@ -381,3 +381,33 @@ h3.sub { font-family: var(--serif); font-weight: 500; font-size: 1.05rem; margin
 #tChain td:first-child, #tChain th:first-child { text-align: left; }
 #tChain .n { color: var(--ink-2); font-size: 0.78rem; margin-left: 4px; }
 @media (max-width: 480px) { #tChain td, #tChain th { padding-left: 6px; padding-right: 6px; } }
+
+/* ── 머리말 공항 풍경 (장식) ── */
+.top { position: relative; overflow: hidden; --tabs-h: 50px; }
+.top > .wrap { position: relative; z-index: 1; }
+.top .sub { margin-bottom: 92px; }
+.scene { position: absolute; right: 0; bottom: var(--tabs-h); width: min(100%, 1180px); aspect-ratio: 900 / 200; min-height: 112px;
+  -webkit-mask-image: linear-gradient(90deg, transparent 4%, #000 42%); mask-image: linear-gradient(90deg, transparent 4%, #000 42%); }
+.scene .hill-2 { fill: #1b2f52; opacity: .7; }
+.scene .hill-1 { fill: #14233f; }
+.scene .bld { fill: #2b4068; }
+.scene .roof { fill: none; stroke: #d9c39a; stroke-width: 2.5; stroke-linecap: round; }
+.scene .lit { fill: #f0d9a4; }
+.scene .beacon { fill: #ff7a66; animation: beacon 2.4s ease-in-out infinite; }
+.pl-body { fill: #f4efe4; }
+.pl-tail { fill: #cdae78; }
+.pl-wing { fill: #aeb9cc; }
+.pl-win { stroke: #33486f; stroke-width: 3; stroke-dasharray: 3 5; }
+.pl-glass { fill: #33486f; }
+.scene .fly { animation: takeoff 36s linear infinite; }
+/* 활주로: 탭 줄 전체를 바닥으로 쓰고 위쪽에 유도등을 놓는다 */
+.top::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--tabs-h);
+  background: radial-gradient(circle at 50% 4px, #f0d9a4 0 1.5px, transparent 2px) 0 0 / 34px 8px repeat-x, #0c1626; }
+@keyframes beacon { 50% { opacity: .2; } }
+/* 36초에 한 번: 앞 45%(약 16초)만 날고 나머지는 쉰다. 오른쪽 끝으로 빠져나가 위쪽이 잘리지 않는다 */
+@keyframes takeoff {
+  0% { transform: translate(-250px, 23.7px); opacity: 0; } 5% { opacity: 1; }
+  45% { transform: translate(570px, -54px); opacity: 1; } 45.1%, 100% { transform: translate(570px, -54px); opacity: 0; }
+}
+@media (max-width: 480px) { .top .sub { margin-bottom: 104px; } .scene { -webkit-mask-image: none; mask-image: none; } }
+@media (prefers-reduced-motion: reduce) { .scene .fly, .scene .beacon { animation: none; } }
