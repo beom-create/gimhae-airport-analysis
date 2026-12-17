@@ -1,0 +1,56 @@
+name: refresh
+
+# 수집(collect)이 끝날 때마다 분석을 다시 돌려 웹사이트 데이터(web/data)만 갱신한다.
+# 컴퓨터가 꺼져 있어도 GitHub에서 돌고, web/이 바뀌어 push되면 Cloudflare Pages가 다시 배포한다.
+# 보고서(docs/)와 차트(outputs/)는 제출본 그대로 두려고 커밋하지 않는다.
+on:
+  workflow_run:
+    workflows: [collect]
+    types: [completed]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TZ: Asia/Seoul
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main   # 방금 수집이 커밋한 최신 데이터
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Install
+        run: pip install -q -r requirements-lock.txt
+
+      - name: Analyze
+        run: python src/run_all.py
+
+      - name: Check result
+        id: check
+        run: python src/check_refresh.py
+
+      - name: Commit web data
+        if: steps.check.outputs.new == 'true'
+        env:
+          LABEL: ${{ steps.check.outputs.label }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web/data/
+          git commit -q -m "data: 웹 자동 갱신 $LABEL"
+          git reset -q --hard   # 커밋하지 않는 보고서·차트 변경을 치워야 pull --rebase가 된다
+          # realtime 워크플로와 동시에 push할 수 있어 최대 3번 재시도
+          for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep $((i * 5)); done
+          exit 1
