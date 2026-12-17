@@ -200,12 +200,12 @@ function drawDashboard() {
       tr.querySelector(".ppl").textContent = add > 0 ? `+${fmt(add * per)}명` : "–";
       tr.querySelector(".after").innerHTML = add > 0 ? `<b>${fmt(after, 1)}분</b> (−${fmt(x.p80 - after, 1)})` : `${fmt(after, 1)}분`;
       const ok = after <= sf.target_p80 * (1 + sf.tol_pct / 100);
-      tr.querySelector(".goal").textContent = ok ? "이내" : "초과";
+      tr.querySelector(".goal").textContent = after <= sf.target_p80 ? "이내" : ok ? `${fmt(sf.tol_pct, 0)}% 미만 초과` : "초과";
       tr.classList.toggle("miss", !ok);
       totC += add; okN += ok ? 1 : 0;
     });
     $("#staffSum").textContent = `합계: 추가 창구 ${fmt(totC)}개·시간, 추가 인원 ${fmt(totC * per)}명·시간 (창구당 ${per}명). ` +
-      `목표 이내 시각대 ${okN} / ${rows.length}.`;
+      `목표 이내(${fmt(sf.tol_pct, 0)}% 미만 초과 포함) 시각대 ${okN} / ${rows.length}.`;
   };
   const fillStaff = (mode) => {
     rows.forEach(({ tr, x }) => {
