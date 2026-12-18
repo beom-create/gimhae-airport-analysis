@@ -170,3 +170,11 @@
 2026-12-18T20:13:51+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 20:10 {'CGDR_A_LVL': 2.0, 'CGDR_B_LVL': 1.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 1.0}
 2026-12-18T20:28:50+09:00 [realtime] process_time: 5건, 신규 5, 갱신 0 | PUS 20:25 {'OPR_STS_CD': '1', 'STY_TCT_AVG_A': 425.0, 'STY_TCT_AVG_B': 210.0, 'STY_TCT_AVG_C': 120.0, 'STY_TCT_AVG_D': 785.0, 'STY_TCT_AVG_ALL': 755.0}
 2026-12-18T20:28:51+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 20:25 {'CGDR_A_LVL': 2.0, 'CGDR_B_LVL': 2.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 2.0}
+2026-12-18T20:43:50+09:00 [realtime] process_time: 5건, 신규 5, 갱신 0 | PUS 20:40 {'OPR_STS_CD': '1', 'STY_TCT_AVG_A': 551.0, 'STY_TCT_AVG_B': 210.0, 'STY_TCT_AVG_C': 120.0, 'STY_TCT_AVG_D': 785.0, 'STY_TCT_AVG_ALL': 881.0}
+2026-12-18T20:43:51+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 20:40 {'CGDR_A_LVL': 1.0, 'CGDR_B_LVL': 2.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 1.0}
+2026-12-18T20:58:50+09:00 [realtime] process_time: 5건, 신규 5, 갱신 0 | PUS 20:55 {'OPR_STS_CD': '1', 'STY_TCT_AVG_A': 573.0, 'STY_TCT_AVG_B': 210.0, 'STY_TCT_AVG_C': 120.0, 'STY_TCT_AVG_D': 868.0, 'STY_TCT_AVG_ALL': 903.0}
+2026-12-18T20:58:52+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 20:55 {'CGDR_A_LVL': 1.0, 'CGDR_B_LVL': 2.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 1.0}
+2026-12-18T21:13:50+09:00 [realtime] process_time: 5건, 신규 5, 갱신 0 | PUS 21:10 {'OPR_STS_CD': '2', 'STY_TCT_AVG_A': 0.0, 'STY_TCT_AVG_B': 0.0, 'STY_TCT_AVG_C': 120.0, 'STY_TCT_AVG_D': 0.0, 'STY_TCT_AVG_ALL': 120.0}
+2026-12-18T21:13:51+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 21:10 {'CGDR_A_LVL': 1.0, 'CGDR_B_LVL': 1.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 1.0}
+2026-12-18T21:28:50+09:00 [realtime] process_time: 5건, 신규 5, 갱신 0 | PUS 21:25 {'OPR_STS_CD': '2', 'STY_TCT_AVG_A': 0.0, 'STY_TCT_AVG_B': 0.0, 'STY_TCT_AVG_C': 120.0, 'STY_TCT_AVG_D': 0.0, 'STY_TCT_AVG_ALL': 120.0}
+2026-12-18T21:28:51+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 21:25 {'CGDR_A_LVL': 1.0, 'CGDR_B_LVL': 1.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 1.0}
