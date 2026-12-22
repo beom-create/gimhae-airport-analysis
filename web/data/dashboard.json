@@ -100,72 +100,72 @@
   ],
   [
    {
-    "v": 11.5,
-    "n": 26
+    "v": 12.9,
+    "n": 31
    },
    {
-    "v": 10.2,
-    "n": 98
+    "v": 11.3,
+    "n": 115
    },
    {
-    "v": 9.3,
-    "n": 86
+    "v": 11.0,
+    "n": 100
    },
    {
-    "v": 3.6,
-    "n": 84
-   },
-   {
-    "v": 14.0,
-    "n": 57
-   },
-   {
-    "v": 4.7,
-    "n": 43
-   },
-   {
-    "v": 14.1,
-    "n": 64
-   },
-   {
-    "v": 7.5,
-    "n": 40
-   },
-   {
-    "v": 10.3,
-    "n": 68
-   },
-   {
-    "v": 0.0,
-    "n": 30
-   },
-   {
-    "v": 1.7,
-    "n": 60
-   },
-   {
-    "v": 6.9,
-    "n": 58
-   },
-   {
-    "v": 15.2,
-    "n": 33
-   },
-   {
-    "v": 0.0,
-    "n": 41
+    "v": 4.1,
+    "n": 97
    },
    {
     "v": 17.9,
+    "n": 67
+   },
+   {
+    "v": 3.9,
+    "n": 51
+   },
+   {
+    "v": 17.6,
+    "n": 74
+   },
+   {
+    "v": 10.6,
+    "n": 47
+   },
+   {
+    "v": 12.5,
+    "n": 80
+   },
+   {
+    "v": 0.0,
+    "n": 35
+   },
+   {
+    "v": 2.9,
+    "n": 70
+   },
+   {
+    "v": 8.8,
+    "n": 68
+   },
+   {
+    "v": 15.4,
     "n": 39
    },
    {
-    "v": 9.6,
-    "n": 52
+    "v": 3.9,
+    "n": 51
    },
    {
-    "v": 12.9,
-    "n": 31
+    "v": 22.2,
+    "n": 45
+   },
+   {
+    "v": 12.5,
+    "n": 64
+   },
+   {
+    "v": 10.3,
+    "n": 39
    }
   ],
   [
@@ -662,72 +662,72 @@
   ],
   [
    {
-    "v": 415.5,
-    "n": 58
+    "v": 416.4,
+    "n": 59
    },
    {
-    "v": 2478.8,
-    "n": 58
+    "v": 2481.1,
+    "n": 59
    },
    {
-    "v": 2646.9,
-    "n": 58
+    "v": 2649.0,
+    "n": 59
    },
    {
-    "v": 2102.1,
-    "n": 58
+    "v": 2111.7,
+    "n": 59
    },
    {
-    "v": 1548.1,
-    "n": 58
+    "v": 1548.5,
+    "n": 59
    },
    {
-    "v": 1424.4,
-    "n": 58
+    "v": 1420.3,
+    "n": 59
    },
    {
-    "v": 1303.5,
-    "n": 58
+    "v": 1303.9,
+    "n": 59
    },
    {
-    "v": 1088.5,
-    "n": 58
+    "v": 1091.0,
+    "n": 59
    },
    {
-    "v": 1835.5,
-    "n": 58
+    "v": 1836.9,
+    "n": 59
    },
    {
-    "v": 898.6,
-    "n": 58
+    "v": 899.5,
+    "n": 59
    },
    {
-    "v": 1286.8,
-    "n": 58
+    "v": 1286.1,
+    "n": 59
    },
    {
-    "v": 1121.1,
-    "n": 58
+    "v": 1127.4,
+    "n": 59
    },
    {
-    "v": 1140.3,
-    "n": 58
+    "v": 1142.8,
+    "n": 59
    },
    {
-    "v": 1044.4,
-    "n": 58
+    "v": 1058.9,
+    "n": 59
    },
    {
-    "v": 917.9,
-    "n": 58
+    "v": 916.7,
+    "n": 59
    },
    {
-    "v": 1426.7,
-    "n": 58
+    "v": 1435.7,
+    "n": 59
    },
    {
-    "v": 1451.3,
-    "n": 58
+    "v": 1453.0,
+    "n": 59
    }
   ],
   [
@@ -1011,167 +1011,167 @@
    }
   ]
  ],
- "pax_days": 406,
+ "pax_days": 407,
  "airline": [
   {
    "name": "비엣젯항공",
-   "n": 185,
-   "delayed": 101,
-   "rate": 54.6
+   "n": 190,
+   "delayed": 105,
+   "rate": 55.3
   },
   {
    "name": "베트남항공",
-   "n": 128,
+   "n": 130,
    "delayed": 46,
-   "rate": 35.9
+   "rate": 35.4
   },
   {
    "name": "중화항공",
-   "n": 98,
-   "delayed": 22,
-   "rate": 22.4
+   "n": 100,
+   "delayed": 23,
+   "rate": 23.0
   },
   {
    "name": "스타럭스항공",
-   "n": 86,
-   "delayed": 19,
-   "rate": 22.1
+   "n": 88,
+   "delayed": 20,
+   "rate": 22.7
   },
   {
    "name": "이스타항공",
-   "n": 576,
-   "delayed": 110,
-   "rate": 19.1
+   "n": 590,
+   "delayed": 111,
+   "rate": 18.8
   },
   {
    "name": "진에어",
-   "n": 951,
-   "delayed": 150,
+   "n": 974,
+   "delayed": 154,
    "rate": 15.8
   },
   {
    "name": "에어부산",
-   "n": 1786,
-   "delayed": 261,
-   "rate": 14.6
+   "n": 1827,
+   "delayed": 278,
+   "rate": 15.2
   },
   {
    "name": "제주항공",
-   "n": 920,
-   "delayed": 99,
-   "rate": 10.8
+   "n": 944,
+   "delayed": 100,
+   "rate": 10.6
   },
   {
    "name": "대한항공",
-   "n": 1129,
-   "delayed": 85,
+   "n": 1156,
+   "delayed": 87,
    "rate": 7.5
   },
   {
    "name": "트리니티항공",
-   "n": 366,
+   "n": 377,
    "delayed": 26,
-   "rate": 7.1
+   "rate": 6.9
   }
  ],
  "airline_table": [
   {
    "name": "비엣젯항공",
-   "n": 185,
-   "delayed": 101,
-   "rate": 54.6,
-   "rate_excl_outlier": 54.1,
+   "n": 190,
+   "delayed": 105,
+   "rate": 55.3,
+   "rate_excl_outlier": 54.8,
    "dom": {
     "n": 0,
     "rate": null
    },
    "intl": {
-    "n": 185,
-    "rate": 54.6
+    "n": 190,
+    "rate": 55.3
    },
-   "late_median_min": 80.0,
+   "late_median_min": 81.0,
    "level": "비교"
   },
   {
    "name": "베트남항공",
-   "n": 128,
+   "n": 130,
    "delayed": 46,
-   "rate": 35.9,
-   "rate_excl_outlier": 34.4,
+   "rate": 35.4,
+   "rate_excl_outlier": 33.9,
    "dom": {
     "n": 0,
     "rate": null
    },
    "intl": {
-    "n": 128,
-    "rate": 35.9
+    "n": 130,
+    "rate": 35.4
    },
    "late_median_min": 48.0,
    "level": "비교"
   },
   {
    "name": "중화항공",
-   "n": 98,
-   "delayed": 22,
-   "rate": 22.4,
-   "rate_excl_outlier": 21.9,
+   "n": 100,
+   "delayed": 23,
+   "rate": 23.0,
+   "rate_excl_outlier": 22.4,
    "dom": {
     "n": 0,
     "rate": null
    },
    "intl": {
-    "n": 98,
-    "rate": 22.4
+    "n": 100,
+    "rate": 23.0
+   },
+   "late_median_min": 43.0,
+   "level": "비교"
+  },
+  {
+   "name": "스타럭스항공",
+   "n": 88,
+   "delayed": 20,
+   "rate": 22.7,
+   "rate_excl_outlier": 23.3,
+   "dom": {
+    "n": 0,
+    "rate": null
+   },
+   "intl": {
+    "n": 88,
+    "rate": 22.7
    },
    "late_median_min": 42.0,
    "level": "비교"
   },
   {
-   "name": "스타럭스항공",
-   "n": 86,
-   "delayed": 19,
-   "rate": 22.1,
-   "rate_excl_outlier": 22.6,
-   "dom": {
-    "n": 0,
-    "rate": null
-   },
-   "intl": {
-    "n": 86,
-    "rate": 22.1
-   },
-   "late_median_min": 39.0,
-   "level": "비교"
-  },
-  {
    "name": "이스타항공",
-   "n": 576,
-   "delayed": 110,
-   "rate": 19.1,
-   "rate_excl_outlier": 17.4,
+   "n": 590,
+   "delayed": 111,
+   "rate": 18.8,
+   "rate_excl_outlier": 17.2,
    "dom": {
-    "n": 43,
-    "rate": 72.1
+    "n": 44,
+    "rate": 72.7
    },
    "intl": {
-    "n": 533,
-    "rate": 14.8
+    "n": 546,
+    "rate": 14.5
    },
    "late_median_min": 40.0,
    "level": "비교"
   },
   {
    "name": "진에어",
-   "n": 951,
-   "delayed": 150,
+   "n": 974,
+   "delayed": 154,
    "rate": 15.8,
-   "rate_excl_outlier": 14.7,
+   "rate_excl_outlier": 14.8,
    "dom": {
-    "n": 258,
-    "rate": 12.8
+    "n": 264,
+    "rate": 12.9
    },
    "intl": {
-    "n": 693,
+    "n": 710,
     "rate": 16.9
    },
    "late_median_min": 48.0,
@@ -1179,194 +1179,194 @@
   },
   {
    "name": "에어부산",
-   "n": 1786,
-   "delayed": 261,
-   "rate": 14.6,
-   "rate_excl_outlier": 13.4,
+   "n": 1827,
+   "delayed": 278,
+   "rate": 15.2,
+   "rate_excl_outlier": 14.0,
    "dom": {
-    "n": 794,
-    "rate": 9.6
+    "n": 812,
+    "rate": 10.1
    },
    "intl": {
-    "n": 992,
-    "rate": 18.6
+    "n": 1015,
+    "rate": 19.3
    },
-   "late_median_min": 45.0,
+   "late_median_min": 46.0,
    "level": "비교"
   },
   {
    "name": "제주항공",
-   "n": 920,
-   "delayed": 99,
-   "rate": 10.8,
-   "rate_excl_outlier": 9.3,
+   "n": 944,
+   "delayed": 100,
+   "rate": 10.6,
+   "rate_excl_outlier": 9.1,
    "dom": {
-    "n": 316,
-    "rate": 14.6
+    "n": 324,
+    "rate": 14.5
    },
    "intl": {
-    "n": 604,
-    "rate": 8.8
+    "n": 620,
+    "rate": 8.5
    },
    "late_median_min": 43.0,
    "level": "비교"
   },
   {
    "name": "대한항공",
-   "n": 1129,
-   "delayed": 85,
+   "n": 1156,
+   "delayed": 87,
    "rate": 7.5,
-   "rate_excl_outlier": 6.3,
+   "rate_excl_outlier": 6.4,
    "dom": {
-    "n": 600,
-    "rate": 10.8
+    "n": 614,
+    "rate": 10.9
    },
    "intl": {
-    "n": 529,
-    "rate": 3.8
+    "n": 542,
+    "rate": 3.7
    },
    "late_median_min": 44.0,
    "level": "비교"
   },
   {
    "name": "트리니티항공",
-   "n": 366,
+   "n": 377,
    "delayed": 26,
-   "rate": 7.1,
-   "rate_excl_outlier": 5.6,
+   "rate": 6.9,
+   "rate_excl_outlier": 5.4,
    "dom": {
-    "n": 79,
-    "rate": 6.3
+    "n": 82,
+    "rate": 6.1
    },
    "intl": {
-    "n": 287,
-    "rate": 7.3
+    "n": 295,
+    "rate": 7.1
    },
    "late_median_min": 50.0,
    "level": "비교"
   },
   {
    "name": "타이거에어 타이완",
-   "n": 43,
-   "delayed": 34,
-   "rate": 79.1,
-   "rate_excl_outlier": 78.6,
+   "n": 44,
+   "delayed": 35,
+   "rate": 79.5,
+   "rate_excl_outlier": 79.1,
    "dom": {
     "n": 0,
     "rate": null
    },
    "intl": {
-    "n": 43,
-    "rate": 79.1
+    "n": 44,
+    "rate": 79.5
    },
-   "late_median_min": 60.0,
+   "late_median_min": 61.0,
    "level": "참고"
   },
   {
    "name": "싱가포르항공",
-   "n": 43,
+   "n": 44,
    "delayed": 21,
-   "rate": 48.8,
-   "rate_excl_outlier": 47.6,
+   "rate": 47.7,
+   "rate_excl_outlier": 46.5,
    "dom": {
     "n": 0,
     "rate": null
    },
    "intl": {
-    "n": 43,
-    "rate": 48.8
+    "n": 44,
+    "rate": 47.7
    },
    "late_median_min": 42.0,
    "level": "참고"
   },
   {
    "name": "필리핀항공",
-   "n": 43,
-   "delayed": 12,
-   "rate": 27.9,
-   "rate_excl_outlier": 28.6,
+   "n": 44,
+   "delayed": 13,
+   "rate": 29.5,
+   "rate_excl_outlier": 30.2,
    "dom": {
     "n": 0,
     "rate": null
    },
    "intl": {
-    "n": 43,
-    "rate": 27.9
+    "n": 44,
+    "rate": 29.5
    },
-   "late_median_min": 62.0,
+   "late_median_min": 63.0,
    "level": "참고"
   },
   {
    "name": "중국동방항공",
-   "n": 73,
+   "n": 75,
    "delayed": 11,
-   "rate": 15.1,
-   "rate_excl_outlier": 14.1,
+   "rate": 14.7,
+   "rate_excl_outlier": 13.7,
    "dom": {
     "n": 0,
     "rate": null
    },
    "intl": {
-    "n": 73,
-    "rate": 15.1
+    "n": 75,
+    "rate": 14.7
    },
    "late_median_min": 83.0,
    "level": "참고"
   },
   {
    "name": "홍콩익스프레스",
-   "n": 73,
+   "n": 75,
    "delayed": 9,
-   "rate": 12.3,
-   "rate_excl_outlier": 11.3,
+   "rate": 12.0,
+   "rate_excl_outlier": 11.0,
    "dom": {
     "n": 0,
     "rate": null
    },
    "intl": {
-    "n": 73,
-    "rate": 12.3
+    "n": 75,
+    "rate": 12.0
    },
    "late_median_min": null,
    "level": "참고"
   },
   {
    "name": "에바항공",
-   "n": 43,
+   "n": 44,
    "delayed": 5,
-   "rate": 11.6,
-   "rate_excl_outlier": 11.9,
+   "rate": 11.4,
+   "rate_excl_outlier": 11.6,
    "dom": {
     "n": 0,
     "rate": null
    },
    "intl": {
-    "n": 43,
-    "rate": 11.6
+    "n": 44,
+    "rate": 11.4
    },
    "late_median_min": null,
    "level": "참고"
   },
   {
    "name": "상해항공",
-   "n": 43,
+   "n": 44,
    "delayed": 3,
-   "rate": 7.0,
-   "rate_excl_outlier": 7.1,
+   "rate": 6.8,
+   "rate_excl_outlier": 7.0,
    "dom": {
     "n": 0,
     "rate": null
    },
    "intl": {
-    "n": 43,
-    "rate": 7.0
+    "n": 44,
+    "rate": 6.8
    },
    "late_median_min": null,
    "level": "참고"
   },
   {
    "name": "춘추항공",
-   "n": 43,
+   "n": 44,
    "delayed": 0,
    "rate": 0.0,
    "rate_excl_outlier": 0.0,
@@ -1375,7 +1375,7 @@
     "rate": null
    },
    "intl": {
-    "n": 43,
+    "n": 44,
     "rate": 0.0
    },
    "late_median_min": null,
@@ -1383,7 +1383,7 @@
   },
   {
    "name": "중국국제항공",
-   "n": 42,
+   "n": 43,
    "delayed": 0,
    "rate": 0.0,
    "rate_excl_outlier": 0.0,
@@ -1392,7 +1392,7 @@
     "rate": null
    },
    "intl": {
-    "n": 42,
+    "n": 43,
     "rate": 0.0
    },
    "late_median_min": null,
@@ -1434,7 +1434,7 @@
   },
   {
    "name": "말레이시아항공",
-   "n": 11,
+   "n": 12,
    "delayed": 1,
    "rate": null,
    "rate_excl_outlier": null,
@@ -1443,7 +1443,7 @@
     "rate": null
    },
    "intl": {
-    "n": 11,
+    "n": 12,
     "rate": null
    },
    "late_median_min": null,
@@ -1453,9 +1453,9 @@
  "chain": {
   "period": [
    "2026-11-09",
-   "2026-12-21"
+   "2026-12-22"
   ],
-  "departures": 6728,
+  "departures": 6891,
   "gap": [
    30,
    180
@@ -1464,37 +1464,37 @@
   "min_pairs": 30,
   "min_late": 5,
   "all": {
-   "pairs": 2693,
+   "pairs": 2758,
    "adjacent_pct": 47.9,
-   "rate": 18.2,
+   "rate": 18.4,
    "ok": {
-    "n": 2311,
-    "delayed": 193,
-    "rate": 8.4
+    "n": 2365,
+    "delayed": 202,
+    "rate": 8.5
    },
    "late": {
-    "n": 382,
-    "delayed": 296,
-    "rate": 77.5
+    "n": 393,
+    "delayed": 305,
+    "rate": 77.6
    },
    "bins": [
     {
      "label": "정시·일찍",
-     "n": 1880,
-     "delayed": 90,
+     "n": 1918,
+     "delayed": 93,
      "rate": 4.8
     },
     {
      "label": "1~15분",
-     "n": 431,
-     "delayed": 103,
-     "rate": 23.9
+     "n": 447,
+     "delayed": 109,
+     "rate": 24.4
     },
     {
      "label": "16~30분",
-     "n": 155,
-     "delayed": 92,
-     "rate": 59.4
+     "n": 159,
+     "delayed": 94,
+     "rate": 59.1
     },
     {
      "label": "31~60분",
@@ -1504,59 +1504,59 @@
     },
     {
      "label": "60분 초과",
-     "n": 89,
-     "delayed": 86,
-     "rate": 96.6
+     "n": 96,
+     "delayed": 93,
+     "rate": 96.9
     }
    ],
    "same_flight": {
     "flights": 63,
-    "late_days": 382,
-    "late_rate": 77.5,
+    "late_days": 393,
+    "late_rate": 77.6,
     "expected_rate": 23.9
    },
    "test": {
-    "chi2_p": 2.83367498301473e-230,
-    "cmh_p": 1.2353474141111917e-115,
+    "chi2_p": 5.274032068548983e-234,
+    "cmh_p": 1.4152757824858383e-116,
     "diff": 69.1,
     "ci": [
-     64.5,
-     73.5
+     64.4,
+     73.4
     ]
    }
   },
   "foreign": {
-   "pairs": 956,
+   "pairs": 978,
    "adjacent_pct": 99.9,
-   "rate": 29.2,
+   "rate": 29.3,
    "ok": {
-    "n": 722,
+    "n": 736,
     "delayed": 81,
-    "rate": 11.2
+    "rate": 11.0
    },
    "late": {
-    "n": 234,
-    "delayed": 198,
-    "rate": 84.6
+    "n": 242,
+    "delayed": 206,
+    "rate": 85.1
    },
    "bins": [
     {
      "label": "정시·일찍",
-     "n": 582,
+     "n": 594,
      "delayed": 45,
-     "rate": 7.7
+     "rate": 7.6
     },
     {
      "label": "1~15분",
-     "n": 140,
+     "n": 142,
      "delayed": 36,
-     "rate": 25.7
+     "rate": 25.4
     },
     {
      "label": "16~30분",
-     "n": 76,
-     "delayed": 47,
-     "rate": 61.8
+     "n": 77,
+     "delayed": 48,
+     "rate": 62.3
     },
     {
      "label": "31~60분",
@@ -1566,59 +1566,59 @@
     },
     {
      "label": "60분 초과",
-     "n": 64,
-     "delayed": 64,
+     "n": 71,
+     "delayed": 71,
      "rate": 100.0
     }
    ],
    "same_flight": {
     "flights": 22,
-    "late_days": 234,
-    "late_rate": 84.6,
-    "expected_rate": 32.9
+    "late_days": 242,
+    "late_rate": 85.1,
+    "expected_rate": 32.4
    },
    "test": {
-    "chi2_p": 2.0520989565972296e-101,
-    "cmh_p": 5.843865832426828e-46,
-    "diff": 73.4,
+    "chi2_p": 3.591703184548765e-106,
+    "cmh_p": 1.6431183471395038e-48,
+    "diff": 74.1,
     "ci": [
-     68.5,
-     78.0
+     69.2,
+     78.7
     ]
    }
   },
   "home": {
-   "pairs": 1737,
+   "pairs": 1780,
    "adjacent_pct": 19.3,
-   "rate": 12.1,
+   "rate": 12.4,
    "ok": {
-    "n": 1589,
-    "delayed": 112,
-    "rate": 7.0
+    "n": 1629,
+    "delayed": 121,
+    "rate": 7.4
    },
    "late": {
-    "n": 148,
-    "delayed": 98,
-    "rate": 66.2
+    "n": 151,
+    "delayed": 99,
+    "rate": 65.6
    },
    "bins": [
     {
      "label": "정시·일찍",
-     "n": 1298,
-     "delayed": 45,
-     "rate": 3.5
+     "n": 1324,
+     "delayed": 48,
+     "rate": 3.6
     },
     {
      "label": "1~15분",
-     "n": 291,
-     "delayed": 67,
-     "rate": 23.0
+     "n": 305,
+     "delayed": 73,
+     "rate": 23.9
     },
     {
      "label": "16~30분",
-     "n": 79,
-     "delayed": 45,
-     "rate": 57.0
+     "n": 82,
+     "delayed": 46,
+     "rate": 56.1
     },
     {
      "label": "31~60분",
@@ -1635,52 +1635,52 @@
    ],
    "same_flight": {
     "flights": 41,
-    "late_days": 148,
-    "late_rate": 66.2,
-    "expected_rate": 9.6
+    "late_days": 151,
+    "late_rate": 65.6,
+    "expected_rate": 10.2
    },
    "test": {
-    "chi2_p": 8.807047564125703e-98,
-    "cmh_p": 1.6940483448632207e-75,
-    "diff": 59.2,
+    "chi2_p": 1.3216604785302157e-94,
+    "cmh_p": 4.672308182980863e-73,
+    "diff": 58.1,
     "ci": [
-     49.6,
-     66.9
+     48.5,
+     66.3
     ]
    }
   },
   "all_excl_outlier": {
-   "pairs": 2637,
+   "pairs": 2702,
    "adjacent_pct": 47.8,
-   "rate": 17.4,
+   "rate": 17.7,
    "ok": {
-    "n": 2278,
-    "delayed": 186,
-    "rate": 8.2
+    "n": 2332,
+    "delayed": 195,
+    "rate": 8.4
    },
    "late": {
-    "n": 359,
-    "delayed": 274,
-    "rate": 76.3
+    "n": 370,
+    "delayed": 283,
+    "rate": 76.5
    },
    "bins": [
     {
      "label": "정시·일찍",
-     "n": 1858,
-     "delayed": 88,
-     "rate": 4.7
+     "n": 1896,
+     "delayed": 91,
+     "rate": 4.8
     },
     {
      "label": "1~15분",
-     "n": 420,
-     "delayed": 98,
-     "rate": 23.3
+     "n": 436,
+     "delayed": 104,
+     "rate": 23.9
     },
     {
      "label": "16~30분",
-     "n": 154,
-     "delayed": 91,
-     "rate": 59.1
+     "n": 158,
+     "delayed": 93,
+     "rate": 58.9
     },
     {
      "label": "31~60분",
@@ -1690,55 +1690,55 @@
     },
     {
      "label": "60분 초과",
-     "n": 74,
-     "delayed": 71,
-     "rate": 95.9
+     "n": 81,
+     "delayed": 78,
+     "rate": 96.3
     }
    ],
    "same_flight": {
     "flights": 60,
-    "late_days": 359,
-    "late_rate": 76.3,
-    "expected_rate": 24.4
+    "late_days": 370,
+    "late_rate": 76.5,
+    "expected_rate": 24.3
    },
    "test": {
-    "chi2_p": 1.5611194359443287e-218,
-    "cmh_p": 4.3447068406651073e-100,
-    "diff": 68.2,
+    "chi2_p": 2.523576738877251e-222,
+    "cmh_p": 3.101114932466502e-101,
+    "diff": 68.1,
     "ci": [
-     63.7,
-     72.5
+     63.6,
+     72.4
     ]
    }
   },
   "night": {
-   "departures": 712,
-   "pairs": 54
+   "departures": 732,
+   "pairs": 55
   },
   "airlines": [
    {
     "name": "필리핀항공",
     "group": "외국 항공사",
-    "pairs": 43,
+    "pairs": 44,
     "ok": {
      "n": 32,
      "delayed": 1,
      "rate": 3.1
     },
     "late": {
-     "n": 11,
-     "delayed": 11,
+     "n": 12,
+     "delayed": 12,
      "rate": 100.0
     }
    },
    {
     "name": "중국동방항공",
     "group": "외국 항공사",
-    "pairs": 73,
+    "pairs": 75,
     "ok": {
-     "n": 63,
+     "n": 65,
      "delayed": 2,
-     "rate": 3.2
+     "rate": 3.1
     },
     "late": {
      "n": 10,
@@ -1749,56 +1749,56 @@
    {
     "name": "스타럭스항공",
     "group": "외국 항공사",
-    "pairs": 86,
+    "pairs": 88,
     "ok": {
-     "n": 74,
+     "n": 75,
      "delayed": 8,
-     "rate": 10.8
+     "rate": 10.7
     },
     "late": {
-     "n": 12,
-     "delayed": 11,
-     "rate": 91.7
+     "n": 13,
+     "delayed": 12,
+     "rate": 92.3
     }
    },
    {
     "name": "비엣젯항공",
     "group": "외국 항공사",
-    "pairs": 185,
+    "pairs": 190,
     "ok": {
-     "n": 85,
+     "n": 86,
      "delayed": 10,
-     "rate": 11.8
+     "rate": 11.6
     },
     "late": {
-     "n": 100,
-     "delayed": 91,
-     "rate": 91.0
+     "n": 104,
+     "delayed": 95,
+     "rate": 91.3
     }
    },
    {
     "name": "제주항공",
     "group": "국내 항공사",
-    "pairs": 186,
+    "pairs": 191,
     "ok": {
-     "n": 160,
+     "n": 164,
      "delayed": 18,
-     "rate": 11.2
+     "rate": 11.0
     },
     "late": {
-     "n": 26,
-     "delayed": 23,
-     "rate": 88.5
+     "n": 27,
+     "delayed": 24,
+     "rate": 88.9
     }
    },
    {
     "name": "대한항공",
     "group": "국내 항공사",
-    "pairs": 640,
+    "pairs": 655,
     "ok": {
-     "n": 595,
-     "delayed": 32,
-     "rate": 5.4
+     "n": 610,
+     "delayed": 34,
+     "rate": 5.6
     },
     "late": {
      "n": 45,
@@ -1807,58 +1807,58 @@
     }
    },
    {
+    "name": "중화항공",
+    "group": "외국 항공사",
+    "pairs": 100,
+    "ok": {
+     "n": 87,
+     "delayed": 14,
+     "rate": 16.1
+    },
+    "late": {
+     "n": 13,
+     "delayed": 9,
+     "rate": 69.2
+    }
+   },
+   {
     "name": "타이거에어 타이완",
     "group": "외국 항공사",
-    "pairs": 42,
+    "pairs": 43,
     "ok": {
      "n": 17,
      "delayed": 8,
      "rate": 47.1
     },
     "late": {
-     "n": 25,
-     "delayed": 25,
+     "n": 26,
+     "delayed": 26,
      "rate": 100.0
-    }
-   },
-   {
-    "name": "중화항공",
-    "group": "외국 항공사",
-    "pairs": 98,
-    "ok": {
-     "n": 86,
-     "delayed": 14,
-     "rate": 16.3
-    },
-    "late": {
-     "n": 12,
-     "delayed": 8,
-     "rate": 66.7
     }
    },
    {
     "name": "에어부산",
     "group": "국내 항공사",
-    "pairs": 574,
+    "pairs": 587,
     "ok": {
-     "n": 536,
-     "delayed": 29,
-     "rate": 5.4
+     "n": 547,
+     "delayed": 34,
+     "rate": 6.2
     },
     "late": {
-     "n": 38,
+     "n": 40,
      "delayed": 21,
-     "rate": 55.3
+     "rate": 52.5
     }
    },
    {
     "name": "진에어",
     "group": "국내 항공사",
-    "pairs": 216,
+    "pairs": 222,
     "ok": {
-     "n": 185,
-     "delayed": 28,
-     "rate": 15.1
+     "n": 191,
+     "delayed": 30,
+     "rate": 15.7
     },
     "late": {
      "n": 31,
@@ -1869,11 +1869,11 @@
    {
     "name": "베트남항공",
     "group": "외국 항공사",
-    "pairs": 85,
+    "pairs": 86,
     "ok": {
-     "n": 37,
+     "n": 38,
      "delayed": 12,
-     "rate": 32.4
+     "rate": 31.6
     },
     "late": {
      "n": 48,
@@ -1891,10 +1891,10 @@
   "rows": [
    {
     "state": "비 없음",
-    "n": 4929,
-    "delayed": 679,
+    "n": 4934,
+    "delayed": 672,
     "days": 38,
-    "rate": 13.8,
+    "rate": 13.6,
     "outlier": false
    },
    {
@@ -1923,10 +1923,10 @@
    },
    {
     "state": "강수 기록 없음",
-    "n": 465,
-    "delayed": 65,
-    "days": 7,
-    "rate": 14.0,
+    "n": 623,
+    "delayed": 105,
+    "days": 8,
+    "rate": 16.9,
     "outlier": false
    }
   ],
@@ -1943,87 +1943,87 @@
  "proc_by_hour": [
   {
    "hour": 7,
-   "n": 81,
-   "median": 17.6,
-   "p80": 22.9
+   "n": 85,
+   "median": 17.3,
+   "p80": 22.7
   },
   {
    "hour": 8,
-   "n": 79,
+   "n": 83,
    "median": 18.1,
-   "p80": 28.3
+   "p80": 29.2
   },
   {
    "hour": 9,
-   "n": 74,
-   "median": 16.8,
-   "p80": 30.9
+   "n": 78,
+   "median": 17.2,
+   "p80": 29.8
   },
   {
    "hour": 10,
-   "n": 74,
+   "n": 78,
    "median": 17.3,
    "p80": 25.8
   },
   {
    "hour": 11,
-   "n": 76,
+   "n": 80,
    "median": 12.6,
    "p80": 20.5
   },
   {
    "hour": 12,
-   "n": 84,
-   "median": 18.9,
-   "p80": 26.9
+   "n": 88,
+   "median": 18.5,
+   "p80": 26.8
   },
   {
    "hour": 13,
-   "n": 81,
-   "median": 16.5,
-   "p80": 26.0
+   "n": 86,
+   "median": 16.6,
+   "p80": 25.7
   },
   {
    "hour": 14,
-   "n": 85,
+   "n": 89,
    "median": 14.6,
-   "p80": 24.8
+   "p80": 25.7
   },
   {
    "hour": 15,
-   "n": 78,
-   "median": 17.0,
-   "p80": 24.0
+   "n": 82,
+   "median": 16.8,
+   "p80": 23.5
   },
   {
    "hour": 16,
-   "n": 74,
-   "median": 18.9,
-   "p80": 26.0
+   "n": 78,
+   "median": 19.1,
+   "p80": 25.8
   },
   {
    "hour": 17,
-   "n": 75,
-   "median": 13.4,
-   "p80": 20.8
+   "n": 79,
+   "median": 12.4,
+   "p80": 20.3
   },
   {
    "hour": 18,
-   "n": 81,
-   "median": 14.3,
+   "n": 85,
+   "median": 13.7,
    "p80": 31.1
   },
   {
    "hour": 19,
-   "n": 83,
+   "n": 87,
    "median": 10.9,
-   "p80": 24.7
+   "p80": 23.9
   },
   {
    "hour": 20,
-   "n": 75,
+   "n": 78,
    "median": 12.6,
-   "p80": 26.7
+   "p80": 26.3
   },
   {
    "hour": 21,
@@ -2032,196 +2032,196 @@
    "p80": 44.4
   }
  ],
- "proc_n": 1107,
+ "proc_n": 1163,
  "pax_top": [
   {
    "hour": 8,
-   "pax": 2643.0,
-   "proc_p80": 28.3,
-   "proc_n": 79,
-   "delay_rate": 15.3,
-   "delay_n": 672
+   "pax": 2644.0,
+   "proc_p80": 29.2,
+   "proc_n": 83,
+   "delay_rate": 15.5,
+   "delay_n": 686
   },
   {
    "hour": 7,
    "pax": 2589.0,
-   "proc_p80": 22.9,
-   "proc_n": 81,
+   "proc_p80": 22.7,
+   "proc_n": 85,
    "delay_rate": 15.8,
-   "delay_n": 679
+   "delay_n": 696
   },
   {
    "hour": 9,
-   "pax": 2088.0,
-   "proc_p80": 30.9,
-   "proc_n": 74,
+   "pax": 2090.0,
+   "proc_p80": 29.8,
+   "proc_n": 78,
    "delay_rate": 10.1,
-   "delay_n": 631
+   "delay_n": 644
   }
  ],
  "staffing": {
   "seg": {
-   "a_mean": 12.5,
+   "a_mean": 12.4,
    "b_mean": 3.6,
    "c_mean": 2.0,
    "a_share_pct": 69.0,
    "b_share_pct": 19.9,
    "c_share_pct": 11.1,
    "corr_a": 0.98,
-   "corr_b": 0.15,
+   "corr_b": 0.16,
    "c_fixed": true
   },
-  "target_p80": 25.5,
+  "target_p80": 25.3,
   "min_n": 20,
   "default_counters": 10,
   "tol_pct": 5.0,
   "period": [
    "2026-11-24",
-   "2026-12-21"
+   "2026-12-22"
   ],
   "hours": [
    {
     "hour": 7,
-    "n": 81,
-    "median": 17.6,
-    "p80": 22.9,
+    "n": 85,
+    "median": 17.3,
+    "p80": 22.7,
     "ratio": 0.897,
     "increase_pct": 0.0,
     "pax": 2589.0
    },
    {
     "hour": 8,
-    "n": 79,
+    "n": 83,
     "median": 18.1,
-    "p80": 28.3,
-    "ratio": 1.109,
-    "increase_pct": 10.9,
-    "pax": 2643.0
+    "p80": 29.2,
+    "ratio": 1.152,
+    "increase_pct": 15.2,
+    "pax": 2644.0
    },
    {
     "hour": 9,
-    "n": 74,
-    "median": 16.8,
-    "p80": 30.9,
-    "ratio": 1.211,
-    "increase_pct": 21.1,
-    "pax": 2088.0
+    "n": 78,
+    "median": 17.2,
+    "p80": 29.8,
+    "ratio": 1.177,
+    "increase_pct": 17.7,
+    "pax": 2090.0
    },
    {
     "hour": 10,
-    "n": 74,
+    "n": 78,
     "median": 17.3,
     "p80": 25.8,
-    "ratio": 1.01,
+    "ratio": 1.018,
     "increase_pct": 0.0,
     "pax": 1626.0
    },
    {
     "hour": 11,
-    "n": 76,
+    "n": 80,
     "median": 12.6,
     "p80": 20.5,
-    "ratio": 0.804,
+    "ratio": 0.81,
     "increase_pct": 0.0,
-    "pax": 1517.0
+    "pax": 1516.0
    },
    {
     "hour": 12,
-    "n": 84,
-    "median": 18.9,
-    "p80": 26.9,
-    "ratio": 1.055,
-    "increase_pct": 5.5,
+    "n": 88,
+    "median": 18.5,
+    "p80": 26.8,
+    "ratio": 1.059,
+    "increase_pct": 5.9,
     "pax": 1385.0
    },
    {
     "hour": 13,
-    "n": 81,
-    "median": 16.5,
-    "p80": 26.0,
-    "ratio": 1.02,
+    "n": 86,
+    "median": 16.6,
+    "p80": 25.7,
+    "ratio": 1.013,
     "increase_pct": 0.0,
     "pax": 1144.0
    },
    {
     "hour": 14,
-    "n": 85,
+    "n": 89,
     "median": 14.6,
-    "p80": 24.8,
-    "ratio": 0.972,
+    "p80": 25.7,
+    "ratio": 1.016,
     "increase_pct": 0.0,
     "pax": 1909.0
    },
    {
     "hour": 15,
-    "n": 78,
-    "median": 17.0,
-    "p80": 24.0,
-    "ratio": 0.941,
+    "n": 82,
+    "median": 16.8,
+    "p80": 23.5,
+    "ratio": 0.928,
     "increase_pct": 0.0,
     "pax": 961.0
    },
    {
     "hour": 16,
-    "n": 74,
-    "median": 18.9,
-    "p80": 26.0,
+    "n": 78,
+    "median": 19.1,
+    "p80": 25.8,
     "ratio": 1.021,
     "increase_pct": 0.0,
     "pax": 1450.0
    },
    {
     "hour": 17,
-    "n": 75,
-    "median": 13.4,
-    "p80": 20.8,
-    "ratio": 0.815,
+    "n": 79,
+    "median": 12.4,
+    "p80": 20.3,
+    "ratio": 0.8,
     "increase_pct": 0.0,
     "pax": 1262.0
    },
    {
     "hour": 18,
-    "n": 81,
-    "median": 14.3,
+    "n": 85,
+    "median": 13.7,
     "p80": 31.1,
-    "ratio": 1.222,
-    "increase_pct": 22.2,
+    "ratio": 1.23,
+    "increase_pct": 23.0,
     "pax": 1082.0
    },
    {
     "hour": 19,
-    "n": 83,
+    "n": 87,
     "median": 10.9,
-    "p80": 24.7,
-    "ratio": 0.971,
+    "p80": 23.9,
+    "ratio": 0.945,
     "increase_pct": 0.0,
-    "pax": 1089.0
+    "pax": 1091.0
    },
    {
     "hour": 20,
-    "n": 75,
+    "n": 78,
     "median": 12.6,
-    "p80": 26.7,
-    "ratio": 1.047,
+    "p80": 26.3,
+    "ratio": 1.038,
     "increase_pct": 0.0,
     "pax": 919.0
    }
   ]
  },
  "intl_priority": {
-  "days": 406,
+  "days": 407,
   "period": [
    "2025-11-12",
-   "2026-12-22"
+   "2026-12-23"
   ],
-  "intl_day": 17551.0,
-  "dom_day": 7137.0,
+  "intl_day": 17558.0,
+  "dom_day": 7135.0,
   "ratio": 2.5,
-  "hour_avg": 1032.0,
+  "hour_avg": 1033.0,
   "hours": [
    {
     "hour": 8,
-    "intl": 2010.0,
+    "intl": 2011.0,
     "dom": 633.0,
     "share_pct": 11.5,
     "vs_avg": 1.95,
@@ -2229,7 +2229,7 @@
    },
    {
     "hour": 9,
-    "intl": 1722.0,
+    "intl": 1723.0,
     "dom": 367.0,
     "share_pct": 9.8,
     "vs_avg": 1.67,
@@ -2237,7 +2237,7 @@
    },
    {
     "hour": 7,
-    "intl": 1510.0,
+    "intl": 1511.0,
     "dom": 1078.0,
     "share_pct": 8.6,
     "vs_avg": 1.46,
@@ -2253,7 +2253,7 @@
    },
    {
     "hour": 21,
-    "intl": 1341.0,
+    "intl": 1342.0,
     "dom": 77.0,
     "share_pct": 7.6,
     "vs_avg": 1.3,
@@ -2269,15 +2269,15 @@
    },
    {
     "hour": 22,
-    "intl": 1213.0,
+    "intl": 1214.0,
     "dom": 0.0,
     "share_pct": 6.9,
-    "vs_avg": 1.17,
+    "vs_avg": 1.18,
     "rank": 7
    },
    {
     "hour": 11,
-    "intl": 1169.0,
+    "intl": 1168.0,
     "dom": 347.0,
     "share_pct": 6.7,
     "vs_avg": 1.13,
@@ -2302,14 +2302,14 @@
    {
     "hour": 12,
     "intl": 795.0,
-    "dom": 590.0,
+    "dom": 589.0,
     "share_pct": 4.5,
     "vs_avg": 0.77,
     "rank": 11
    },
    {
     "hour": 17,
-    "intl": 783.0,
+    "intl": 784.0,
     "dom": 479.0,
     "share_pct": 4.5,
     "vs_avg": 0.76,
@@ -2325,7 +2325,7 @@
    },
    {
     "hour": 19,
-    "intl": 693.0,
+    "intl": 695.0,
     "dom": 396.0,
     "share_pct": 4.0,
     "vs_avg": 0.67,
@@ -2341,7 +2341,7 @@
    },
    {
     "hour": 15,
-    "intl": 406.0,
+    "intl": 407.0,
     "dom": 555.0,
     "share_pct": 2.3,
     "vs_avg": 0.39,
@@ -2349,7 +2349,7 @@
    },
    {
     "hour": 6,
-    "intl": 39.0,
+    "intl": 38.0,
     "dom": 354.0,
     "share_pct": 0.2,
     "vs_avg": 0.04,
@@ -2363,274 +2363,274 @@
     "단계": "조정 전",
     "모델": "로지스틱 회귀",
     "feature 수": 18,
-    "threshold": 0.68,
-    "precision": 0.405,
-    "recall": 0.341,
-    "f1": 0.37,
-    "pr_auc": 0.417
+    "threshold": 0.71,
+    "precision": 0.451,
+    "recall": 0.284,
+    "f1": 0.349,
+    "pr_auc": 0.406
    },
    {
     "단계": "조정 전",
     "모델": "랜덤포레스트",
     "feature 수": 18,
-    "threshold": 0.42,
-    "precision": 0.44,
-    "recall": 0.41,
-    "f1": 0.424,
-    "pr_auc": 0.47
+    "threshold": 0.48,
+    "precision": 0.55,
+    "recall": 0.319,
+    "f1": 0.404,
+    "pr_auc": 0.461
    },
    {
     "단계": "조정 후",
     "모델": "로지스틱 회귀",
     "feature 수": 14,
-    "threshold": 0.67,
-    "precision": 0.402,
-    "recall": 0.372,
-    "f1": 0.387,
-    "pr_auc": 0.419
+    "threshold": 0.71,
+    "precision": 0.418,
+    "recall": 0.281,
+    "f1": 0.336,
+    "pr_auc": 0.41
    },
    {
     "단계": "조정 후",
     "모델": "랜덤포레스트",
     "feature 수": 13,
-    "threshold": 0.39,
-    "precision": 0.404,
-    "recall": 0.447,
-    "f1": 0.425,
-    "pr_auc": 0.472
+    "threshold": 0.45,
+    "precision": 0.502,
+    "recall": 0.342,
+    "f1": 0.407,
+    "pr_auc": 0.462
    }
   ],
   "importance_after": [
    {
     "feature": "dest",
     "feature_ko": "목적지",
-    "importance_share_pct": 19.78
+    "importance_share_pct": 19.66
    },
    {
     "feature": "airline",
     "feature_ko": "항공사",
-    "importance_share_pct": 15.04
+    "importance_share_pct": 15.25
    },
    {
     "feature": "exp_pax_total_hour",
     "feature_ko": "예상 탑승객 수(같은 시각대 전체)",
-    "importance_share_pct": 8.77
+    "importance_share_pct": 9.0
    },
    {
     "feature": "exp_pax_line_hour",
     "feature_ko": "예상 탑승객 수(같은 시각대·국내/국제)",
-    "importance_share_pct": 8.56
+    "importance_share_pct": 8.46
    },
    {
     "feature": "vs",
     "feature_ko": "시정(1시간 전)",
-    "importance_share_pct": 8.14
+    "importance_share_pct": 7.97
    },
    {
     "feature": "ta",
     "feature_ko": "기온(1시간 전)",
-    "importance_share_pct": 7.25
-   },
-   {
-    "feature": "sched_hour",
-    "feature_ko": "예정 출발 시각(시)",
-    "importance_share_pct": 6.52
+    "importance_share_pct": 7.24
    },
    {
     "feature": "ws",
     "feature_ko": "풍속(1시간 전)",
-    "importance_share_pct": 6.44
+    "importance_share_pct": 6.58
+   },
+   {
+    "feature": "sched_hour",
+    "feature_ko": "예정 출발 시각(시)",
+    "importance_share_pct": 6.47
    },
    {
     "feature": "hm",
     "feature_ko": "습도(1시간 전)",
-    "importance_share_pct": 6.38
+    "importance_share_pct": 6.27
    },
    {
     "feature": "sched_arr_same_hour",
     "feature_ko": "같은 시각대 예정 도착편 수",
-    "importance_share_pct": 4.97
+    "importance_share_pct": 4.92
    }
   ],
   "importance_before": [
    {
     "feature": "dest",
     "feature_ko": "목적지",
-    "importance_share_pct": 18.96
+    "importance_share_pct": 18.97
    },
    {
     "feature": "airline",
     "feature_ko": "항공사",
-    "importance_share_pct": 15.3
+    "importance_share_pct": 15.37
    },
    {
     "feature": "exp_pax_total_hour",
     "feature_ko": "예상 탑승객 수(같은 시각대 전체)",
-    "importance_share_pct": 7.72
+    "importance_share_pct": 7.87
    },
    {
     "feature": "exp_pax_line_hour",
     "feature_ko": "예상 탑승객 수(같은 시각대·국내/국제)",
-    "importance_share_pct": 7.72
+    "importance_share_pct": 7.65
    },
    {
     "feature": "vs",
     "feature_ko": "시정(1시간 전)",
-    "importance_share_pct": 7.19
+    "importance_share_pct": 7.34
    },
    {
     "feature": "ta",
     "feature_ko": "기온(1시간 전)",
-    "importance_share_pct": 6.56
+    "importance_share_pct": 6.39
    },
    {
     "feature": "sched_hour",
     "feature_ko": "예정 출발 시각(시)",
-    "importance_share_pct": 5.95
+    "importance_share_pct": 6.02
    },
    {
     "feature": "ws",
     "feature_ko": "풍속(1시간 전)",
-    "importance_share_pct": 5.74
+    "importance_share_pct": 5.7
    },
    {
     "feature": "hm",
     "feature_ko": "습도(1시간 전)",
-    "importance_share_pct": 5.59
+    "importance_share_pct": 5.51
    },
    {
-    "feature": "sched_dep_same_hour",
-    "feature_ko": "같은 시각대 예정 출발편 수",
-    "importance_share_pct": 4.5
+    "feature": "sched_arr_same_hour",
+    "feature_ko": "같은 시각대 예정 도착편 수",
+    "importance_share_pct": 4.46
    }
   ],
   "coef_after": [
    {
     "column": "airline=춘추항공",
     "feature_ko": "항공사",
-    "coef": -2.5247,
-    "odds_ratio": 0.08
+    "coef": -2.5032,
+    "odds_ratio": 0.082
    },
    {
     "column": "airline=비엣젯항공",
     "feature_ko": "항공사",
-    "coef": 2.3801,
-    "odds_ratio": 10.806
+    "coef": 2.2968,
+    "odds_ratio": 9.942
    },
    {
     "column": "dest=SGN",
     "feature_ko": "목적지",
-    "coef": 2.1464,
-    "odds_ratio": 8.554
+    "coef": 2.1901,
+    "odds_ratio": 8.936
    },
    {
     "column": "dest=SIN",
     "feature_ko": "목적지",
-    "coef": 2.0202,
-    "odds_ratio": 7.54
+    "coef": 2.0123,
+    "odds_ratio": 7.48
    },
    {
     "column": "dest=PEK",
     "feature_ko": "목적지",
-    "coef": -1.5291,
-    "odds_ratio": 0.217
+    "coef": -1.5668,
+    "odds_ratio": 0.209
    },
    {
     "column": "airline=싱가포르항공",
     "feature_ko": "항공사",
-    "coef": 1.4291,
-    "odds_ratio": 4.175
-   },
-   {
-    "column": "dest=ICN",
-    "feature_ko": "목적지",
-    "coef": 1.2906,
-    "odds_ratio": 3.635
+    "coef": 1.4684,
+    "odds_ratio": 4.342
    },
    {
     "column": "airline=타이거에어 타이완",
     "feature_ko": "항공사",
-    "coef": 1.2481,
-    "odds_ratio": 3.484
+    "coef": 1.2912,
+    "odds_ratio": 3.637
    },
    {
     "column": "airline=중국국제항공",
     "feature_ko": "항공사",
-    "coef": -1.2426,
-    "odds_ratio": 0.289
+    "coef": -1.2733,
+    "odds_ratio": 0.28
+   },
+   {
+    "column": "dest=ICN",
+    "feature_ko": "목적지",
+    "coef": 1.2483,
+    "odds_ratio": 3.485
    },
    {
     "column": "dest=CXR",
     "feature_ko": "목적지",
-    "coef": 1.2395,
-    "odds_ratio": 3.454
+    "coef": 1.2228,
+    "odds_ratio": 3.397
    }
   ],
   "top_rates": [
    {
     "feature_ko": "목적지",
     "value": "SGN",
-    "n": 78,
-    "delay_rate": 0.7564,
-    "lift_vs_overall": 5.01
+    "n": 80,
+    "delay_rate": 0.75,
+    "lift_vs_overall": 4.93
    },
    {
     "feature_ko": "항공사",
     "value": "비엣젯항공",
-    "n": 185,
-    "delay_rate": 0.5459,
-    "lift_vs_overall": 3.62
+    "n": 190,
+    "delay_rate": 0.5526,
+    "lift_vs_overall": 3.63
    },
    {
     "feature_ko": "목적지",
     "value": "PQC",
-    "n": 83,
-    "delay_rate": 0.4578,
-    "lift_vs_overall": 3.03
+    "n": 85,
+    "delay_rate": 0.4588,
+    "lift_vs_overall": 3.02
    },
    {
     "feature_ko": "목적지",
     "value": "CXR",
-    "n": 126,
-    "delay_rate": 0.4524,
-    "lift_vs_overall": 3.0
+    "n": 129,
+    "delay_rate": 0.4496,
+    "lift_vs_overall": 2.96
    },
    {
     "feature_ko": "목적지",
     "value": "SIN",
-    "n": 82,
-    "delay_rate": 0.3902,
-    "lift_vs_overall": 2.59
+    "n": 84,
+    "delay_rate": 0.381,
+    "lift_vs_overall": 2.5
    },
    {
     "feature_ko": "항공사",
     "value": "베트남항공",
-    "n": 128,
-    "delay_rate": 0.3594,
-    "lift_vs_overall": 2.38
+    "n": 130,
+    "delay_rate": 0.3538,
+    "lift_vs_overall": 2.33
    },
    {
     "feature_ko": "목적지",
     "value": "TPE",
-    "n": 556,
-    "delay_rate": 0.3309,
-    "lift_vs_overall": 2.19
+    "n": 569,
+    "delay_rate": 0.3322,
+    "lift_vs_overall": 2.18
    },
    {
     "feature_ko": "시간대 구간",
     "value": "21-23 밤",
-    "n": 712,
-    "delay_rate": 0.2388,
-    "lift_vs_overall": 1.58
+    "n": 732,
+    "delay_rate": 0.2363,
+    "lift_vs_overall": 1.55
    }
   ],
   "run_info": {
-   "run_at_kst": "2026-12-22T07:48:39+09:00",
-   "rows": 6728,
-   "period": "2026-11-09 ~ 2026-12-21 (43일)",
-   "train": "4805편 (2026-11-09 ~ 2026-12-10), 지연 623편",
-   "test": "1771편 (2026-12-11 ~ 2026-12-21), 지연 293편",
-   "delay_rate": 0.1509,
+   "run_at_kst": "2026-12-23T06:03:16+09:00",
+   "rows": 6891,
+   "period": "2026-11-09 ~ 2026-12-22 (44일)",
+   "train": "4962편 (2026-11-09 ~ 2026-12-11), 지연 639편",
+   "test": "1777편 (2026-12-12 ~ 2026-12-22), 지연 310편",
+   "delay_rate": 0.1521,
    "threshold": {
     "국내": 30,
     "국제": 30
@@ -2641,7 +2641,7 @@
    "train_excluded_rows": 152,
    "train_excluded_delayed": 99,
    "outlier_days_test": [],
-   "outlier_cut_rate": 0.2863,
+   "outlier_cut_rate": 0.2885,
    "features_after": {
     "lr": {
      "num": [
