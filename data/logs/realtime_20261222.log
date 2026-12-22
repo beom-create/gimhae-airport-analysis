@@ -118,3 +118,11 @@
 2026-12-22T13:51:22+09:00 [realtime] 실패 congestion: URLError: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1018)> (시도 2회)
 2026-12-22T14:06:14+09:00 [realtime] process_time: 5건, 신규 5, 갱신 0 | PUS 14:05 {'OPR_STS_CD': '1', 'STY_TCT_AVG_A': 1347.0, 'STY_TCT_AVG_B': 198.0, 'STY_TCT_AVG_C': 120.0, 'STY_TCT_AVG_D': 1173.0, 'STY_TCT_AVG_ALL': 1665.0}
 2026-12-22T14:06:15+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 14:05 {'CGDR_A_LVL': 2.0, 'CGDR_B_LVL': 2.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 2.0}
+2026-12-22T14:21:14+09:00 [realtime] process_time: 5건, 신규 5, 갱신 0 | PUS 14:20 {'OPR_STS_CD': '1', 'STY_TCT_AVG_A': 1294.0, 'STY_TCT_AVG_B': 199.0, 'STY_TCT_AVG_C': 120.0, 'STY_TCT_AVG_D': 1173.0, 'STY_TCT_AVG_ALL': 1613.0}
+2026-12-22T14:21:15+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 14:20 {'CGDR_A_LVL': 1.0, 'CGDR_B_LVL': 2.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 1.0}
+2026-12-22T14:36:14+09:00 [realtime] process_time: 5건, 신규 5, 갱신 0 | PUS 14:35 {'OPR_STS_CD': '1', 'STY_TCT_AVG_A': 183.0, 'STY_TCT_AVG_B': 163.0, 'STY_TCT_AVG_C': 120.0, 'STY_TCT_AVG_D': 1345.0, 'STY_TCT_AVG_ALL': 466.0}
+2026-12-22T14:36:15+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 14:35 {'CGDR_A_LVL': 2.0, 'CGDR_B_LVL': 1.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 1.0}
+2026-12-22T14:51:14+09:00 [realtime] process_time: 5건, 신규 5, 갱신 0 | PUS 14:50 {'OPR_STS_CD': '1', 'STY_TCT_AVG_A': 430.0, 'STY_TCT_AVG_B': 200.0, 'STY_TCT_AVG_C': 120.0, 'STY_TCT_AVG_D': 927.0, 'STY_TCT_AVG_ALL': 750.0}
+2026-12-22T14:51:15+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 14:50 {'CGDR_A_LVL': 1.0, 'CGDR_B_LVL': 2.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 1.0}
+2026-12-22T15:06:14+09:00 [realtime] process_time: 5건, 신규 5, 갱신 0 | PUS 15:05 {'OPR_STS_CD': '1', 'STY_TCT_AVG_A': 148.0, 'STY_TCT_AVG_B': 147.0, 'STY_TCT_AVG_C': 120.0, 'STY_TCT_AVG_D': 1062.0, 'STY_TCT_AVG_ALL': 415.0}
+2026-12-22T15:06:15+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 15:05 {'CGDR_A_LVL': 2.0, 'CGDR_B_LVL': 1.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 1.0}
