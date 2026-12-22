@@ -64,3 +64,11 @@
 2026-12-23T07:37:10+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 07:35 {'CGDR_A_LVL': 3.0, 'CGDR_B_LVL': 2.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 2.0}
 2026-12-23T07:52:09+09:00 [realtime] process_time: 5건, 신규 5, 갱신 0 | PUS 07:50 {'OPR_STS_CD': '1', 'STY_TCT_AVG_A': 1235.0, 'STY_TCT_AVG_B': 381.0, 'STY_TCT_AVG_C': 120.0, 'STY_TCT_AVG_D': 1673.0, 'STY_TCT_AVG_ALL': 1736.0}
 2026-12-23T07:52:10+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 07:50 {'CGDR_A_LVL': 3.0, 'CGDR_B_LVL': 3.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 2.0}
+2026-12-23T08:07:09+09:00 [realtime] process_time: 5건, 신규 5, 갱신 0 | PUS 08:05 {'OPR_STS_CD': '1', 'STY_TCT_AVG_A': 222.0, 'STY_TCT_AVG_B': 157.0, 'STY_TCT_AVG_C': 120.0, 'STY_TCT_AVG_D': 1643.0, 'STY_TCT_AVG_ALL': 499.0}
+2026-12-23T08:07:10+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 08:05 {'CGDR_A_LVL': 2.0, 'CGDR_B_LVL': 1.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 1.0}
+2026-12-23T08:22:09+09:00 [realtime] process_time: 5건, 신규 5, 갱신 0 | PUS 08:20 {'OPR_STS_CD': '1', 'STY_TCT_AVG_A': 765.0, 'STY_TCT_AVG_B': 188.0, 'STY_TCT_AVG_C': 120.0, 'STY_TCT_AVG_D': 1372.0, 'STY_TCT_AVG_ALL': 1073.0}
+2026-12-23T08:22:10+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 08:20 {'CGDR_A_LVL': 3.0, 'CGDR_B_LVL': 2.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 2.0}
+2026-12-23T08:37:09+09:00 [realtime] process_time: 5건, 신규 5, 갱신 0 | PUS 08:35 {'OPR_STS_CD': '1', 'STY_TCT_AVG_A': 1519.0, 'STY_TCT_AVG_B': 526.0, 'STY_TCT_AVG_C': 120.0, 'STY_TCT_AVG_D': 3070.0, 'STY_TCT_AVG_ALL': 2165.0}
+2026-12-23T08:37:10+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 08:35 {'CGDR_A_LVL': 2.0, 'CGDR_B_LVL': 3.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 2.0}
+2026-12-23T08:52:09+09:00 [realtime] process_time: 5건, 신규 5, 갱신 0 | PUS 08:50 {'OPR_STS_CD': '1', 'STY_TCT_AVG_A': 189.0, 'STY_TCT_AVG_B': 185.0, 'STY_TCT_AVG_C': 120.0, 'STY_TCT_AVG_D': 729.0, 'STY_TCT_AVG_ALL': 494.0}
+2026-12-23T08:52:10+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 08:50 {'CGDR_A_LVL': 2.0, 'CGDR_B_LVL': 2.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 2.0}
