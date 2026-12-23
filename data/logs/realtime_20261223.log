@@ -128,3 +128,11 @@
 2026-12-23T15:26:38+09:00 [realtime] 실패 congestion: URLError: <urlopen error timed out> (시도 2회)
 2026-12-23T15:39:35+09:00 [realtime] 실패 process_time: URLError: <urlopen error timed out> (시도 2회)
 2026-12-23T15:41:38+09:00 [realtime] 실패 congestion: URLError: <urlopen error timed out> (시도 2회)
+2026-12-23T15:41:55+09:00 [realtime] process_time: 5건, 신규 5, 갱신 0 | PUS 15:40 {'OPR_STS_CD': '1', 'STY_TCT_AVG_A': 1040.0, 'STY_TCT_AVG_B': 179.0, 'STY_TCT_AVG_C': 120.0, 'STY_TCT_AVG_D': 1405.0, 'STY_TCT_AVG_ALL': 1339.0}
+2026-12-23T15:41:56+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 15:40 {'CGDR_A_LVL': 3.0, 'CGDR_B_LVL': 1.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 2.0}
+2026-12-23T15:56:55+09:00 [realtime] process_time: 5건, 신규 5, 갱신 0 | PUS 15:55 {'OPR_STS_CD': '1', 'STY_TCT_AVG_A': 878.0, 'STY_TCT_AVG_B': 156.0, 'STY_TCT_AVG_C': 120.0, 'STY_TCT_AVG_D': 795.0, 'STY_TCT_AVG_ALL': 1154.0}
+2026-12-23T15:56:56+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 15:55 {'CGDR_A_LVL': 3.0, 'CGDR_B_LVL': 1.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 2.0}
+2026-12-23T16:11:55+09:00 [realtime] process_time: 5건, 신규 5, 갱신 0 | PUS 16:10 {'OPR_STS_CD': '1', 'STY_TCT_AVG_A': 562.0, 'STY_TCT_AVG_B': 336.0, 'STY_TCT_AVG_C': 120.0, 'STY_TCT_AVG_D': 1080.0, 'STY_TCT_AVG_ALL': 1018.0}
+2026-12-23T16:11:56+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 16:10 {'CGDR_A_LVL': 3.0, 'CGDR_B_LVL': 3.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 2.0}
+2026-12-23T16:26:55+09:00 [realtime] process_time: 5건, 신규 5, 갱신 0 | PUS 16:25 {'OPR_STS_CD': '1', 'STY_TCT_AVG_A': 420.0, 'STY_TCT_AVG_B': 207.0, 'STY_TCT_AVG_C': 120.0, 'STY_TCT_AVG_D': 920.0, 'STY_TCT_AVG_ALL': 747.0}
+2026-12-23T16:26:56+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 16:25 {'CGDR_A_LVL': 3.0, 'CGDR_B_LVL': 2.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 2.0}
