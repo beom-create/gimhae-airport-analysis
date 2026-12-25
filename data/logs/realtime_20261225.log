@@ -168,3 +168,11 @@
 2026-12-25T20:12:35+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 20:10 {'CGDR_A_LVL': 2.0, 'CGDR_B_LVL': 1.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 1.0}
 2026-12-25T20:27:34+09:00 [realtime] process_time: 5건, 신규 5, 갱신 0 | PUS 20:25 {'OPR_STS_CD': '1', 'STY_TCT_AVG_A': 425.0, 'STY_TCT_AVG_B': 210.0, 'STY_TCT_AVG_C': 120.0, 'STY_TCT_AVG_D': 736.0, 'STY_TCT_AVG_ALL': 755.0}
 2026-12-25T20:27:35+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 20:25 {'CGDR_A_LVL': 1.0, 'CGDR_B_LVL': 2.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 1.0}
+2026-12-25T20:27:52+09:00 [realtime] process_time: 5건, 신규 0, 갱신 0 | PUS 20:25 {'OPR_STS_CD': '1', 'STY_TCT_AVG_A': 425.0, 'STY_TCT_AVG_B': 210.0, 'STY_TCT_AVG_C': 120.0, 'STY_TCT_AVG_D': 736.0, 'STY_TCT_AVG_ALL': 755.0}
+2026-12-25T20:27:53+09:00 [realtime] congestion: 5건, 신규 0, 갱신 0 | PUS 20:25 {'CGDR_A_LVL': 1.0, 'CGDR_B_LVL': 2.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 1.0}
+2026-12-25T20:42:52+09:00 [realtime] process_time: 5건, 신규 5, 갱신 0 | PUS 20:40 {'OPR_STS_CD': '1', 'STY_TCT_AVG_A': 596.0, 'STY_TCT_AVG_B': 210.0, 'STY_TCT_AVG_C': 120.0, 'STY_TCT_AVG_D': 785.0, 'STY_TCT_AVG_ALL': 926.0}
+2026-12-25T20:42:53+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 20:40 {'CGDR_A_LVL': 1.0, 'CGDR_B_LVL': 2.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 1.0}
+2026-12-25T20:57:52+09:00 [realtime] process_time: 5건, 신규 5, 갱신 0 | PUS 20:55 {'OPR_STS_CD': '2', 'STY_TCT_AVG_A': 0.0, 'STY_TCT_AVG_B': 0.0, 'STY_TCT_AVG_C': 120.0, 'STY_TCT_AVG_D': 897.0, 'STY_TCT_AVG_ALL': 120.0}
+2026-12-25T20:57:54+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 20:55 {'CGDR_A_LVL': 1.0, 'CGDR_B_LVL': 1.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 1.0}
+2026-12-25T21:12:52+09:00 [realtime] process_time: 5건, 신규 5, 갱신 0 | PUS 21:10 {'OPR_STS_CD': '2', 'STY_TCT_AVG_A': 0.0, 'STY_TCT_AVG_B': 0.0, 'STY_TCT_AVG_C': 120.0, 'STY_TCT_AVG_D': 0.0, 'STY_TCT_AVG_ALL': 120.0}
+2026-12-25T21:12:53+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 21:10 {'CGDR_A_LVL': 1.0, 'CGDR_B_LVL': 1.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 1.0}
