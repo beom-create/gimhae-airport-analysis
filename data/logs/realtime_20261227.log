@@ -106,3 +106,11 @@
 2026-12-27T12:48:51+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 12:45 {'CGDR_A_LVL': 1.0, 'CGDR_B_LVL': 2.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 1.0}
 2026-12-27T13:03:50+09:00 [realtime] process_time: 5건, 신규 5, 갱신 0 | PUS 13:00 {'OPR_STS_CD': '1', 'STY_TCT_AVG_A': 1157.0, 'STY_TCT_AVG_B': 180.0, 'STY_TCT_AVG_C': 120.0, 'STY_TCT_AVG_D': 1032.0, 'STY_TCT_AVG_ALL': 1457.0}
 2026-12-27T13:03:52+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 13:00 {'CGDR_A_LVL': 2.0, 'CGDR_B_LVL': 2.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 2.0}
+2026-12-27T13:18:50+09:00 [realtime] process_time: 5건, 신규 5, 갱신 0 | PUS 13:15 {'OPR_STS_CD': '1', 'STY_TCT_AVG_A': 859.0, 'STY_TCT_AVG_B': 243.0, 'STY_TCT_AVG_C': 120.0, 'STY_TCT_AVG_D': 1289.0, 'STY_TCT_AVG_ALL': 1222.0}
+2026-12-27T13:18:51+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 13:15 {'CGDR_A_LVL': 1.0, 'CGDR_B_LVL': 2.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 1.0}
+2026-12-27T13:33:51+09:00 [realtime] process_time: 5건, 신규 5, 갱신 0 | PUS 13:30 {'OPR_STS_CD': '1', 'STY_TCT_AVG_A': 108.0, 'STY_TCT_AVG_B': 359.0, 'STY_TCT_AVG_C': 120.0, 'STY_TCT_AVG_D': 997.0, 'STY_TCT_AVG_ALL': 587.0}
+2026-12-27T13:33:52+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 13:30 {'CGDR_A_LVL': 1.0, 'CGDR_B_LVL': 3.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 2.0}
+2026-12-27T13:48:49+09:00 [realtime] process_time: 5건, 신규 5, 갱신 0 | PUS 13:45 {'OPR_STS_CD': '2', 'STY_TCT_AVG_A': 0.0, 'STY_TCT_AVG_B': 0.0, 'STY_TCT_AVG_C': 120.0, 'STY_TCT_AVG_D': 0.0, 'STY_TCT_AVG_ALL': 120.0}
+2026-12-27T13:48:51+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 13:45 {'CGDR_A_LVL': 1.0, 'CGDR_B_LVL': 1.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 1.0}
+2026-12-27T14:03:50+09:00 [realtime] process_time: 5건, 신규 5, 갱신 0 | PUS 14:00 {'OPR_STS_CD': '2', 'STY_TCT_AVG_A': 0.0, 'STY_TCT_AVG_B': 0.0, 'STY_TCT_AVG_C': 120.0, 'STY_TCT_AVG_D': 0.0, 'STY_TCT_AVG_ALL': 120.0}
+2026-12-27T14:03:51+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 14:00 {'CGDR_A_LVL': 1.0, 'CGDR_B_LVL': 1.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 1.0}
