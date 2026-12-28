@@ -180,3 +180,7 @@
 2026-12-28T21:29:10+09:00 [realtime] 실패 congestion: URLError: <urlopen error timed out> (시도 2회)
 2026-12-28T21:42:08+09:00 [realtime] 실패 process_time: URLError: <urlopen error timed out> (시도 2회)
 2026-12-28T21:44:11+09:00 [realtime] 실패 congestion: URLError: <urlopen error timed out> (시도 2회)
+2026-12-28T21:57:08+09:00 [realtime] 실패 process_time: URLError: <urlopen error timed out> (시도 2회)
+2026-12-28T21:59:11+09:00 [realtime] 실패 congestion: URLError: <urlopen error timed out> (시도 2회)
+2026-12-28T22:12:07+09:00 [realtime] 실패 process_time: URLError: <urlopen error timed out> (시도 2회)
+2026-12-28T22:14:10+09:00 [realtime] 실패 congestion: URLError: <urlopen error timed out> (시도 2회)
