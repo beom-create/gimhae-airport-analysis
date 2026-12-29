@@ -114,3 +114,11 @@
 2026-12-29T13:49:07+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 13:45 {'CGDR_A_LVL': 1.0, 'CGDR_B_LVL': 1.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 1.0}
 2026-12-29T14:04:07+09:00 [realtime] process_time: 5건, 신규 5, 갱신 0 | PUS 14:00 {'OPR_STS_CD': '2', 'STY_TCT_AVG_A': 0.0, 'STY_TCT_AVG_B': 0.0, 'STY_TCT_AVG_C': 120.0, 'STY_TCT_AVG_D': 0.0, 'STY_TCT_AVG_ALL': 120.0}
 2026-12-29T14:04:07+09:00 [realtime] congestion: 5건, 신규 5, 갱신 0 | PUS 14:00 {'CGDR_A_LVL': 1.0, 'CGDR_B_LVL': 1.0, 'CGDR_C_LVL': 1.0, 'CGDR_ALL_LVL': 1.0}
+2026-12-29T14:06:40+09:00 [realtime] 실패 process_time: URLError: <urlopen error timed out> (시도 2회)
+2026-12-29T14:08:43+09:00 [realtime] 실패 congestion: URLError: <urlopen error timed out> (시도 2회)
+2026-12-29T14:21:39+09:00 [realtime] 실패 process_time: URLError: <urlopen error timed out> (시도 2회)
+2026-12-29T14:23:42+09:00 [realtime] 실패 congestion: URLError: <urlopen error timed out> (시도 2회)
+2026-12-29T14:36:38+09:00 [realtime] 실패 process_time: URLError: <urlopen error timed out> (시도 2회)
+2026-12-29T14:38:41+09:00 [realtime] 실패 congestion: URLError: <urlopen error timed out> (시도 2회)
+2026-12-29T14:51:39+09:00 [realtime] 실패 process_time: URLError: <urlopen error timed out> (시도 2회)
+2026-12-29T14:53:42+09:00 [realtime] 실패 congestion: URLError: <urlopen error timed out> (시도 2회)
