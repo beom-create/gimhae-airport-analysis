@@ -17,3 +17,18 @@
 2026-12-31T06:38:47+09:00 [schedule] taxfree-int: 받음 2973, 종료·삭제 제외 2670, 유지 303 (호출 30)
 2026-12-31T06:38:47+09:00 [schedule] 저장 schedule.csv: 469건, 호출 42
 2026-12-31T06:38:47+09:00 [all] 완료, 실패: 없음
+2026-12-31T20:22:52+09:00 [weather] 실패 253 김해시 URLError: <urlopen error timed out> (시도 4회)
+2026-12-31T20:25:25+09:00 [weather] 실패 159 부산 URLError: <urlopen error timed out> (시도 4회)
+2026-12-31T20:25:25+09:00 [weather] 저장 weather.csv: 신규 0, 갱신 0, 호출 0, 실패 2
+2026-12-31T20:27:58+09:00 [flights] 실패 depart 20261228 URLError: <urlopen error timed out> (시도 4회)
+2026-12-31T20:30:31+09:00 [flights] 실패 arrival 20261228 URLError: <urlopen error timed out> (시도 4회)
+2026-12-31T20:33:04+09:00 [flights] 실패 depart 20261229 URLError: <urlopen error timed out> (시도 4회)
+2026-12-31T20:34:47+09:00 [flights] 실패 arrival 20261229 URLError: <urlopen error timed out> (시도 3회)
+2026-12-31T20:34:47+09:00 [flights] 실패 depart 20261230 수집 시간 한도 초과로 호출하지 않음
+2026-12-31T20:34:47+09:00 [flights] 실패 arrival 20261230 수집 시간 한도 초과로 호출하지 않음
+2026-12-31T20:34:47+09:00 [flights] 실패 depart 20261231 수집 시간 한도 초과로 호출하지 않음
+2026-12-31T20:34:47+09:00 [flights] 실패 arrival 20261231 수집 시간 한도 초과로 호출하지 않음
+2026-12-31T20:34:48+09:00 [flights] 저장 flights.csv: 신규 0, 갱신 0, 호출 0, 실패 8
+2026-12-31T20:34:48+09:00 [passengers] 실패: ApiError: 수집 시간 한도 초과로 호출하지 않음
+2026-12-31T20:34:48+09:00 [schedule] 실패: ApiError: 수집 시간 한도 초과로 호출하지 않음
+2026-12-31T20:34:48+09:00 [all] 완료, 실패: weather, flights, passengers, schedule
