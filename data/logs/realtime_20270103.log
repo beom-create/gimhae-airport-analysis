@@ -1,0 +1,4 @@
+2027-01-03T00:07:23+09:00 [realtime] 실패 process_time: URLError: <urlopen error timed out> (시도 2회)
+2027-01-03T00:09:26+09:00 [realtime] 실패 congestion: URLError: <urlopen error timed out> (시도 2회)
+2027-01-03T00:22:22+09:00 [realtime] 실패 process_time: URLError: <urlopen error timed out> (시도 2회)
+2027-01-03T00:24:25+09:00 [realtime] 실패 congestion: URLError: <urlopen error timed out> (시도 2회)
